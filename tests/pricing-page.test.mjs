@@ -43,6 +43,7 @@ test("full includes the old Premium set, and the refund note stays", () => {
   assert.match(html, /Encrypted backups to Google Drive or OneDrive/);
   assert.match(html, /Overdue payment reminders/);
   assert.match(html, /Tax and expense reports/);
+  assert.match(html, /Tidy up for notes/);
   assert.match(html, /Two devices/);
   assert.match(html, /already paid for Basic or Premium keep Full/);
   assert.match(html, /Restore licence/);

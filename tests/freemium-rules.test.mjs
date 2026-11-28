@@ -6,6 +6,7 @@ import {
   FREE_INVOICES_PER_MONTH,
   FULL_PRICE_AUD,
   PREVIOUS_PREMIUM_AUD,
+  FULL_INCLUDES,
   isFullAccess,
   deviceCapForPlan,
   participantGate,
@@ -53,11 +54,19 @@ test("the monthly invoice cap resets on the next calendar month", () => {
   assert.equal(next.month, "2026-02");
 });
 
-test("overdue reminders, encrypted backups, and tax reports are locked on free", () => {
-  for (const feature of ["overdueReminders", "encryptedBackups", "taxReports"]) {
+test("overdue reminders, encrypted backups, tax reports, and tidy up are locked on free", () => {
+  for (const feature of ["overdueReminders", "encryptedBackups", "taxReports", "tidyUp"]) {
     assert.equal(featureAllowed(feature, {}), false);
     assert.equal(featureAllowed(feature, { plan: 0 }), false);
   }
+});
+
+test("tidy up is locked on free and unlocked for paid Basic and Premium", () => {
+  assert.equal(featureAllowed("tidyUp", {}), false);
+  assert.equal(featureAllowed("tidyUp", { plan: 1, status: "active" }), true);
+  assert.equal(featureAllowed("tidyUp", { plan: 2, status: "active" }), true);
+  assert.equal(featureAllowed("tidyUp", { lifetime: true }), true);
+  assert.ok(FULL_INCLUDES.includes("Tidy up for notes"));
 });
 
 test("full licence unlocks every gated feature and both device slots", () => {
@@ -72,7 +81,7 @@ test("full licence unlocks every gated feature and both device slots", () => {
   ];
   for (const account of accounts) {
     assert.equal(isFullAccess(account), true);
-    for (const feature of ["overdueReminders", "encryptedBackups", "taxReports"]) {
+    for (const feature of ["overdueReminders", "encryptedBackups", "taxReports", "tidyUp"]) {
       assert.equal(featureAllowed(feature, account), true);
     }
     assert.equal(participantGate([{ id: "a" }, { id: "b" }], account).allowed, true);

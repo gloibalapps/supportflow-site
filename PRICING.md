@@ -4,8 +4,8 @@
 
 | Option | Price (AUD) | What you get |
 |---|---:|---|
-| Free | A$0, forever | 1 participant. 4 invoices each calendar month. Overdue payment reminders, encrypted backups, and tax and expense reports stay locked. |
-| Full | A$99 once | Premium features, now A$99 (was A$129). Everything that was in Premium: the old Basic set, two devices, and the overdue invoice payment tracker. |
+| Free | A$0, forever | 1 participant. 4 invoices each calendar month. Overdue payment reminders, encrypted backups, tax and expense reports, and tidy up for notes stay locked. |
+| Full | A$99 once | Premium features, now A$99 (was A$129). Everything that was in Premium: the old Basic set, two devices, and the overdue invoice payment tracker. Also includes tidy up for notes. |
 
 People who already paid for Basic (A$79) or Premium (A$129) keep Full.
 

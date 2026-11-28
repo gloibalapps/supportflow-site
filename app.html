@@ -1017,6 +1017,7 @@ function UpgradePrompt({ reason, onClose, onUnlock, busy, err }) {
     overdueReminders: "Overdue payment reminders are part of Full.",
     encryptedBackups: "Encrypted backups are part of Full.",
     taxReports: "Tax and expense reports are part of Full.",
+    tidyUp: "Tidy up is part of Full.",
   }[reason] || "Full unlocks the rest of SupportFlow.";
   return <div role="dialog" aria-modal="true" aria-label="Unlock everything" style={{ position: "fixed", inset: 0, zIndex: 85, background: "rgba(0,0,0,.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={onClose}>
     <div className="panel" style={{ maxWidth: 440, width: "100%", margin: 16, borderColor: "var(--brass)" }} onClick={(e) => e.stopPropagation()}>
@@ -1969,6 +1970,7 @@ const GATED_FEATURES = Object.freeze([
   "overdueReminders",
   "encryptedBackups",
   "taxReports",
+  "tidyUp",
 ]);
 
 const FULL_INCLUDES = Object.freeze([
@@ -1977,6 +1979,7 @@ const FULL_INCLUDES = Object.freeze([
   "Overdue payment reminders",
   "Encrypted backups to Google Drive or OneDrive",
   "Tax and expense reports",
+  "Tidy up for notes",
 ]);
 
 function isFullAccess(account) {
@@ -9597,6 +9600,7 @@ function Trips({ data, save, m, fy, canCreate, onBlocked, prefill, onSaved }) {
 }
 
 function Notes({ data, save, prefill, onPrefillConsumed }) {
+  const fm = React.useContext(FreemiumContext);
   // One box to speak the shift in your own words, then Tidy this up sorts
   // it into the five sections NDIS's own record-keeping guidance points to
   // (what was done, how the participant took part, how it ties to their
@@ -9657,6 +9661,7 @@ function Notes({ data, save, prefill, onPrefillConsumed }) {
   const cancelEdit = () => { setEditingId(null); setF(blank()); setTidyErr(""); };
 
   const tidy = async () => {
+    if (fm && fm.full === false) { fm.ask("tidyUp"); return; }
     const source = f.tidied ? assembleBody(f) : f.rough;
     if (!source.trim()) return;
     setBusy(true); setTidyErr("");

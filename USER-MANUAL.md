@@ -1053,7 +1053,7 @@ show Free and Full. There is no subscription.
 - **Free, A$0:** 1 participant and 4 invoices each calendar month, forever.
 - **Full, A$99:** Premium features, now A$99 (was A$129). Unlimited
   participants and invoices, two devices, overdue payment reminders,
-  encrypted backups, and tax and expense reports, paid once.
+  encrypted backups, tax and expense reports, and tidy up for notes, paid once.
 
 Your current plan and how many devices it covers are shown in the app under
 **Settings → Licence & devices**.

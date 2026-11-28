@@ -11,6 +11,7 @@ export const GATED_FEATURES = Object.freeze([
   "overdueReminders",
   "encryptedBackups",
   "taxReports",
+  "tidyUp",
 ]);
 
 export const FULL_INCLUDES = Object.freeze([
@@ -19,6 +20,7 @@ export const FULL_INCLUDES = Object.freeze([
   "Overdue payment reminders",
   "Encrypted backups to Google Drive or OneDrive",
   "Tax and expense reports",
+  "Tidy up for notes",
 ]);
 
 export function isFullAccess(account) {
