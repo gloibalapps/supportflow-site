@@ -1,19 +1,17 @@
 # SupportFlow pricing
 
-**One-off. No subscription.**
+**Free forever, or one Full licence. No subscription.**
 
-New accounts receive **5 free invoices for 30 days**.
+| Option | Price (AUD) | What you get |
+|---|---:|---|
+| Free | A$0 | The first 30 days include every feature. After that: 1 participant, 1 plan manager, 4 invoices each calendar month. Locked after the first month: overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. |
+| Full | A$99 once | Keeps everything after the first month: unlimited participants, plan managers and invoices, two devices, reminders, backups, reports, and NDIS compliance notes. |
 
-| Option | Price (AUD) | Licences |
-|---|---:|---:|
-| Basic | A$79 once | 1 |
-| Extra (second) device (add-on, separate from the overdue invoice payment tracker) | A$29 once | 2 |
-| Overdue invoice payment tracker (add-on, on top of Basic) | A$29 once | The devices the licence already covers |
-| Premium | A$129 once. | 2, and the overdue invoice payment tracker |
+People who already paid keep full access. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance.
 
-There is no subscription and no SMS add-on.
+There is no 30-day trial. SMS alerts are not included.
 
-Basic checkout is unchanged.
+**TODO:** create a Stripe Price for A$99.00 AUD (test mode first) and set `STRIPE_PRICE_99`. Do not charge `STRIPE_PRICE_TRACKER_FULL`. This change does not set Netlify env vars. On a test-mode secret key, checkout uses an inline price of 9900 cents. A live key is refused until `STRIPE_PRICE_99` exists.
 
 ---
 

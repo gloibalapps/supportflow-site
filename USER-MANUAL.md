@@ -122,7 +122,7 @@ Guided setup is **five numbered steps, in this order**: PIN, Backup, Details, Ma
 
 - A banner across the top says **Demo mode — sample data** and has a **Start setup for real** button.
 - Nothing in demo mode is real, and none of it is kept once you start your own setup: starting setup replaces the demo records.
-- Features that use the AI assistant (Tidy this up, the deduction checker and similar) are switched off in demo mode and say so. Invoices raised in demo mode don't use any of your free invoice credits.
+- Sample data lets you try every feature, including NDIS compliance notes. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Sample data is labelled and is replaced when you start setup for real.
 
 ---
 
@@ -200,7 +200,7 @@ SupportFlow has four fixed navigation areas at the bottom of every main screen:
 |---|---|
 | **Home** | Your start page: totals at a glance (gross income for the year and the month, next shift, uninvoiced work, expenses, outstanding, tax estimate). Only **Next shift** and **Outstanding** open anything when tapped |
 | **Work** | Opens the Work shortcut page: Shifts · Travel · Notes |
-| **Money** | Opens the Money shortcut page: Invoices · Overdue invoice payment tracker · Expenses · Tax · BAS (when GST registered). The overdue invoice payment tracker is an add-on: A$29 once on top of Basic, or included in Premium (A$129). See [Overdue invoice payment tracker](#10-overdue-invoice-payment-tracker-optional-add-on) |
+| **Money** | Opens the Money shortcut page: Invoices · Overdue invoice payment tracker · Expenses · Tax · BAS (when GST registered). Overdue payment reminders, tax and expense reports are part of Full (A$99 once). See [Overdue invoice payment tracker](#10-overdue-invoice-payment-tracker-optional-add-on) |
 | **People** | Opens the People shortcut page: Participants · Add participant · Plan managers · Service agreements · Incidents |
 
 The **top header is fixed** as well. The **Light mode / Dark mode** pill, immediately left of **?**, switches the app between light and dark. Use **?** for Manual & Help, and use your profile initial at the top right for Settings and other account/device options. Until you use that pill, the app follows your phone's light or dark setting.
@@ -349,19 +349,18 @@ automatically once the trip is ticked for an invoice.
 required structure to think about while you're writing it, just talk about
 what happened.
 
-### Tidy this up
+### NDIS compliance notes
 
-Once you've written something, tap **Tidy this up**. This only appears if the
-AI assist feature is switched on for your copy of the app — without it, save
-straight from the one box, untidied, works exactly the same otherwise. It
-sorts what you said into the five sections NDIS's own record-keeping guidance
-points to for a support worker's case notes:
+Once you've written something, tap **Make NDIS compliance notes**. This only appears if the
+AI assist feature is switched on for your copy of the app. Without it, save
+straight from the one box works exactly the same otherwise. It organises what you
+wrote into the five NDIS compliance sections below. It does not guarantee compliance.
 
-- **Support provided** — what you actually did
-- **Participant involvement** — what they did, said or chose, not just "supported participant"
-- **Progress toward goals** — how the session connects to what they're working toward
-- **Observations** — factual, relevant, nothing beyond what you saw
-- **Follow-up** — anything that needs to happen next time
+- **Support provided:** what you actually did
+- **Participant involvement:** what they did, said or chose, not just "supported participant"
+- **Progress toward goals:** how the session connects to what they're working toward
+- **Observations:** factual, relevant, nothing beyond what you saw
+- **Follow-up:** anything that needs to happen next time
 
 **Whichever of the five your words actually covered gets filled in.** If you
 didn't say anything that fits one of them, that section is left blank and
@@ -370,13 +369,13 @@ labelled **missing** in orange, rather than invented or silently dropped.
 **What you do with a missing section is entirely your call.** Tap into it and
 add a line yourself, or leave it and save the note exactly as it is. Nothing
 about saving is blocked by a gap. The five-section structure is what NDIA's
-guidance points to as best practice, not a rule this app enforces — you decide,
+guidance points to as best practice, not a rule this app enforces. You decide,
 note by note, whether a gap needs filling or whether what you've already said
 is enough.
 
-**You can save without ever tidying at all.** A note saved straight from the
-one box, untidied, is saved as plain text exactly as written. Tidying is there
-to help sort it into the stronger structure, not a required step.
+**You can save without using NDIS compliance notes at all.** A note saved straight from the
+one box is saved as plain text exactly as written. NDIS compliance notes organise
+it into the sections below. They are not a required step, and they do not guarantee compliance.
 
 **Why the five-section structure matters, if you do use it.** The NDIS
 Commission's own guidance is that case notes should describe what happened,
@@ -404,9 +403,9 @@ isn't.
 > The note itself only needs to cover what actually happened, the identifying
 > details are already being kept correctly elsewhere in the app.
 
-**Editing an older note** opens exactly the same way a new note does — the
-whole thing back in the one box, untidied. Tidy it again from there or save it
-as it is, no special handling needed either way.
+**Editing an older note** opens exactly the same way a new note does. The
+whole thing is back in the one box. Make NDIS compliance notes again from there or save it
+as it is.
 
 Mark the finished note:
 
@@ -580,14 +579,12 @@ The overdue invoice payment tracker lives at **Money → Overdue invoice payment
 
 **What you see depends on your licence.**
 
-- **Basic without the overdue invoice payment tracker:** a short card explaining what it does, with a single **Add overdue invoice payment tracker · A$29 once** button. Signed out, it asks you to sign in first.
-- **Premium, or Basic with the overdue invoice payment tracker:** the overdue invoice payment tracker page itself. It opens on the invoices that need action (it opens on **All** if nothing does). A panel shows whether reminders are **On** or **Off**, with a **Set up** button to change that. If there are no unpaid invoices it says so rather than showing an empty page. The **Patterns**, **Report** and **Settings** tabs each start with a short line saying what they're for.
+- **Free version:** a short note that overdue payment reminders are part of Full, with a button labelled **Unlock everything for A$99**.
+- **Full** (including people who already paid for Basic or Premium): the overdue invoice payment tracker page itself. It opens on the invoices that need action (it opens on **All** if nothing does). A panel shows whether reminders are **On** or **Off**, with a **Set up** button to change that. If there are no unpaid invoices it says so rather than showing an empty page. The **Patterns**, **Report** and **Settings** tabs each start with a short line saying what they're for.
 
 ### Pricing
 
-- **A$29 once:** the overdue invoice payment tracker, on top of Basic. It does not add a second device.
-- **A$29 once:** an extra (second) device. This is a separate add-on from the overdue invoice payment tracker. Buy it from the upgrade screen or Settings → Licence & devices.
-- **Premium, A$129 once:** everything in Basic (invoices, shifts, notes, kilometres, expenses and tax), a two-device licence and the overdue invoice payment tracker. No subscription.
+- **Full, A$99 once:** Overdue payment reminders and two devices are included. No subscription.
 
 ### How you're alerted
 
@@ -1040,52 +1037,37 @@ That's the whole reason [regular backups](#17-backing-up-important) matter.
 
 ## 19. Licence
 
-The app is free to try, with full access and nothing held back. Once the
-free period ends, adding new invoices, shifts, trips, expenses, participants
-and plan managers needs a paid SupportFlow licence. Everything you've
-already entered stays visible, and you can still view, edit, back up and
-export it either way.
+A new account includes every feature for the first 30 days. After that, the free
+version stays free with 1 participant, 1 plan manager, and 4 invoices each
+calendar month. Overdue payment reminders, encrypted backups, tax and expense
+reports, and NDIS compliance notes lock unless you unlock Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Your records stay. You can try every feature
+first with sample data. Sample data is labelled and is replaced when you start
+setup for real.
 
-Buy the licence from the prompt that appears when the free period ends, or
-earlier from the profile menu.
+Buy Full from the prompt that appears at a free limit, or from the pricing page.
 
 ### Plans and licenses
 
 The pricing cards on the SupportFlow home page (supportflow.work, **Plans**)
-show two one-off plans. There is no subscription on either plan.
+show Free and Full. There is no subscription.
 
-- **Basic, A$79:** invoices, shifts, notes, kilometres, expenses and tax, on
-  one device.
-- **Extra (second) device, A$29:** a separate add-on if you want two devices. It is
-  not included in Basic.
-- **Premium, A$129:** everything in Basic, a two-device
-  licence and the overdue invoice payment tracker, paid once.
+- **Free, A$0:** the first 30 days include every feature. After that, 1 participant, 1 plan manager, and 4 invoices each calendar month. Reminders, backups, tax and expense reports, and NDIS compliance notes then lock.
+- **Full, A$99:** Unlimited
+  participants, plan managers and invoices, two devices, overdue payment reminders,
+  encrypted backups, tax and expense reports, and NDIS compliance notes, paid once.
 
 Your current plan and how many devices it covers are shown in the app under
 **Settings → Licence & devices**.
 
-### Upgrading from Basic
+### Buying Full
 
-Next to **One license** on the Basic card there's an **Upgrade** button. It
-opens SupportFlow in a **new tab** (supportflow.work/app?buy=upgrade):
+The button is labelled **Unlock everything for A$99**. It opens checkout for
+Full. If this device isn't signed in yet, sign in with Google first so the
+licence stays on that account. Stripe Checkout takes the payment. When payment
+finishes you come back to the app.
 
-1. If this device isn't signed in yet, sign in with the Google account you
-   bought Basic with.
-2. An **Upgrade SupportFlow** box appears. Choose the option you want:
-   - **Add an extra (second) device, A$29:** your Basic licence then covers two
-     devices. Only available on a one-device (Basic) licence. This is separate
-     from the overdue invoice payment tracker.
-   - **Add overdue invoice payment tracker, A$29:** adds the overdue invoice payment tracker to your Basic licence.
-     It does not add a second device.
-
-   Premium (A$129) is offered to people buying for the first time, not here:
-   if you already own Basic you add the second device and the overdue invoice payment tracker
-   separately, A$29 each.
-3. You're taken to **Stripe Checkout** to pay. When payment finishes you come
-   back to the app and the upgrade is applied automatically.
-
-Tap **Not now** to close the box without buying anything. Basic owners can
-also add a second device from **Settings → Licence & devices**.
+Tap **Not now** to close the prompt without buying. People who already paid
+for Basic or Premium already have Full.
 
 ### Restoring on a new device
 

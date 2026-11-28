@@ -14,6 +14,11 @@ import fs from "node:fs";
 
 const START = "/* @@TRACKER_RULES_START */", END = "/* @@TRACKER_RULES_END */";
 let src = fs.readFileSync("app.jsx", "utf8");
+const FREE_START = "/* @@FREEMIUM_RULES_START */", FREE_END = "/* @@FREEMIUM_RULES_END */";
+const f0 = src.indexOf(FREE_START), f1 = src.indexOf(FREE_END);
+if (f0 < 0 || f1 < f0) throw new Error("freemium rules markers not found in app.jsx");
+const freemium = fs.readFileSync("freemium-rules.js", "utf8").replace(/^export\s+/gm, "").trim();
+src = src.slice(0, f0 + FREE_START.length) + "\n" + freemium + "\n" + src.slice(f1);
 const a0 = src.indexOf(START), b0 = src.indexOf(END);
 if (a0 < 0 || b0 < a0) throw new Error("tracker rules markers not found in app.jsx");
 const rules = fs.readFileSync("payment-tracker-rules.js", "utf8").replace(/^export\s+/gm, "").trim();
