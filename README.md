@@ -159,7 +159,7 @@ SupportFlow is an independent software product and is not affiliated with, endor
 
 ## Device licensing (off by default)
 
-Free forever (1 participant, 4 invoices a month), or Full for A$99 once.
+Free forever (1 participant, 1 plan manager, 4 invoices a month). Reminders, backups, tax and expense reports, and tidy up stay locked until Full (A$99 once, was A$129). Sample data shows every feature and is not mixed with real records.
 Full is the old Premium set (was A$129): two devices and overdue payment reminders.
 People who already paid for Basic or Premium keep Full. There is no 30-day trial.
 Device licensing stays behind an owner switch. Setup is in

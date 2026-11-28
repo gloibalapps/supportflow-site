@@ -54,7 +54,7 @@
         "audienceType": "Independent Australian NDIS support workers"
       },
       "isAccessibleForFree": true,
-        "offers": [{ "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "AUD", "description": "Free forever. 1 participant and 4 invoices each calendar month." }, { "@type": "Offer", "name": "Full", "price": "99.00", "priceCurrency": "AUD", "description": "Premium features, now A$99 (was A$129). One-off. Two devices, overdue payment reminders, encrypted backups, tax and expense reports, and tidy up for notes." }],
+        "offers": [{ "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "AUD", "description": "Free forever. 1 participant, 1 plan manager, and 4 invoices each calendar month. Reminders, backups, tax and expense reports, and tidy up are locked." }, { "@type": "Offer", "name": "Full", "price": "99.00", "priceCurrency": "AUD", "description": "Premium features, now A$99 (was A$129). One-off. Everything is included: unlimited participants and plan managers, two devices, overdue payment reminders, encrypted backups, tax and expense reports, and tidy up for notes." }],
       "inLanguage": "en-AU"
     }
   ]
@@ -474,7 +474,7 @@
     <h1 id="title" class="rise" aria-label="From shift to invoice: the NDIS invoicing app for independent support workers"><span class="line">From shift</span><span class="line">to invoice</span><span class="h1-kicker">the NDIS invoicing app for independent support workers</span></h1>
     <div class="hero-features rise">Shifts &bull; Kilometres &bull; Notes &bull; Invoices &bull; Tax &bull; Payment follow-ups &bull; Expenses</div>
     <div class="actions rise"><a class="btn" href="./app">Start free</a></div>
-    <p class="try-free rise">Free forever. 1 participant and 4 invoices a month.</p>
+    <p class="try-free rise">Free forever: 1 participant, 1 plan manager, and 4 invoices a month. Or unlock everything for A$99, once. Try every feature first with sample data.</p>
     <nav class="jumps rise" aria-label="Jump to a section">
       <span class="jumps-lead">Jump to:</span>
       <div class="jumps-row" id="jump-to">
@@ -744,19 +744,39 @@
     .cmp-save b{color:var(--brass-lift)}
   </style>
   <h2 id="plans-title">Simple pricing</h2>
-  <p class="sub">Free forever, or unlock Premium features for A$99 (was A$129). Pay once. No subscription.</p>
+  <p class="sub">Free forever with limits, or unlock everything for A$99 (was A$129). Pay once. No subscription.</p>
   <div class="grid">
     <div class="plan">
       <div class="name">Free</div>
       <div class="price">A$0 <small>forever</small></div>
-      <ul><li>1 participant</li><li>4 invoices each calendar month</li><li>Shifts, notes and kilometres for that participant</li><li>Works offline, records stay on your device</li></ul>
+      <ul>
+        <li>1 participant</li>
+        <li>1 plan manager</li>
+        <li>4 invoices each calendar month</li>
+        <li>Shifts, notes and kilometres</li>
+      </ul>
+      <p class="once" style="margin:0;font-size:13px;font-weight:700">Locked until Full</p>
+      <ul>
+        <li>Overdue payment reminders</li>
+        <li>Encrypted backups</li>
+        <li>Tax and expense reports</li>
+        <li>Tidy up for notes</li>
+      </ul>
       <a class="btn" href="./app">Start free</a>
     </div>
     <div class="plan feat">
       <div class="badge">Full</div>
       <div class="name">Full</div>
       <div class="price">A$99 <small>once</small></div>
-      <ul><li>Premium features, now A$99 (was A$129)</li><li>Unlimited participants and invoices</li><li>Two devices</li><li>Overdue payment reminders</li><li>Encrypted backups to Google Drive or OneDrive</li><li>Tax and expense reports</li><li>Tidy up for notes</li></ul>
+      <ul>
+        <li>Premium features, now A$99 (was A$129)</li>
+        <li>Unlimited participants, plan managers and invoices</li>
+        <li>Two devices</li>
+        <li>Overdue payment reminders</li>
+        <li>Encrypted backups to Google Drive or OneDrive</li>
+        <li>Tax and expense reports</li>
+        <li>Tidy up for notes</li>
+      </ul>
       <a class="btn" data-premium-cta href="./app?buy=1">Unlock everything for A$99</a>
     </div>
   </div>

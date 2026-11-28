@@ -12,7 +12,9 @@ test("pricing page states the free tier and the A$99 full licence", () => {
   assert.match(html, /Premium features, now A\$99 \(was A\$129\)/);
   assert.match(html, /Free forever/);
   assert.match(html, /1 participant/);
+  assert.match(html, /1 plan manager/);
   assert.match(html, /4 invoices each calendar month/);
+  assert.match(html, /Locked until Full/);
   assert.doesNotMatch(html, /A\$79|5 invoice credits|for 30 days|Get Basic|Get Premium/);
   assert.match(html, /Unlock everything for A\$99/);
   assert.match(html, /Start free/);

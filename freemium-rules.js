@@ -3,6 +3,9 @@
 // and the overdue invoice payment tracker. Price is A$99 (was A$129).
 // Existing paid Basic (plan 1) and Premium (plan 2) stay on Full.
 export const FREE_PARTICIPANT_CAP = 1;
+export const FREE_MANAGER_CAP = 1;
+// Before this model, new accounts received 5 invoice credits for 30 days.
+// The free version now keeps 4 invoices each calendar month.
 export const FREE_INVOICES_PER_MONTH = 4;
 export const FULL_PRICE_AUD = 99;
 export const PREVIOUS_PREMIUM_AUD = 129;
@@ -57,6 +60,14 @@ export function participantGate(participants, account) {
   if (full) return { allowed: true, full: true, count, cap: null, reason: null };
   const allowed = count < FREE_PARTICIPANT_CAP;
   return { allowed, full: false, count, cap: FREE_PARTICIPANT_CAP, reason: allowed ? null : "participants" };
+}
+
+export function managerGate(managers, account) {
+  const full = isFullAccess(account);
+  const count = Array.isArray(managers) ? managers.length : 0;
+  if (full) return { allowed: true, full: true, count, cap: null, reason: null };
+  const allowed = count < FREE_MANAGER_CAP;
+  return { allowed, full: false, count, cap: FREE_MANAGER_CAP, reason: allowed ? null : "managers" };
 }
 
 export function invoiceGate(invoices, now, account) {

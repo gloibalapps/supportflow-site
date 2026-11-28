@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   FREE_PARTICIPANT_CAP,
+  FREE_MANAGER_CAP,
   FREE_INVOICES_PER_MONTH,
   FULL_PRICE_AUD,
   PREVIOUS_PREMIUM_AUD,
@@ -10,6 +11,7 @@ import {
   isFullAccess,
   deviceCapForPlan,
   participantGate,
+  managerGate,
   invoiceGate,
   featureAllowed,
 } from "../freemium-rules.js";
@@ -20,11 +22,33 @@ const feb = new Date(2026, 1, 1, 12, 0, 0);
 
 test("free tier allows one participant and blocks the second", () => {
   assert.equal(FREE_PARTICIPANT_CAP, 1);
+  assert.equal(FREE_MANAGER_CAP, 1);
   assert.equal(participantGate([], {}).allowed, true);
   const one = participantGate([{ id: "p1" }], {});
   assert.equal(one.allowed, false);
   assert.equal(one.reason, "participants");
   assert.equal(one.cap, 1);
+});
+
+test("free tier allows one plan manager and blocks the second", () => {
+  assert.equal(managerGate([], {}).allowed, true);
+  const blocked = managerGate([{ id: "m1" }], {});
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.reason, "managers");
+  assert.equal(blocked.cap, 1);
+  assert.equal(managerGate([{ id: "m1" }, { id: "m2" }], { plan: 1, status: "active" }).allowed, true);
+  assert.equal(managerGate([{ id: "m1" }, { id: "m2" }], { demo: true }).allowed, true);
+});
+
+test("demo mode unlocks every feature that is locked on the free version", () => {
+  const demo = { demo: true };
+  assert.equal(isFullAccess(demo), true);
+  for (const feature of ["overdueReminders", "encryptedBackups", "taxReports", "tidyUp"]) {
+    assert.equal(featureAllowed(feature, {}), false);
+    assert.equal(featureAllowed(feature, demo), true);
+  }
+  assert.equal(participantGate([{ id: "a" }, { id: "b" }], demo).allowed, true);
+  assert.equal(invoiceGate([inv("2026-01-01"), inv("2026-01-02"), inv("2026-01-03"), inv("2026-01-04")], jan, demo).allowed, true);
 });
 
 test("a full licence removes the participant cap", () => {

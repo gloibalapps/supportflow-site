@@ -1038,10 +1038,11 @@ That's the whole reason [regular backups](#17-backing-up-important) matter.
 
 ## 19. Licence
 
-The free version stays free. It includes 1 participant and 4 invoices each
-calendar month. Overdue payment reminders, encrypted backups, and tax and
-expense reports are part of Full. Everything you have entered stays on your
-device.
+The free version stays free. It includes 1 participant, 1 plan manager, and 4 invoices each
+calendar month. Overdue payment reminders, encrypted backups, tax and expense
+reports, and tidy up for notes are part of Full. You can try every feature
+first with sample data. Sample data is labelled and is replaced when you start
+setup for real.
 
 Buy Full from the prompt that appears at a free limit, or from the pricing page.
 
@@ -1050,9 +1051,9 @@ Buy Full from the prompt that appears at a free limit, or from the pricing page.
 The pricing cards on the SupportFlow home page (supportflow.work, **Plans**)
 show Free and Full. There is no subscription.
 
-- **Free, A$0:** 1 participant and 4 invoices each calendar month, forever.
+- **Free, A$0:** 1 participant, 1 plan manager, and 4 invoices each calendar month, forever. Reminders, backups, tax and expense reports, and tidy up are locked.
 - **Full, A$99:** Premium features, now A$99 (was A$129). Unlimited
-  participants and invoices, two devices, overdue payment reminders,
+  participants, plan managers and invoices, two devices, overdue payment reminders,
   encrypted backups, tax and expense reports, and tidy up for notes, paid once.
 
 Your current plan and how many devices it covers are shown in the app under

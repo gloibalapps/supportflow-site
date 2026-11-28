@@ -998,6 +998,13 @@ function premiumQuoteFrom(cfg) {
 }
 function UpgradeOffer({ onUnlock, busy, err }) {
   return <div>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="5" y="11" width="14" height="9" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </svg>
+      <span style={{ fontWeight: 700 }}>Part of Full</span>
+    </div>
     <div className="eyebrow" style={{ color: "var(--brass)" }}>Full</div>
     <div className="disp" style={{ fontSize: 26, margin: "6px 0 8px" }}>A${FULL_PRICE_AUD} <span style={{ fontSize: 13, color: "var(--tx-3)", fontFamily: "inherit" }}>once</span></div>
     <div style={{ fontSize: 13.5, lineHeight: 1.55, marginBottom: 8 }}>Premium features, now A${FULL_PRICE_AUD} (was A${PREVIOUS_PREMIUM_AUD}).</div>
@@ -1013,6 +1020,7 @@ function UpgradeOffer({ onUnlock, busy, err }) {
 function UpgradePrompt({ reason, onClose, onUnlock, busy, err }) {
   const lead = {
     participants: "The free version includes 1 participant.",
+    managers: "The free version includes 1 plan manager.",
     invoices: "The free version includes 4 invoices each calendar month. Next month starts again at 4.",
     overdueReminders: "Overdue payment reminders are part of Full.",
     encryptedBackups: "Encrypted backups are part of Full.",
@@ -1962,6 +1970,9 @@ const planLabel = (v) => (PLAN_TYPES.find((p) => p[0] === v) || PLAN_TYPES[0])[1
 // and the overdue invoice payment tracker. Price is A$99 (was A$129).
 // Existing paid Basic (plan 1) and Premium (plan 2) stay on Full.
 const FREE_PARTICIPANT_CAP = 1;
+const FREE_MANAGER_CAP = 1;
+// Before this model, new accounts received 5 invoice credits for 30 days.
+// The free version now keeps 4 invoices each calendar month.
 const FREE_INVOICES_PER_MONTH = 4;
 const FULL_PRICE_AUD = 99;
 const PREVIOUS_PREMIUM_AUD = 129;
@@ -2016,6 +2027,14 @@ function participantGate(participants, account) {
   if (full) return { allowed: true, full: true, count, cap: null, reason: null };
   const allowed = count < FREE_PARTICIPANT_CAP;
   return { allowed, full: false, count, cap: FREE_PARTICIPANT_CAP, reason: allowed ? null : "participants" };
+}
+
+function managerGate(managers, account) {
+  const full = isFullAccess(account);
+  const count = Array.isArray(managers) ? managers.length : 0;
+  if (full) return { allowed: true, full: true, count, cap: null, reason: null };
+  const allowed = count < FREE_MANAGER_CAP;
+  return { allowed, full: false, count, cap: FREE_MANAGER_CAP, reason: allowed ? null : "managers" };
 }
 
 function invoiceGate(invoices, now, account) {
@@ -3552,9 +3571,9 @@ function ShortcutIcon({ type, tone }) {
   return <span className={`shorticon ${tone || "yellow"}`}><svg viewBox="0 0 24 24" aria-hidden="true">{paths[type]}</svg></span>;
 }
 
-function ShortcutCard({ icon, tone, title, sub, onClick, wide, badge, noIcon }) {
-  return <button className={`shortcard${wide ? " wide" : ""}`} onClick={onClick} style={badge ? { position: "relative" } : undefined}>
-    {noIcon ? null : <ShortcutIcon type={icon} tone={tone}/>}<b>{title}</b><small>{sub}</small><span className="shortchev">›</span>
+function ShortcutCard({ icon, tone, title, sub, onClick, wide, badge, noIcon, locked }) {
+  return <button className={`shortcard${wide ? " wide" : ""}`} onClick={onClick} style={badge || locked ? { position: "relative" } : undefined}>
+    {noIcon ? null : <ShortcutIcon type={icon} tone={tone}/>}<b>{title}{locked ? " \u{1F512}" : ""}</b><small>{locked ? "Part of Full" : sub}</small><span className="shortchev">›</span>
     {badge ? <span className="pill overdue lower" style={{ position: "absolute", top: 10, right: 10 }}>{badge}</span> : null}
   </button>;
 }
@@ -3754,7 +3773,7 @@ function OfferOrUpgradeBanner({ paid, known }) {
   const btn = { background: "none", border: 0, color: "#C9C2B0", fontSize: 12.5, cursor: "pointer", padding: 6, whiteSpace: "nowrap" };
   return <div role="status" style={box}>
     <div style={{ flex: 1 }}><b style={{ color: "#E8C171" }}>Free version</b><br />
-      1 participant and 4 invoices a month. Free forever.</div>
+      1 participant, 1 plan manager, and 4 invoices a month. Free forever.</div>
     <button className="btn" style={{ whiteSpace: "nowrap", minHeight: 44 }} onClick={() => { location.href = BUY_URL; }}>Unlock everything for A$99</button>
     <button style={btn} onClick={() => { location.href = BUY_URL; }}>Already a member?</button>
     <button style={btn} onClick={hide} aria-label="Hide free offer banner">Hide</button>
@@ -3978,7 +3997,7 @@ function TrialEndingBanner({ daysLeft, onSubscribe }) {
     <div className="band">
       <div className="callout" style={{ borderColor: "var(--brass)" }}>
         <b>You are on the free version.</b>{" "}
-        1 participant and 4 invoices a month, free forever.
+        1 participant, 1 plan manager, and 4 invoices a month, free forever.
         <div style={{ marginTop: 10 }}>
           <button className="btn tiny" onClick={onSubscribe}>Unlock everything for A$99</button>
         </div>
@@ -4839,7 +4858,7 @@ function App() {
 
   if (licence.phase === "checking" && !isMemberDevice()) return <LicenceChecking theme={theme} />;
   // Google sign-in is only for linking a PAID licence. A signed-out visitor on
-  // the free version (1 participant, 4 invoices a month, no expiry) is
+  // the free version (1 participant, 1 plan manager, 4 invoices a month, no expiry) is
   // never shown the sign-in gate; it appears only when they choose to buy or
   // restore (?buy=1, set by plan buttons, the upgrade reminder and paywall).
   if (licence.phase === "locked" && !(licence.info?.state === "signed_out" && !wantsLicenceFlow())
@@ -4876,7 +4895,7 @@ function App() {
     <div className="sl" data-theme={theme} data-demo={(SF_DEMO_ACTIVE = !!data._demo) ? "1" : undefined}>
       {data._demo && (
         <div className="demo-banner">
-          <span>Demo mode — sample data</span>
+          <span>Sample data only. Not your real records.</span>
           <button onClick={exitDemo}>Start setup for real</button>
         </div>
       )}
@@ -4959,7 +4978,7 @@ function App() {
                     <button className="buycredits" onClick={() => { setMenuOpen(false); askUpgrade("invoices"); }}>
                       <span>
                         <span style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", lineHeight: 1.2, display: "block" }}>Free version</span>
-                        <span style={{ fontSize: 11, color: "var(--tx-3)" }}>1 participant, 4 invoices a month</span>
+                        <span style={{ fontSize: 11, color: "var(--tx-3)" }}>1 participant, 1 plan manager, 4 invoices a month</span>
                       </span>
                     </button>
                   )}
@@ -5024,10 +5043,10 @@ function App() {
               <div className="shortgrid">
                 <ShortcutCard icon="invoice" tone="blue" title="Invoices" sub="Raise, send and mark invoices paid." onClick={() => go("summary", "invoices")}
                   badge={(() => { const n = data.invoices.filter(isOverdue).length; return n ? `${n} overdue` : null; })()}/>
-                <ShortcutCard icon="document" tone="teal" title="Overdue invoice payment tracker" sub="See who owes you and chase it." onClick={() => go("summary", "tracker")}/>
+                <ShortcutCard icon="document" tone="teal" title="Overdue invoice payment tracker" sub="See who owes you and chase it." locked={!fullAccess} onClick={() => go("summary", "tracker")}/>
                 <ShortcutCard icon="expense" tone="pink" title="Expenses" sub="Log and review expenses." onClick={() => go("summary", "expenses")}/>
-                <ShortcutCard icon="tax" tone="yellow" title="Tax" sub="Set-aside, claim check and accountant pack." onClick={() => { setClaimSeed(""); go("summary", "position"); }}/>
-                <ShortcutCard icon="tax" tone="yellow" title="BAS" sub="GST and BAS worksheet." onClick={() => go("summary", "bas")} wide/>
+                <ShortcutCard icon="tax" tone="yellow" title="Tax" sub="Set-aside, claim check and accountant pack." locked={!fullAccess} onClick={() => { setClaimSeed(""); go("summary", "position"); }}/>
+                <ShortcutCard icon="tax" tone="yellow" title="BAS" sub="GST and BAS worksheet." locked={!fullAccess} onClick={() => go("summary", "bas")} wide/>
               </div>
             </div>
           </div>
@@ -7041,7 +7060,10 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
   const needsMgr = data.participants.some((x) => x.planType === "plan" && !x.managerId);
 
   const saveProfile = () => save({ ...data, profile: { ...p, name: toProperName(p.name), abn: formatAbn(p.abn) } });
-  const addMgr = () => { save({ ...data, managers: [...data.managers, { ...mf, abn: formatAbn(mf.abn), id: uid() }] }); setMf(null); setMgrDecided(true); };
+  const addMgr = () => {
+    if (fm && fm.full === false && !managerGate(data.managers, {}).allowed) { fm.ask("managers"); return; }
+    save({ ...data, managers: [...data.managers, { ...mf, abn: formatAbn(mf.abn), id: uid() }] }); setMf(null); setMgrDecided(true);
+  };
   const fm = React.useContext(FreemiumContext);
   const addPart = () => {
     if (fm && fm.full === false && !participantGate(data.participants, {}).allowed) { fm.ask("participants"); return; }
@@ -8153,6 +8175,10 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
       fm.ask("participants");
       return;
     }
+    if (key === "managers" && !rec.id && fm && fm.full === false && !managerGate(data.managers, {}).allowed) {
+      fm.ask("managers");
+      return;
+    }
     const list = data[key];
     const next = rec.id ? list.map((x) => (x.id === rec.id ? rec : x)) : [...list, { ...rec, id: uid() }];
     save({ ...data, [key]: next });
@@ -8482,6 +8508,7 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
         </div>
         <button className="btn tiny" onClick={() => {
           if (view === "participants" && fm && fm.full === false && !participantGate(data.participants, {}).allowed) { fm.ask("participants"); return; }
+          if (view === "managers" && fm && fm.full === false && !managerGate(data.managers, {}).allowed) { fm.ask("managers"); return; }
           setEdit({ _k: view, rec: view === "participants" ? blankP : blankM });
         }}>
           Add {view === "participants" ? "participant" : "manager"}
@@ -9661,8 +9688,22 @@ function Notes({ data, save, prefill, onPrefillConsumed }) {
   const cancelEdit = () => { setEditingId(null); setF(blank()); setTidyErr(""); };
 
   const tidy = async () => {
-    if (fm && fm.full === false) { fm.ask("tidyUp"); return; }
+    if (fm && fm.full === false && !data._demo) { fm.ask("tidyUp"); return; }
     const source = f.tidied ? assembleBody(f) : f.rough;
+    if (!source.trim()) return;
+    if (data._demo) {
+      setF({
+        ...f,
+        tidied: true,
+        supportProvided: source.trim(),
+        participantInvolvement: "Sample only. The participant took part in the support described above.",
+        progress: "Sample only. This shows tidy up. It is not a real record.",
+        observations: "",
+        followUp: "",
+      });
+      setTidyErr("");
+      return;
+    }
     if (!source.trim()) return;
     setBusy(true); setTidyErr("");
     try {
@@ -9814,7 +9855,7 @@ function Notes({ data, save, prefill, onPrefillConsumed }) {
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           {AI.enabled() && (
-            <button className="btn ghost" onClick={tidy} disabled={busy || !hasContent(f)}>{busy ? "Writing…" : "Tidy this up"}</button>
+            <button className="btn ghost" onClick={tidy} disabled={busy || !hasContent(f)}>{busy ? "Writing…" : (fm && fm.full === false && !data._demo ? "\u{1F512} Tidy this up" : "Tidy this up")}</button>
           )}
           <button className="btn" onClick={add} disabled={!hasContent(f)}>{editingId ? "Save changes" : "Save note"}</button>
           {editingId && <button className="btn ghost" onClick={cancelEdit}>Cancel</button>}
@@ -10715,7 +10756,7 @@ const MANUAL = [
       ],
       [
         "What SupportFlow costs",
-        "SupportFlow is free forever for 1 participant and 4 invoices each calendar month. Full is A$99 once (Premium features, was A$129) and includes unlimited participants and invoices, two devices, overdue payment reminders, encrypted backups, and tax and expense reports. Pay once. There is no subscription."
+        "SupportFlow is free forever for 1 participant, 1 plan manager, and 4 invoices each calendar month. Overdue payment reminders, encrypted backups, tax and expense reports, and tidy up for notes are part of Full. Full is A$99 once (Premium features, was A$129). You can try every feature first with sample data. Sample data is labelled and is replaced when you start setup for real. Pay once. There is no subscription."
       ],
       [
         "Installing on Android",
