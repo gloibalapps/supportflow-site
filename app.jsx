@@ -710,7 +710,7 @@ function useLicence() {
     const st = data?.state;
     if (st === "disabled") {
       LICENCE_CTX.active = false; setEnforced(false);
-      setLic({ phase: "off", info: null, account: ref.current.session });
+      setLic({ phase: "off", info: data.full ? { state: "disabled", plan: 2, full: true, planName: "Full" } : null, account: ref.current.session });
       return data;
     }
     if (status === 401 || st === "signed_out") {
@@ -899,7 +899,8 @@ function LicenceGoogleButton({ clientId, onCredential }) {
   </div>;
 }
 
-const PREMIUM_AUD = 129;
+const PREMIUM_AUD = 99;
+const FreemiumContext = React.createContext({ full: true, ask: () => {}, unlock: () => {} });
 function premiumQuoteFrom(cfg) {
   const server = cfg && cfg.premium;
   if (server && server.priceAud) return server;
@@ -907,36 +908,43 @@ function premiumQuoteFrom(cfg) {
   if (full && full.priceAud) return { priceAud: full.priceAud };
   return { priceAud: PREMIUM_AUD };
 }
-function LicencePlans({ onBuy, onPremium, busy, premium }) {
-  const q = premium || premiumQuoteFrom(null);
-  const tick = (t) => <div style={{ display: "flex", gap: 8, fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.5, marginTop: 5 }}>
-    <span style={{ color: "var(--good)", fontWeight: 700, flexShrink: 0 }}>{"\u2713"}</span><span>{t}</span></div>;
-  return <div style={{ width: "100%", maxWidth: 420 }}>
-    <div className="panel" style={{ textAlign: "left" }}>
-      <div className="eyebrow" style={{ color: "var(--brass)" }}>Basic</div>
-      <div className="disp" style={{ fontSize: 28, margin: "6px 0 2px" }}>A$79 <span style={{ fontSize: 13, color: "var(--tx-3)", fontFamily: "inherit" }}>once</span></div>
-      <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 8 }}>One device. Pay once.</div>
-      {tick("Invoices, shifts, notes, kilometres, expenses and tax")}
-      {tick("An extra (second) device is a separate A$29 add-on")}
-      {tick("The overdue invoice payment tracker is A$29 once, on top of Basic")}
-      {tick("No subscription on Basic")}
-      <button className="btn" style={{ marginTop: 14, width: "100%" }} disabled={!!busy} onClick={() => onBuy("one")}>
-        {busy === "one" ? "One moment..." : "Get Basic \u2014 A$79"}
-      </button>
+function UpgradeOffer({ onUnlock, busy, err }) {
+  return <div>
+    <div className="eyebrow" style={{ color: "var(--brass)" }}>Full</div>
+    <div className="disp" style={{ fontSize: 26, margin: "6px 0 8px" }}>A${FULL_PRICE_AUD} <span style={{ fontSize: 13, color: "var(--tx-3)", fontFamily: "inherit" }}>once</span></div>
+    <div style={{ fontSize: 13.5, lineHeight: 1.55, marginBottom: 8 }}>Premium features, now A${FULL_PRICE_AUD} (was A${PREVIOUS_PREMIUM_AUD}).</div>
+    <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.55, marginBottom: 8 }}>Pay once. You get:</div>
+    {FULL_INCLUDES.map((t) => <div key={t} style={{ display: "flex", gap: 8, fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.5, marginTop: 5 }}>
+      <span style={{ color: "var(--good)", fontWeight: 700, flexShrink: 0 }}>{"\u2713"}</span><span>{t}</span></div>)}
+    <button className="btn" style={{ marginTop: 14, width: "100%", minHeight: 48 }} disabled={!!busy} onClick={onUnlock}>
+      {busy ? "Opening checkout..." : "Unlock everything for A$99"}
+    </button>
+    {err ? <div style={{ fontSize: 12.5, color: "var(--warn)", marginTop: 8 }}>{err}</div> : null}
+  </div>;
+}
+function UpgradePrompt({ reason, onClose, onUnlock, busy, err }) {
+  const lead = {
+    participants: "The free version includes 1 participant.",
+    invoices: "The free version includes 4 invoices each calendar month. Next month starts again at 4.",
+    overdueReminders: "Overdue payment reminders are part of Full.",
+    encryptedBackups: "Encrypted backups are part of Full.",
+    taxReports: "Tax and expense reports are part of Full.",
+  }[reason] || "Full unlocks the rest of SupportFlow.";
+  return <div role="dialog" aria-modal="true" aria-label="Unlock everything" style={{ position: "fixed", inset: 0, zIndex: 85, background: "rgba(0,0,0,.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={onClose}>
+    <div className="panel" style={{ maxWidth: 440, width: "100%", margin: 16, borderColor: "var(--brass)" }} onClick={(e) => e.stopPropagation()}>
+      <div style={{ fontSize: 15, lineHeight: 1.55, marginBottom: 12 }}>{lead}</div>
+      <UpgradeOffer onUnlock={onUnlock} busy={busy} err={err} />
+      <button className="btn ghost" style={{ width: "100%", marginTop: 8, minHeight: 44 }} onClick={onClose}>Not now</button>
     </div>
+  </div>;
+}
+function LicencePlans({ onPremium, busy }) {
+  return <div style={{ width: "100%", maxWidth: 420 }}>
     <div className="panel" style={{ textAlign: "left", borderColor: "var(--brass)" }}>
-      <div className="eyebrow" style={{ color: "var(--brass)" }}>Premium</div>
-      <div className="disp" style={{ fontSize: 28, margin: "6px 0 2px" }}>A${q.priceAud} <span style={{ fontSize: 13, color: "var(--tx-3)", fontFamily: "inherit" }}>once</span></div>
-      <div style={{ fontSize: 13.5, lineHeight: 1.55, marginBottom: 8 }}>Premium is A${q.priceAud}, paid once.</div>
-      {tick("Everything in Basic")}
-      {tick("Two-device licence")}
-      {tick("Overdue invoice payment tracker included")}
-      <button className="btn" style={{ marginTop: 14, width: "100%" }} disabled={!!busy} onClick={onPremium}>
-        {busy === "premium" ? "One moment..." : `Get Premium \u2014 A$${q.priceAud}`}
-      </button>
+      <UpgradeOffer onUnlock={onPremium} busy={busy === "premium"} />
     </div>
     <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, marginTop: 12, textAlign: "center" }}>
-      Prices in AUD. Your licence belongs to your Google account. Your records stay on your device and back up to your own Google Drive, as now.
+      Prices in AUD and include GST. Your licence belongs to your Google account.
     </div>
   </div>;
 }
@@ -1032,7 +1040,7 @@ function LicenceGate({ licence, theme }) {
   if (state === "signed_out") {
     body = <>
       <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.65, marginBottom: 20, maxWidth: 360 }}>
-        Sign in with Google to link your purchase, or to find your licence and add this device. You don’t need Google to use the free trial.
+        Sign in with Google to link your purchase, or to find your licence and add this device. You don't need Google to use the free version.
       </div>
       <LicenceGoogleButton clientId={licence.clientId} onCredential={signIn} />
       <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.6, marginTop: 16, maxWidth: 340 }}>Signing in links your purchase to your Google account. Already a member on a new device? Sign in to find your licence and add this device. You will then set a PIN and won’t need Google again here.</div>
@@ -1856,6 +1864,83 @@ const termsHint = (n) => {
 
 const PLAN_TYPES = [["plan", "Plan managed"], ["self", "Self managed"], ["agency", "NDIA / agency managed"]];
 const planLabel = (v) => (PLAN_TYPES.find((p) => p[0] === v) || PLAN_TYPES[0])[1];
+
+/* ---------------- Freemium limits ----------------
+   Copied from freemium-rules.js by build-app.mjs. Edit that file. */
+/* @@FREEMIUM_RULES_START */
+// Free forever, plus one Full licence.
+// Full is the old Premium feature set: everything in Basic, two devices,
+// and the overdue invoice payment tracker. Price is A$99 (was A$129).
+// Existing paid Basic (plan 1) and Premium (plan 2) stay on Full.
+const FREE_PARTICIPANT_CAP = 1;
+const FREE_INVOICES_PER_MONTH = 4;
+const FULL_PRICE_AUD = 99;
+const PREVIOUS_PREMIUM_AUD = 129;
+
+const GATED_FEATURES = Object.freeze([
+  "overdueReminders",
+  "encryptedBackups",
+  "taxReports",
+]);
+
+const FULL_INCLUDES = Object.freeze([
+  "Unlimited participants and invoices",
+  "Two devices",
+  "Overdue payment reminders",
+  "Encrypted backups to Google Drive or OneDrive",
+  "Tax and expense reports",
+]);
+
+function isFullAccess(account) {
+  if (!account) return false;
+  if (account.full === true || account.lifetime === true || account.demo === true) return true;
+  const balance = Number(account.creditBalance ?? account.credit_balance) || 0;
+  if (balance >= 99999) return true;
+  const exp = account.expiresAt || account.credits_expire_at;
+  if (balance >= 90000 && exp && new Date(exp).getUTCFullYear() >= 2090) return true;
+  const plan = Number(account.plan) || 0;
+  const status = account.status == null ? "active" : account.status;
+  return plan >= 1 && status === "active";
+}
+
+// Full uses the old Premium device count. A paid Basic row (plan 1) is treated as Full.
+function deviceCapForPlan(plan) {
+  return (Number(plan) || 0) >= 1 ? 2 : 0;
+}
+
+function calendarMonthKey(now = new Date()) {
+  const d = now instanceof Date ? now : new Date(now);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
+}
+
+function invoiceMonth(inv) {
+  return String((inv && (inv.date || inv.createdAt)) || "").slice(0, 7);
+}
+
+function participantGate(participants, account) {
+  const full = isFullAccess(account);
+  const count = Array.isArray(participants) ? participants.length : 0;
+  if (full) return { allowed: true, full: true, count, cap: null, reason: null };
+  const allowed = count < FREE_PARTICIPANT_CAP;
+  return { allowed, full: false, count, cap: FREE_PARTICIPANT_CAP, reason: allowed ? null : "participants" };
+}
+
+function invoiceGate(invoices, now, account) {
+  const full = isFullAccess(account);
+  const month = calendarMonthKey(now);
+  const used = (Array.isArray(invoices) ? invoices : []).filter((inv) => invoiceMonth(inv) === month).length;
+  if (full) return { allowed: true, full: true, used, cap: null, month, reason: null };
+  const allowed = used < FREE_INVOICES_PER_MONTH;
+  return { allowed, full: false, used, cap: FREE_INVOICES_PER_MONTH, month, reason: allowed ? null : "invoices" };
+}
+
+function featureAllowed(feature, account) {
+  if (!GATED_FEATURES.includes(feature)) return true;
+  return isFullAccess(account);
+}
+/* @@FREEMIUM_RULES_END */
 
 /* ---------------- Payment tracker: shared rules ----------------
    Business days, chase stages and templates. The block between the markers
@@ -3550,25 +3635,13 @@ function UpgradeChooser({ licence, theme }) {
       <div className="disp" style={{ fontSize: 20, marginBottom: 6 }}>{isBuy && !plan ? "Buy SupportFlow" : "Add to your licence"}</div>
       <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 14 }}>Choose the option you want. You'll pay securely on Stripe Checkout.</div>
       {!signedIn ? <>
-        <div style={{ fontSize: 13, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 12 }}>{isBuy ? "Sign in with Google first. Your licence is linked to your Google account, so you can restore it on any phone later." : "Sign in with the Google account you bought Basic with first."}</div>
+        <div style={{ fontSize: 13, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 12 }}>{isBuy ? "Sign in with Google first. Your licence is linked to your Google account, so you can restore it on any phone later." : "Sign in with the Google account you bought with first."}</div>
         <LicenceGoogleButton clientId={licence.clientId} onCredential={(c) => licence.signIn(c)} />
-      </> : isBuy && !plan ? <>
-        <button className="btn" style={{ width: "100%", minHeight: 48, marginBottom: 10 }} disabled={!!busy || licence.offline} onClick={buyBasicNow}>
-          {busy === "one" ? "Opening checkout\u2026" : "Buy Basic \u2014 A$79 (GST included)"}
-        </button>
-        <button className="btn" style={{ width: "100%", minHeight: 48, marginBottom: 10 }} disabled={!!busy || licence.offline} onClick={buyPremium}>
-          {busy === "premium" ? "Opening checkout\u2026" : `Buy Premium \u2014 A$${premiumQuote.priceAud}`}
-        </button>
+      </> : !plan ? <>
+        <UpgradeOffer onUnlock={buyPremium} busy={busy === "premium"} err={err} />
       </> : <>
-        <button className="btn" style={{ width: "100%", minHeight: 48, marginBottom: 10 }} disabled={!!busy || licence.offline || plan !== 1} onClick={addDevice}>
-          {busy === "upgrade" ? "Opening checkout\u2026" : "Add a second device \u2014 A$29"}
-        </button>
-        {plan === 2 && <div style={{ fontSize: 12, color: "var(--tx-3)", marginBottom: 10 }}>Your licence already covers two devices.</div>}
-        <button className="btn" style={{ width: "100%", minHeight: 48, marginBottom: 10 }} disabled={!!busy || licence.offline} onClick={buyTracker}>
-          {busy === "tracker" ? "Opening checkout\u2026" : "Add overdue invoice payment tracker \u2014 A$29"}
-        </button>
-        <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.6, marginBottom: 10 }}>
-          Each add-on is a one-off payment.
+        <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 10 }}>
+          This Google account already has Full. That includes two devices and overdue payment reminders.
         </div>
       </>}
       {err && <div style={{ fontSize: 12.5, color: "var(--warn)", marginBottom: 10 }}>{err}</div>}
@@ -3577,33 +3650,23 @@ function UpgradeChooser({ licence, theme }) {
     </div>
   </div>;
 }
-function OfferOrUpgradeBanner({ paid, freeOffer, known }) {
+function OfferOrUpgradeBanner({ paid, known }) {
   const [hidden, setHidden] = useState(() => { try { return sessionStorage.getItem("ndis:bannerHidden") === "1"; } catch (e) { return false; } });
   if (paid || hidden || !known) return null;
-  const hide = (later) => {
-    try { sessionStorage.setItem("ndis:bannerHidden", "1"); if (later) localStorage.setItem(REMIND_KEY, String(Date.now() + 3 * 86400000)); } catch (e) { }
+  const hide = () => {
+    try { sessionStorage.setItem("ndis:bannerHidden", "1"); } catch (e) { }
     setHidden(true);
   };
   const box = { position: "fixed", left: 12, right: 12, bottom: "calc(76px + env(safe-area-inset-bottom))", zIndex: 60, maxWidth: 560, margin: "0 auto",
     display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 14, background: "#1C1E17", color: "#EDE6D6",
     border: "1px solid rgba(224,168,63,.45)", boxShadow: "0 10px 30px rgba(0,0,0,.35)", fontSize: 13.5, lineHeight: 1.45 };
   const btn = { background: "none", border: 0, color: "#C9C2B0", fontSize: 12.5, cursor: "pointer", padding: 6, whiteSpace: "nowrap" };
-  if (freeOffer && freeOffer.remaining > 0) {
-    return <div role="status" style={box}>
-      <span aria-hidden="true" style={{ fontSize: 18 }}>&#127873;</span>
-      <div style={{ flex: 1 }}><b style={{ color: "#E8C171" }}>Free: 5 invoices for 30 days</b><br />
-        {freeOffer.remaining} invoice{freeOffer.remaining === 1 ? "" : "s"} left · {freeOffer.daysLeft} day{freeOffer.daysLeft === 1 ? "" : "s"} left</div>
-      <a href={BUY_URL} style={{ ...btn, textDecoration: "underline" }}>Already a member?</a>
-      <button style={btn} onClick={() => hide(false)} aria-label="Hide free offer banner">Hide</button>
-    </div>;
-  }
-  let due = true; try { due = Number(localStorage.getItem(REMIND_KEY) || 0) <= Date.now(); } catch (e) { }
-  if (!due) return null;
   return <div role="status" style={box}>
-    <div style={{ flex: 1 }}><b style={{ color: "#E8C171" }}>Keep invoicing with SupportFlow</b><br />
-      Basic A$79 one-off, or Premium A${premiumQuoteFrom(null).priceAud}. Everything in Basic, a two-device licence and the overdue invoice payment tracker. On Basic, an extra device or the overdue invoice payment tracker is A$29 each.</div>
-    <a className="btn" href={BUY_URL} style={{ whiteSpace: "nowrap" }}>See plans</a>
-    <button style={btn} onClick={() => hide(true)}>Remind me later</button>
+    <div style={{ flex: 1 }}><b style={{ color: "#E8C171" }}>Free version</b><br />
+      1 participant and 4 invoices a month. Free forever.</div>
+    <button className="btn" style={{ whiteSpace: "nowrap", minHeight: 44 }} onClick={() => { location.href = BUY_URL; }}>Unlock everything for A$99</button>
+    <button style={btn} onClick={() => { location.href = BUY_URL; }}>Already a member?</button>
+    <button style={btn} onClick={hide} aria-label="Hide free offer banner">Hide</button>
   </div>;
 }
 
@@ -3823,10 +3886,10 @@ function TrialEndingBanner({ daysLeft, onSubscribe }) {
   return (
     <div className="band">
       <div className="callout" style={{ borderColor: "var(--brass)" }}>
-        <b>{daysLeft === 0 ? "Your trial ends today." : `Your trial ends in ${daysLeft} day${daysLeft === 1 ? "" : "s"}.`}</b>{" "}
-        Get Basic (A$79 once) to keep creating new invoices, shifts and records without limit.
+        <b>You are on the free version.</b>{" "}
+        1 participant and 4 invoices a month, free forever.
         <div style={{ marginTop: 10 }}>
-          <button className="btn tiny" onClick={onSubscribe}>Get Basic — A$79</button>
+          <button className="btn tiny" onClick={onSubscribe}>Unlock everything for A$99</button>
         </div>
       </div>
     </div>
@@ -4219,7 +4282,35 @@ function App() {
   // The one shared guard. Every "create a new record" action calls this
   // first; every edit, view, backup and export path never touches it at all.
   const [showTrialNotice, setShowTrialNotice] = useState(false);
+  const [upgradeReason, setUpgradeReason] = useState(null);
+  const [upgradeBusy, setUpgradeBusy] = useState(false);
+  const [upgradeErr, setUpgradeErr] = useState("");
   const [trialNoticeRestore, setTrialNoticeRestore] = useState(false); // open straight into "Restore licence"
+  const freemiumAccount = {
+    demo: !!data._demo,
+    lifetime: !!isLifetime || !!(licence.info && licence.info.full) || isMemberDevice(),
+    plan: licence.phase === "ok" ? (Number(licence.info && licence.info.plan) || 1) : 0,
+    status: licence.phase === "ok" ? "active" : "none",
+  };
+  const fullAccess = isFullAccess(freemiumAccount);
+  const askUpgrade = (reason) => { setUpgradeErr(""); setUpgradeReason(reason); };
+  const startFullPurchase = async () => {
+    setUpgradeBusy(true); setUpgradeErr("");
+    try {
+      const session = await licGet("session");
+      const deviceId = await licenceDeviceId();
+      if (session && session.token) {
+        const r = await fetch(TRACKER_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "checkout", product: "tracker_full", session: session.token, deviceId }) });
+        const d = await r.json().catch(() => ({}));
+        if (d.url) { location.href = d.url; return; }
+        if (d.error) { setUpgradeErr(d.error); setUpgradeBusy(false); return; }
+      }
+      location.href = BUY_URL;
+    } catch (e) {
+      setUpgradeErr("Couldn't start checkout. Check your connection and try again.");
+      setUpgradeBusy(false);
+    }
+  };
   const guardCreate = (fn) => (...args) => {
     if (!canCreate) { setShowTrialNotice(true); return; }
     fn(...args);
@@ -4297,7 +4388,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!loaded || !data.onboarded || !cloudBackupConnected() || !hasBackupMasterKey()) return;
+    if (!fullAccess || !loaded || !data.onboarded || !cloudBackupConnected() || !hasBackupMasterKey()) return;
     let pending=false; try { pending=localStorage.getItem("sf_backup_pending_v1")==="1"; } catch(_){}
     const changed=countRecords(data)!==(data.profile.backedUpCount||0);
     if (pending || changed) scheduleGoogleAutoBackup(data);
@@ -4307,7 +4398,7 @@ function App() {
     try { trackUsage(data, next); } catch (_) {}
     setData(next);
     try { await storage.set("ndis:data", JSON.stringify(next)); } catch (e) { console.error(e); }
-    if (!skipAutoBackup && next.onboarded) scheduleGoogleAutoBackup(next);
+    if (!skipAutoBackup && next.onboarded && fullAccess) scheduleGoogleAutoBackup(next);
   };
   // Saved as ndis:theme. Missing or "system" follows the phone live. The header
   // pill is the only switch and writes an explicit "light" or "dark".
@@ -4493,6 +4584,7 @@ function App() {
   const [invoiceError, setInvoiceError] = useState(null);
   const newInvoice = guardCreate((arg) => {
    try {
+    if (!fullAccess && !invoiceGate(data.invoices, new Date(), freemiumAccount).allowed) { askUpgrade("invoices"); return; }
     const opts = (arg && typeof arg === "object") ? arg : { participantId: arg };
     const participantId = opts.participantId;
     const shiftIds = opts.shiftIds || [];
@@ -4614,6 +4706,7 @@ function App() {
     clean.tripIds = inv.tripIds || [];
     clean.shiftIds = inv.shiftIds || [];
     const exists = data.invoices.some((i) => i.id === inv.id);
+    if (!exists && !fullAccess && !invoiceGate(data.invoices, new Date(), freemiumAccount).allowed) { askUpgrade("invoices"); return; }
     const invoices = exists ? data.invoices.map((i) => (i.id === inv.id ? clean : i)) : [...data.invoices, clean];
     const profile = inv._new ? { ...data.profile, nextInv: Number(inv.number) + 1 } : data.profile;
     save({ ...data, invoices, profile });
@@ -4655,7 +4748,7 @@ function App() {
 
   if (licence.phase === "checking" && !isMemberDevice()) return <LicenceChecking theme={theme} />;
   // Google sign-in is only for linking a PAID licence. A signed-out visitor on
-  // the free trial (5 invoices / 30 days, tracked by anonymous device ref) is
+  // the free version (1 participant, 4 invoices a month, no expiry) is
   // never shown the sign-in gate; it appears only when they choose to buy or
   // restore (?buy=1, set by plan buttons, the upgrade reminder and paywall).
   if (licence.phase === "locked" && !(licence.info?.state === "signed_out" && !wantsLicenceFlow())
@@ -4669,6 +4762,7 @@ function App() {
 
   return (
     <LicenceContext.Provider value={licence}>
+    <FreemiumContext.Provider value={{ full: fullAccess, ask: askUpgrade, unlock: startFullPurchase }}>
     <UpgradeChooser licence={licence} theme={theme} />
     {licence.notice && (
       <div className="checkout-toast" data-type={licence.notice.type === "cancelled" ? "cancelled" : "success"} role="status" aria-live="polite">
@@ -4766,17 +4860,15 @@ function App() {
                       </svg>
                       <span style={{ fontSize: 16, fontWeight: 700, color: "var(--brass-lift)", lineHeight: 1.2 }}>Lifetime</span>
                     </div>
+                  ) : fullAccess ? (
+                    <div className="buycredits" style={{ display: "flex", alignItems: "center", gap: 9, padding: "10px 16px", cursor: "default" }} aria-label="Full licence">
+                      <span style={{ fontSize: 16, fontWeight: 700, color: "var(--brass-lift)", lineHeight: 1.2 }}>Full</span>
+                    </div>
                   ) : (
-                    <button className="buycredits" onClick={() => { setMenuOpen(false); setTrialNoticeRestore(false); setShowTrialNotice(true); }}>
-                      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <ellipse cx="12" cy="7" rx="7" ry="3" /><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7" /><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" />
-                      </svg>
+                    <button className="buycredits" onClick={() => { setMenuOpen(false); askUpgrade("invoices"); }}>
                       <span>
-                        {creditsExpired
-                          ? <><b style={{ color: "var(--warn)" }}>Credits expired</b><br/><span style={{ fontSize: 11, color: "var(--tx-3)" }}>Buy Lifetime to keep invoicing</span></>
-                          : typeof creditBalance === "number"
-                            ? <><span style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", lineHeight: 1.2, display: "block" }}>{creditBalance} credits</span><span style={{ fontSize: 11, color: creditExpiresIn !== null && creditExpiresIn <= 3 ? "var(--warn)" : "var(--tx-3)" }}>{creditExpiresIn !== null ? `Expires in ${creditExpiresIn} day${creditExpiresIn === 1 ? "" : "s"}` : `Buy licence`}</span></>
-                            : <b>Buy licence</b>}
+                        <span style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", lineHeight: 1.2, display: "block" }}>Free version</span>
+                        <span style={{ fontSize: 11, color: "var(--tx-3)" }}>1 participant, 4 invoices a month</span>
                       </span>
                     </button>
                   )}
@@ -4876,11 +4968,11 @@ function App() {
                 onBack={() => { setClaimSeed(""); goHub("moneyhub"); }}
               />
               {sumTab === "invoices" && <InvoiceList data={data} m={m} fy={fy} save={save} newInvoice={newInvoice} open={setEditing} go={go} billTick={billTick} setBillTick={setBillTick} listFilter={invoiceListFilter} />}
-              {sumTab === "bas" && <BAS data={data} fy={fy} />}
-              {sumTab === "tracker" && <PaymentTracker data={data} save={save} go={go} access={trackerAccess} server={trackerServer} setServer={setTrackerServer} />}
-              {sumTab === "position" && <Summary data={data} save={save} m={m} go={go} newInvoice={newInvoice} resume={() => setTab("setup")}              snoozeBackup={() => save({ ...data, profile: { ...data.profile, remindedOn: today() } })}
+              {sumTab === "bas" && (fullAccess ? <BAS data={data} fy={fy} /> : <div className="panel"><UpgradeOffer onUnlock={startFullPurchase} busy={upgradeBusy} err={upgradeErr} /></div>)}
+              {sumTab === "tracker" && (fullAccess ? <PaymentTracker data={data} save={save} go={go} access={trackerAccess} server={trackerServer} setServer={setTrackerServer} /> : <div className="panel"><UpgradeOffer onUnlock={startFullPurchase} busy={upgradeBusy} err={upgradeErr} /></div>)}
+              {sumTab === "position" && (fullAccess ? <Summary data={data} save={save} m={m} go={go} newInvoice={newInvoice} resume={() => setTab("setup")}              snoozeBackup={() => save({ ...data, profile: { ...data.profile, remindedOn: today() } })}
                 dismissBackupNotice={() => save({ ...data, profile: { ...data.profile, backupNoticeSeen: true } })}
-                daysUntilTrialEnd={daysUntilTrialEnd} onSubscribe={() => setShowTrialNotice(true)} claimSeed={claimSeed} />}
+                daysUntilTrialEnd={daysUntilTrialEnd} onSubscribe={() => askUpgrade("taxReports")} claimSeed={claimSeed} /> : <div className="panel"><UpgradeOffer onUnlock={startFullPurchase} busy={upgradeBusy} err={upgradeErr} /></div>)}
               {sumTab === "expenses" && <Expenses data={data} save={save} m={m} fy={fy} askClaim={askClaim} canCreate={canCreate} onBlocked={() => setShowTrialNotice(true)} />}
             </>
           ))}
@@ -4949,6 +5041,7 @@ function App() {
 
       <RestoreLinkHandler />
       {showTrialNotice && <TrialEndedNotice startInRestore={trialNoticeRestore} onClose={() => { setShowTrialNotice(false); setTrialNoticeRestore(false); }} />}
+      {upgradeReason && <UpgradePrompt reason={upgradeReason} busy={upgradeBusy} err={upgradeErr} onUnlock={startFullPurchase} onClose={() => { setUpgradeReason(null); setUpgradeErr(""); setUpgradeBusy(false); }} />}
 
       {FEATURES.supportFlowAssistant && showAssistant && (
         <SupportFlowAssistant
@@ -5081,6 +5174,7 @@ function App() {
         );
       })()}
     </div>
+    </FreemiumContext.Provider>
   </LicenceContext.Provider>
 );
 }
@@ -6579,9 +6673,10 @@ async function chargeInvoiceCredit(invoiceNumber) {
   return "error";
 }
 
-function CreditNotice({ kind }) {
+function CreditNotice({ kind, onUpgrade }) {
   if (kind === "no_credits") return <div className="creditnotice">
-    Your free invoices have ended. <a href={BUY_URL}>Get Basic — A$79 one-off →</a>
+    <div style={{ marginBottom: 8 }}>You've used the free invoices for this month.</div>
+    <button className="btn" type="button" onClick={onUpgrade || (() => { location.href = BUY_URL; })}>Unlock everything for A$99</button>
   </div>;
   if (kind === "error") return <div className="creditnotice">
     Couldn't check your invoice credits. Check your connection and try again.
@@ -6777,7 +6872,7 @@ function Welcome({ onSetup, onDemo }) {
         </div>
       </div>
       <div className="panel">
-        {["Secure the app with your PIN","Protect backups and connect Google Drive or OneDrive","Add your business and invoice details","Set up managers and your first participant"].map((x,i)=>(
+        {["Secure the app with your PIN","Add your business and invoice details","Add your first participant. Encrypted backups are part of Full"].map((x,i)=>(
           <div key={x} style={{display:"flex",gap:10,padding:"8px 0",alignItems:"flex-start"}}>
             <span style={{color:"var(--brass)",fontWeight:800}}>{i+1}</span>
             <div style={{fontSize:13.5,lineHeight:1.55}}>{x}</div>
@@ -6856,7 +6951,11 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
 
   const saveProfile = () => save({ ...data, profile: { ...p, name: toProperName(p.name), abn: formatAbn(p.abn) } });
   const addMgr = () => { save({ ...data, managers: [...data.managers, { ...mf, abn: formatAbn(mf.abn), id: uid() }] }); setMf(null); setMgrDecided(true); };
-  const addPart = () => { save({ ...data, participants: [...data.participants, { ...pf, name: toProperName(pf.name), ndisNumber: ndisDigits(pf.ndisNumber), id: uid() }] }); setPf(null); };
+  const fm = React.useContext(FreemiumContext);
+  const addPart = () => {
+    if (fm && fm.full === false && !participantGate(data.participants, {}).allowed) { fm.ask("participants"); return; }
+    save({ ...data, participants: [...data.participants, { ...pf, name: toProperName(pf.name), ndisNumber: ndisDigits(pf.ndisNumber), id: uid() }] }); setPf(null);
+  };
   const finish = () => { save({ ...data, profile: p, onboarded: true }); close(); };
 
   const Head = ({ i, ok }) => {
@@ -6896,6 +6995,20 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
           <button className="btn" disabled={!lockCfg} onClick={() => setLockDecided(true)}>
             {lockCfg ? "PIN set — continue" : "Set your PIN above to continue"}
           </button>
+        </div>
+      </>
+    );
+  }
+
+  if (!backupDecided && fm && fm.full === false) {
+    return (
+      <>
+        <SetupProgress current={2} total={5} />
+        <div className="panel">
+          <div className="disp" style={{ fontSize: 22, marginBottom: 8 }}>Encrypted backups are part of Full</div>
+          <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 12 }}>The free version keeps records on this device. You can continue without cloud backup.</div>
+          <UpgradeOffer onUnlock={fm.unlock} />
+          <button className="btn ghost" style={{ width: "100%", marginTop: 8, minHeight: 44 }} onClick={() => setBackupDecided(true)}>Continue on the free version</button>
         </div>
       </>
     );
@@ -7927,6 +8040,7 @@ function ParticipantHistory({ pt, data }) {
 }
 
 function Directory({ data, save, view, setView, openId, clearOpen, canCreate, onBlocked }) {
+  const fm = React.useContext(FreemiumContext);
   const [edit, setEdit] = useState(null);
   const agreementPartiesRef = useRef({ id: null, parties: null });
   const agreementEditKey = useRef("");
@@ -7944,6 +8058,10 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
   const blankM = { id: "", name: "", contact: "", email: "", phone: "", address: "", abn: "", terms: "14", notes: "" };
 
   const put = (key, rec) => {
+    if (key === "participants" && !rec.id && fm && fm.full === false && !participantGate(data.participants, {}).allowed) {
+      fm.ask("participants");
+      return;
+    }
     const list = data[key];
     const next = rec.id ? list.map((x) => (x.id === rec.id ? rec : x)) : [...list, { ...rec, id: uid() }];
     save({ ...data, [key]: next });
@@ -8271,7 +8389,10 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
         <div style={{ fontSize: 12.5, color: "var(--tx-3)" }}>
           {list.length} {view === "participants" ? (list.length === 1 ? "participant" : "participants") : (list.length === 1 ? "manager" : "managers")}
         </div>
-        <button className="btn tiny" onClick={() => setEdit({ _k: view, rec: view === "participants" ? blankP : blankM })}>
+        <button className="btn tiny" onClick={() => {
+          if (view === "participants" && fm && fm.full === false && !participantGate(data.participants, {}).allowed) { fm.ask("participants"); return; }
+          setEdit({ _k: view, rec: view === "participants" ? blankP : blankM });
+        }}>
           Add {view === "participants" ? "participant" : "manager"}
         </button>
       </div>
@@ -10501,7 +10622,7 @@ const MANUAL = [
       ],
       [
         "What SupportFlow costs",
-        "SupportFlow is a one-off Lifetime licence — no subscription. New accounts start with 5 free invoice credits for 30 days to try the app; one credit is used the first time you preview a new invoice. After the free credits, buy the lifetime licence from the pricing page or via the profile menu. Once you own it, the menu shows Lifetime and invoicing has no limit. Your licence, upgrades and moving to a new phone or PC are covered under Your data and security."
+        "SupportFlow is free forever for 1 participant and 4 invoices each calendar month. Full is A$99 once (Premium features, was A$129) and includes unlimited participants and invoices, two devices, overdue payment reminders, encrypted backups, and tax and expense reports. Pay once. There is no subscription."
       ],
       [
         "Installing on Android",
@@ -10647,7 +10768,7 @@ const MANUAL = [
     "q": [
       [
         "What the overdue invoice payment tracker costs",
-        "The overdue invoice payment tracker (Money → Overdue invoice payment tracker) is optional. Without it, the overdue invoice payment tracker page shows a short card with an Add overdue invoice payment tracker button. With it, the page opens on the invoices that need action and shows whether reminders are On or Off. It is A$29 once, on top of Basic. An extra (second) device is a separate A$29 add-on, not part of the overdue invoice payment tracker price. Premium is A$129 once and includes everything in Basic, a two-device licence and the overdue invoice payment tracker."
+        "Overdue payment reminders are part of Full (A$99 once, Premium features, was A$129). On the free version, Money, then Overdue invoice payment tracker, shows how to unlock them. With Full, the page opens on the invoices that need action and shows whether reminders are On or Off. SMS alerts are not included."
       ],
       [
         "How you are alerted",
@@ -10817,7 +10938,7 @@ const MANUAL = [
       ],
       [
         "Your licence: plans, upgrades and restoring",
-        "Basic (A$79) covers one device. An extra (second) device is a separate A$29 add-on and the overdue invoice payment tracker is a separate A$29 add-on; Premium (A$129) includes both for people buying for the first time. There is no subscription. Settings → Licence & devices shows your plan. To add a second device or the overdue invoice payment tracker, use the Upgrade button on your plan (sign in with the Google account you bought with); you pay through Stripe and it applies automatically. On a new device, tap Already have a licence on another device? and enter your checkout email, so you are never asked to pay twice. Your records are never part of the licence: they stay on your device."
+        "Full is A$99 once. It is the old Premium feature set (was A$129): everything in the old Basic plan, two devices, and overdue payment reminders. People who already paid for Basic or Premium keep Full. There is no subscription. Settings, then Licence and devices, shows your plan. On a new device, tap Already have a licence on another device? and enter your checkout email, so you are never asked to pay twice. Your records are never part of the licence: they stay on your device."
       ],
       [
         "Where things are in Settings",
@@ -12149,12 +12270,13 @@ async function fetchOneDriveFile(id) {
 }
 
 function GoogleDriveSetup({ onConnected }) {
+  const fm = React.useContext(FreemiumContext);
   const [busy,setBusy]=useState(""), [msg,setMsg]=useState(""), [err,setErr]=useState("");
   const [odReady,setOdReady]=useState(false);
   const connected=cloudBackupConnected();
   useEffect(()=>{ let gone=false; oneDriveClientId().then(()=>{ if(!gone) setOdReady(true); }).catch(()=>{}); return()=>{gone=true;}; },[]);
-  const connectGoogle=async()=>{setBusy("google");setErr("");setMsg("");try{await requestGoogleDriveToken("consent");setPref("google");setMsg("Google Drive connected ✓");onConnected&&onConnected();}catch(e){setErr(e.message==="google-drive-not-configured"?"Google Drive is not configured for this SupportFlow deployment yet.":"Couldn't connect Google Drive. Try again.");}finally{setBusy("");}};
-  const connectOd=async()=>{setBusy("onedrive");setErr("");setMsg("");try{await connectOneDrive();setMsg("OneDrive connected ✓");onConnected&&onConnected();}catch(e){setErr(e.message==="onedrive-popup-blocked"?"Your browser blocked the sign-in window. Allow pop-ups for SupportFlow and try again.":"Couldn't connect OneDrive. Try again.");}finally{setBusy("");}};
+  const connectGoogle=async()=>{ if (fm && fm.full === false) { fm.ask("encryptedBackups"); return; } setBusy("google");setErr("");setMsg("");try{await requestGoogleDriveToken("consent");setPref("google");setMsg("Google Drive connected ✓");onConnected&&onConnected();}catch(e){setErr(e.message==="google-drive-not-configured"?"Google Drive is not configured for this SupportFlow deployment yet.":"Couldn't connect Google Drive. Try again.");}finally{setBusy("");}};
+  const connectOd=async()=>{ if (fm && fm.full === false) { fm.ask("encryptedBackups"); return; } setBusy("onedrive");setErr("");setMsg("");try{await connectOneDrive();setMsg("OneDrive connected ✓");onConnected&&onConnected();}catch(e){setErr(e.message==="onedrive-popup-blocked"?"Your browser blocked the sign-in window. Allow pop-ups for SupportFlow and try again.":"Couldn't connect OneDrive. Try again.");}finally{setBusy("");}};
   return <div style={{background:"var(--bg)",border:"1px solid var(--line)",borderRadius:10,padding:"15px 16px",marginBottom:12}}>
     <div className="eyebrow" style={{marginBottom:8}}>Backup location</div>
     <div style={{fontSize:12.5,color:"var(--tx-2)",lineHeight:1.6,marginBottom:12}}>Choose where your encrypted backups are kept. SupportFlow only uploads encrypted backup files that it creates. It does not get broad access to your cloud storage.</div>
@@ -12245,6 +12367,7 @@ function BackupPasswordSetup({ data, save, onReady }) {
 }
 
 function BackupPanel({ data, save, open, onToggle }) {
+  const fm = React.useContext(FreemiumContext);
   // Same pattern as LockPanel: no onToggle means "always fully shown,
   // not collapsible" -- that's how Onboarding uses this, right after the
   // PIN gate, before Settings' collapsible version exists at all.
@@ -12294,6 +12417,7 @@ function BackupPanel({ data, save, open, onToggle }) {
 
   // ---- creating a backup: always encrypted with the saved backup master key ----
   const startBackup = async () => {
+    if (fm && fm.full === false) { fm.ask("encryptedBackups"); return; }
     if (backupLockRef.current) return;
     setErr(""); setMsg(""); setBackupFailed(false);
     if (!hasBackupMasterKey()) { setMode("setpass"); return; }

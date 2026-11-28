@@ -10,6 +10,8 @@
 //   STRIPE_PRICE_VALUE    Price ID of the one-time "100 credits" product (A$39.99)
 //   SITE_URL              e.g. https://supportflow.work (no trailing slash)
 
+import { premiumCheckoutSelection } from "../lib/premium.mjs";
+
 const STRIPE_API = "https://api.stripe.com/v1";
 
 // Kept in step with CREDIT_PACKS in invoice-credit-rules.js. The credit
@@ -64,8 +66,14 @@ export default async (req) => {
   if (!pack) {
     return json({ error: "Unknown product. Please choose the Lifetime licence." }, 400);
   }
-  const price = process.env[pack.env] || (pack.envFallback && process.env[pack.envFallback]);
-  if (!price) {
+  // Full (the old lifetime pack) is A$99. Test mode uses an inline price.
+  // TODO: set STRIPE_PRICE_99 to a real A$99 Price. Live keys are refused until then.
+  const fullSelection = packName === "lifetime" ? premiumCheckoutSelection() : null;
+  if (fullSelection?.error) return json({ error: fullSelection.error }, 503);
+  const price = fullSelection
+    ? fullSelection.price
+    : (process.env[pack.env] || (pack.envFallback && process.env[pack.envFallback]));
+  if (!price && !fullSelection?.inlineAudCents) {
     return json({ error: "That product isn't available yet." }, 500);
   }
 
@@ -87,7 +95,14 @@ export default async (req) => {
     // Stripe Tax: prices are GST inclusive, so Checkout shows the GST component and the receipt is a tax invoice.
     "automatic_tax[enabled]": "true",
     "invoice_creation[enabled]": "true",
-    "line_items[0][price]": price,
+    ...(fullSelection?.inlineAudCents
+      ? {
+          "line_items[0][price_data][currency]": "aud",
+          "line_items[0][price_data][unit_amount]": String(fullSelection.inlineAudCents),
+          "line_items[0][price_data][tax_behavior]": "inclusive",
+          "line_items[0][price_data][product_data][name]": "SupportFlow Full",
+        }
+      : { "line_items[0][price]": price }),
     "line_items[0][quantity]": 1,
     client_reference_id: clientReferenceId,
     // Payment mode doesn't create a Stripe customer by default. We need one

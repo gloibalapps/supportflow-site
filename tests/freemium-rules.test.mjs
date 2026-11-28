@@ -1,0 +1,90 @@
+// Free tier limits and the A$99 full licence (old Premium feature set).
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  FREE_PARTICIPANT_CAP,
+  FREE_INVOICES_PER_MONTH,
+  FULL_PRICE_AUD,
+  PREVIOUS_PREMIUM_AUD,
+  isFullAccess,
+  deviceCapForPlan,
+  participantGate,
+  invoiceGate,
+  featureAllowed,
+} from "../freemium-rules.js";
+
+const inv = (date) => ({ id: date, date, status: "draft" });
+const jan = new Date(2026, 0, 20, 12, 0, 0);
+const feb = new Date(2026, 1, 1, 12, 0, 0);
+
+test("free tier allows one participant and blocks the second", () => {
+  assert.equal(FREE_PARTICIPANT_CAP, 1);
+  assert.equal(participantGate([], {}).allowed, true);
+  const one = participantGate([{ id: "p1" }], {});
+  assert.equal(one.allowed, false);
+  assert.equal(one.reason, "participants");
+  assert.equal(one.cap, 1);
+});
+
+test("a full licence removes the participant cap", () => {
+  const many = Array.from({ length: 5 }, (_, i) => ({ id: "p" + i }));
+  assert.equal(participantGate(many, { plan: 1, status: "active" }).allowed, true);
+  assert.equal(participantGate(many, { plan: 2, status: "active" }).allowed, true);
+  assert.equal(participantGate(many, { lifetime: true }).allowed, true);
+});
+
+test("free tier allows 4 invoices in a calendar month and blocks the 5th", () => {
+  assert.equal(FREE_INVOICES_PER_MONTH, 4);
+  const four = [inv("2026-01-02"), inv("2026-01-09"), inv("2026-01-16"), inv("2026-01-28")];
+  assert.equal(invoiceGate(four.slice(0, 3), jan, {}).allowed, true);
+  const blocked = invoiceGate(four, jan, {});
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.reason, "invoices");
+  assert.equal(blocked.used, 4);
+  assert.equal(blocked.month, "2026-01");
+});
+
+test("the monthly invoice cap resets on the next calendar month", () => {
+  const four = [inv("2026-01-02"), inv("2026-01-09"), inv("2026-01-16"), inv("2026-01-28")];
+  assert.equal(invoiceGate(four, jan, {}).allowed, false);
+  const next = invoiceGate(four, feb, {});
+  assert.equal(next.allowed, true);
+  assert.equal(next.used, 0);
+  assert.equal(next.month, "2026-02");
+});
+
+test("overdue reminders, encrypted backups, and tax reports are locked on free", () => {
+  for (const feature of ["overdueReminders", "encryptedBackups", "taxReports"]) {
+    assert.equal(featureAllowed(feature, {}), false);
+    assert.equal(featureAllowed(feature, { plan: 0 }), false);
+  }
+});
+
+test("full licence unlocks every gated feature and both device slots", () => {
+  assert.equal(FULL_PRICE_AUD, 99);
+  assert.equal(PREVIOUS_PREMIUM_AUD, 129);
+  const accounts = [
+    { plan: 1, status: "active" },
+    { plan: 2, status: "active" },
+    { lifetime: true },
+    { credit_balance: 99999 },
+    { full: true },
+  ];
+  for (const account of accounts) {
+    assert.equal(isFullAccess(account), true);
+    for (const feature of ["overdueReminders", "encryptedBackups", "taxReports"]) {
+      assert.equal(featureAllowed(feature, account), true);
+    }
+    assert.equal(participantGate([{ id: "a" }, { id: "b" }], account).allowed, true);
+    assert.equal(invoiceGate([inv("2026-01-01"), inv("2026-01-02"), inv("2026-01-03"), inv("2026-01-04")], jan, account).allowed, true);
+  }
+  assert.equal(deviceCapForPlan(1), 2);
+  assert.equal(deviceCapForPlan(2), 2);
+});
+
+test("a revoked or unpaid account is not full", () => {
+  assert.equal(isFullAccess(null), false);
+  assert.equal(isFullAccess({ plan: 2, status: "revoked" }), false);
+  assert.equal(isFullAccess({ plan: 0, status: "active" }), false);
+  assert.equal(deviceCapForPlan(0), 0);
+});

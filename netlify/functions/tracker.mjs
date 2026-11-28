@@ -51,13 +51,15 @@ async function checkout(session, deviceId, body) {
   const have = await trackerUnlock(session.sub);
   const isSub = product === "tracker_sms";
   let price = trackerPriceId(TRACKER_PRODUCTS[product]);
+  let inlineAudCents = null;
   if (product === "tracker_full") {
     const sel = premiumCheckoutSelection();
     if (sel.error) return json({ error: sel.error, comingSoon: true }, 503);
-    price = sel.price;
+    price = sel.price || null;
+    inlineAudCents = sel.inlineAudCents || null;
   }
-  if (!price) return json({ error: "That option isn't available yet.", comingSoon: true }, 503);
-  if (!isSub && have) return json({ error: have.full ? "This account already has Premium." : "This account already has the overdue invoice payment tracker." }, 409);
+  if (!price && !inlineAudCents) return json({ error: "That option isn't available yet.", comingSoon: true }, 503);
+  if (!isSub && have) return json({ error: have.full ? "This account already has Full." : "This account already has the overdue invoice payment tracker." }, 409);
   const meta = { kind: "tracker", product, google_sub: session.sub, device_id: deviceId };
   if (isSub) {
     // Optional SMS pack: tracker owners only, one active pack per account.
@@ -68,12 +70,20 @@ async function checkout(session, deviceId, body) {
   }
   const params = {
     mode: isSub ? "subscription" : "payment",
-    "line_items[0][price]": price,
     "line_items[0][quantity]": 1,
     client_reference_id: session.sub,
     success_url: `${site}/app?tracker=success`,
     cancel_url: `${site}/app?tracker=cancelled`,
   };
+  if (inlineAudCents) {
+    // TODO: replace with STRIPE_PRICE_99 once that A$99 Price exists. Test mode only.
+    params["line_items[0][price_data][currency]"] = "aud";
+    params["line_items[0][price_data][unit_amount]"] = String(inlineAudCents);
+    params["line_items[0][price_data][tax_behavior]"] = "inclusive";
+    params["line_items[0][price_data][product_data][name]"] = "SupportFlow Full";
+  } else {
+    params["line_items[0][price]"] = price;
+  }
   params["automatic_tax[enabled]"] = "true"; // GST shown at Checkout (prices are GST inclusive)
   if (!isSub) { params.customer_creation = "always"; params["invoice_creation[enabled]"] = "true"; } // subscription mode always creates a customer
   if (session.email) params.customer_email = session.email;

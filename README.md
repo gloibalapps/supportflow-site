@@ -159,9 +159,8 @@ SupportFlow is an independent software product and is not affiliated with, endor
 
 ## Device licensing (off by default)
 
-One-off Basic (A$79) and Premium (A$129) licences tied to a
-Google account, behind an owner switch. A second device is a separate A$29 add-on. The Payment
-tracker is A$29 once, on top of Basic. There is no subscription. New accounts can try 5 free
-invoices for 30 days. Nothing changes for anyone until the
-switch is turned on. Setup, testing and the exact steps to turn it on are in
+Free forever (1 participant, 4 invoices a month), or Full for A$99 once.
+Full is the old Premium set (was A$129): two devices and overdue payment reminders.
+People who already paid for Basic or Premium keep Full. There is no 30-day trial.
+Device licensing stays behind an owner switch. Setup is in
 [`LICENSING.md`](LICENSING.md).

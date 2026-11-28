@@ -200,7 +200,7 @@ SupportFlow has four fixed navigation areas at the bottom of every main screen:
 |---|---|
 | **Home** | Your start page: totals at a glance (gross income for the year and the month, next shift, uninvoiced work, expenses, outstanding, tax estimate). Only **Next shift** and **Outstanding** open anything when tapped |
 | **Work** | Opens the Work shortcut page: Shifts · Travel · Notes |
-| **Money** | Opens the Money shortcut page: Invoices · Overdue invoice payment tracker · Expenses · Tax · BAS (when GST registered). The overdue invoice payment tracker is an add-on: A$29 once on top of Basic, or included in Premium (A$129). See [Overdue invoice payment tracker](#10-overdue-invoice-payment-tracker-optional-add-on) |
+| **Money** | Opens the Money shortcut page: Invoices · Overdue invoice payment tracker · Expenses · Tax · BAS (when GST registered). Overdue payment reminders, tax and expense reports are part of Full (A$99 once, was A$129). See [Overdue invoice payment tracker](#10-overdue-invoice-payment-tracker-optional-add-on) |
 | **People** | Opens the People shortcut page: Participants · Add participant · Plan managers · Service agreements · Incidents |
 
 The **top header is fixed** as well. The **Light mode / Dark mode** pill, immediately left of **?**, switches the app between light and dark. Use **?** for Manual & Help, and use your profile initial at the top right for Settings and other account/device options. Until you use that pill, the app follows your phone's light or dark setting.
@@ -580,14 +580,12 @@ The overdue invoice payment tracker lives at **Money → Overdue invoice payment
 
 **What you see depends on your licence.**
 
-- **Basic without the overdue invoice payment tracker:** a short card explaining what it does, with a single **Add overdue invoice payment tracker · A$29 once** button. Signed out, it asks you to sign in first.
-- **Premium, or Basic with the overdue invoice payment tracker:** the overdue invoice payment tracker page itself. It opens on the invoices that need action (it opens on **All** if nothing does). A panel shows whether reminders are **On** or **Off**, with a **Set up** button to change that. If there are no unpaid invoices it says so rather than showing an empty page. The **Patterns**, **Report** and **Settings** tabs each start with a short line saying what they're for.
+- **Free version:** a short note that overdue payment reminders are part of Full, with a button labelled **Unlock everything for A$99**.
+- **Full** (including people who already paid for Basic or Premium): the overdue invoice payment tracker page itself. It opens on the invoices that need action (it opens on **All** if nothing does). A panel shows whether reminders are **On** or **Off**, with a **Set up** button to change that. If there are no unpaid invoices it says so rather than showing an empty page. The **Patterns**, **Report** and **Settings** tabs each start with a short line saying what they're for.
 
 ### Pricing
 
-- **A$29 once:** the overdue invoice payment tracker, on top of Basic. It does not add a second device.
-- **A$29 once:** an extra (second) device. This is a separate add-on from the overdue invoice payment tracker. Buy it from the upgrade screen or Settings → Licence & devices.
-- **Premium, A$129 once:** everything in Basic (invoices, shifts, notes, kilometres, expenses and tax), a two-device licence and the overdue invoice payment tracker. No subscription.
+- **Full, A$99 once:** Premium features, now A$99 (was A$129). Overdue payment reminders and two devices are included. No subscription.
 
 ### How you're alerted
 
@@ -1040,52 +1038,35 @@ That's the whole reason [regular backups](#17-backing-up-important) matter.
 
 ## 19. Licence
 
-The app is free to try, with full access and nothing held back. Once the
-free period ends, adding new invoices, shifts, trips, expenses, participants
-and plan managers needs a paid SupportFlow licence. Everything you've
-already entered stays visible, and you can still view, edit, back up and
-export it either way.
+The free version stays free. It includes 1 participant and 4 invoices each
+calendar month. Overdue payment reminders, encrypted backups, and tax and
+expense reports are part of Full. Everything you have entered stays on your
+device.
 
-Buy the licence from the prompt that appears when the free period ends, or
-earlier from the profile menu.
+Buy Full from the prompt that appears at a free limit, or from the pricing page.
 
 ### Plans and licenses
 
 The pricing cards on the SupportFlow home page (supportflow.work, **Plans**)
-show two one-off plans. There is no subscription on either plan.
+show Free and Full. There is no subscription.
 
-- **Basic, A$79:** invoices, shifts, notes, kilometres, expenses and tax, on
-  one device.
-- **Extra (second) device, A$29:** a separate add-on if you want two devices. It is
-  not included in Basic.
-- **Premium, A$129:** everything in Basic, a two-device
-  licence and the overdue invoice payment tracker, paid once.
+- **Free, A$0:** 1 participant and 4 invoices each calendar month, forever.
+- **Full, A$99:** Premium features, now A$99 (was A$129). Unlimited
+  participants and invoices, two devices, overdue payment reminders,
+  encrypted backups, and tax and expense reports, paid once.
 
 Your current plan and how many devices it covers are shown in the app under
 **Settings → Licence & devices**.
 
-### Upgrading from Basic
+### Buying Full
 
-Next to **One license** on the Basic card there's an **Upgrade** button. It
-opens SupportFlow in a **new tab** (supportflow.work/app?buy=upgrade):
+The button is labelled **Unlock everything for A$99**. It opens checkout for
+Full. If this device isn't signed in yet, sign in with Google first so the
+licence stays on that account. Stripe Checkout takes the payment. When payment
+finishes you come back to the app.
 
-1. If this device isn't signed in yet, sign in with the Google account you
-   bought Basic with.
-2. An **Upgrade SupportFlow** box appears. Choose the option you want:
-   - **Add an extra (second) device, A$29:** your Basic licence then covers two
-     devices. Only available on a one-device (Basic) licence. This is separate
-     from the overdue invoice payment tracker.
-   - **Add overdue invoice payment tracker, A$29:** adds the overdue invoice payment tracker to your Basic licence.
-     It does not add a second device.
-
-   Premium (A$129) is offered to people buying for the first time, not here:
-   if you already own Basic you add the second device and the overdue invoice payment tracker
-   separately, A$29 each.
-3. You're taken to **Stripe Checkout** to pay. When payment finishes you come
-   back to the app and the upgrade is applied automatically.
-
-Tap **Not now** to close the box without buying anything. Basic owners can
-also add a second device from **Settings → Licence & devices**.
+Tap **Not now** to close the prompt without buying. People who already paid
+for Basic or Premium already have Full.
 
 ### Restoring on a new device
 

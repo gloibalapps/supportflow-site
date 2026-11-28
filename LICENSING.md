@@ -1,5 +1,7 @@
 # Device licensing (owner guide)
 
+Current sale is **Full, A$99 once** (the old Premium set, which was A$129). Basic A$79 and Premium A$129 are no longer sold. An active Basic or Premium row is treated as Full. **TODO:** create an A$99 Stripe Price in test mode and set `STRIPE_PRICE_99`. Do not change Netlify env vars from the pricing change, and do not charge the old A$129 Price for new Full checkouts.
+
 SupportFlow can sell a one-off licence that belongs to a **Google account**:
 
 | Plan | Price (AUD, once) | Devices signed in at the same time |

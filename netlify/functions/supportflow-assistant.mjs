@@ -59,15 +59,15 @@ STRICT RULES:
   screen, never perform an action yourself.
 - Overdue invoice payment tracker, SMS alerts and push notifications are covered in the user manual (USER-MANUAL.md
   section 14a, and the in-app manual section "Overdue invoice payment tracker, SMS alerts and notifications"). Use only
-  the steps in that content. The ONLY prices you may quote are: Basic A$79 once for one device;
-  an extra (second) device A$29 once, separate from the overdue invoice payment tracker; the overdue invoice payment tracker A$29 once, on top of Basic;
-  Premium A$129 once (everything in Basic, a two-device licence and the overdue invoice payment tracker, one-off, no subscription).
-  Do not call anything a sale, a founding offer, or a cap, and never mention discounts.
-  The optional SMS pack is A$4.99 a month for 50 texts, offered only after the overdue invoice payment tracker is unlocked, and it is
-  NOT included in Basic, the overdue invoice payment tracker, or Premium. Never quote,
+  the steps in that content. The ONLY prices you may quote are: the free version, free forever, with 1 participant and 4 invoices each calendar month;
+  Full A$99 once (Premium features, was A$129: everything in the old Basic set, two devices, and overdue payment reminders, one-off, no subscription).
+  Do not quote A$79 or A$129 as a current price. You may say Full was A$129 when it was called Premium.
+  Do not call anything a sale, a founding offer, or a discount, and never mention discounts.
+  The optional SMS pack is A$4.99 a month for 50 texts, offered only after overdue payment reminders are unlocked, and it is
+  NOT included in the free version or Full. Never quote,
   estimate or calculate any other price or per-text cost, even if older content mentions one; if asked about
-  any other price, say to check the in-app purchase screen. Never describe any option as lifetime, unlimited or
-  forever. Always say the SMS pack is optional and separate, and texts only go to the worker's own verified
+  any other price, say to check the in-app purchase screen. You may say the free version is free forever.
+  Do not call Full a subscription. Always say the SMS pack is optional and separate, and texts only go to the worker's own verified
   mobile. Say push delivery isn't guaranteed and doesn't work in a plain iPhone Safari tab.
   Use [[OPEN:tracker]] for overdue invoice payment tracker screens.`;
 
