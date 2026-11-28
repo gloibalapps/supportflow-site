@@ -4,14 +4,14 @@
 
 | Option | Price (AUD) | What you get |
 |---|---:|---|
-| Free | A$0, forever | 1 participant. 1 plan manager. 4 invoices each calendar month. Locked until Full: overdue payment reminders, encrypted backups, tax and expense reports, and tidy up for notes. |
-| Full | A$99 once | Premium features, now A$99 (was A$129). Everything: unlimited participants, plan managers and invoices, two devices, reminders, backups, reports, and tidy up. |
+| Free | A$0, forever | 1 participant. 1 plan manager. 4 invoices each calendar month. Locked until Full: overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. |
+| Full | A$99 once | Everything: unlimited participants, plan managers and invoices, two devices, reminders, backups, reports, and NDIS compliance notes. |
 
-People who already paid for Basic (A$79) or Premium (A$129) keep Full.
+People who already paid keep full access. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance.
 
 There is no 30-day trial. SMS alerts are not included.
 
-**TODO:** create a Stripe Price for A$99.00 AUD (test mode first) and set `STRIPE_PRICE_99`. Do not charge the existing A$129 Premium Price. This change does not set Netlify env vars. On a test-mode secret key, checkout uses an inline price of 9900 cents. A live key is refused until `STRIPE_PRICE_99` exists.
+**TODO:** create a Stripe Price for A$99.00 AUD (test mode first) and set `STRIPE_PRICE_99`. Do not charge `STRIPE_PRICE_TRACKER_FULL`. This change does not set Netlify env vars. On a test-mode secret key, checkout uses an inline price of 9900 cents. A live key is refused until `STRIPE_PRICE_99` exists.
 
 ---
 

@@ -122,7 +122,7 @@ Guided setup is **five numbered steps, in this order**: PIN, Backup, Details, Ma
 
 - A banner across the top says **Demo mode — sample data** and has a **Start setup for real** button.
 - Nothing in demo mode is real, and none of it is kept once you start your own setup: starting setup replaces the demo records.
-- Features that use the AI assistant (Tidy this up, the deduction checker and similar) are switched off in demo mode and say so. Invoices raised in demo mode don't use any of your free invoice credits.
+- Sample data lets you try every feature, including NDIS compliance notes. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Sample data is labelled and is replaced when you start setup for real.
 
 ---
 
@@ -200,7 +200,7 @@ SupportFlow has four fixed navigation areas at the bottom of every main screen:
 |---|---|
 | **Home** | Your start page: totals at a glance (gross income for the year and the month, next shift, uninvoiced work, expenses, outstanding, tax estimate). Only **Next shift** and **Outstanding** open anything when tapped |
 | **Work** | Opens the Work shortcut page: Shifts · Travel · Notes |
-| **Money** | Opens the Money shortcut page: Invoices · Overdue invoice payment tracker · Expenses · Tax · BAS (when GST registered). Overdue payment reminders, tax and expense reports are part of Full (A$99 once, was A$129). See [Overdue invoice payment tracker](#10-overdue-invoice-payment-tracker-optional-add-on) |
+| **Money** | Opens the Money shortcut page: Invoices · Overdue invoice payment tracker · Expenses · Tax · BAS (when GST registered). Overdue payment reminders, tax and expense reports are part of Full (A$99 once). See [Overdue invoice payment tracker](#10-overdue-invoice-payment-tracker-optional-add-on) |
 | **People** | Opens the People shortcut page: Participants · Add participant · Plan managers · Service agreements · Incidents |
 
 The **top header is fixed** as well. The **Light mode / Dark mode** pill, immediately left of **?**, switches the app between light and dark. Use **?** for Manual & Help, and use your profile initial at the top right for Settings and other account/device options. Until you use that pill, the app follows your phone's light or dark setting.
@@ -349,19 +349,18 @@ automatically once the trip is ticked for an invoice.
 required structure to think about while you're writing it, just talk about
 what happened.
 
-### Tidy this up
+### NDIS compliance notes
 
-Once you've written something, tap **Tidy this up**. This only appears if the
-AI assist feature is switched on for your copy of the app — without it, save
-straight from the one box, untidied, works exactly the same otherwise. It
-sorts what you said into the five sections NDIS's own record-keeping guidance
-points to for a support worker's case notes:
+Once you've written something, tap **Make NDIS compliance notes**. This only appears if the
+AI assist feature is switched on for your copy of the app. Without it, save
+straight from the one box works exactly the same otherwise. It organises what you
+wrote into the five NDIS compliance sections below. It does not guarantee compliance.
 
-- **Support provided** — what you actually did
-- **Participant involvement** — what they did, said or chose, not just "supported participant"
-- **Progress toward goals** — how the session connects to what they're working toward
-- **Observations** — factual, relevant, nothing beyond what you saw
-- **Follow-up** — anything that needs to happen next time
+- **Support provided:** what you actually did
+- **Participant involvement:** what they did, said or chose, not just "supported participant"
+- **Progress toward goals:** how the session connects to what they're working toward
+- **Observations:** factual, relevant, nothing beyond what you saw
+- **Follow-up:** anything that needs to happen next time
 
 **Whichever of the five your words actually covered gets filled in.** If you
 didn't say anything that fits one of them, that section is left blank and
@@ -370,13 +369,13 @@ labelled **missing** in orange, rather than invented or silently dropped.
 **What you do with a missing section is entirely your call.** Tap into it and
 add a line yourself, or leave it and save the note exactly as it is. Nothing
 about saving is blocked by a gap. The five-section structure is what NDIA's
-guidance points to as best practice, not a rule this app enforces — you decide,
+guidance points to as best practice, not a rule this app enforces. You decide,
 note by note, whether a gap needs filling or whether what you've already said
 is enough.
 
-**You can save without ever tidying at all.** A note saved straight from the
-one box, untidied, is saved as plain text exactly as written. Tidying is there
-to help sort it into the stronger structure, not a required step.
+**You can save without using NDIS compliance notes at all.** A note saved straight from the
+one box is saved as plain text exactly as written. NDIS compliance notes organise
+it into the sections below. They are not a required step, and they do not guarantee compliance.
 
 **Why the five-section structure matters, if you do use it.** The NDIS
 Commission's own guidance is that case notes should describe what happened,
@@ -404,9 +403,9 @@ isn't.
 > The note itself only needs to cover what actually happened, the identifying
 > details are already being kept correctly elsewhere in the app.
 
-**Editing an older note** opens exactly the same way a new note does — the
-whole thing back in the one box, untidied. Tidy it again from there or save it
-as it is, no special handling needed either way.
+**Editing an older note** opens exactly the same way a new note does. The
+whole thing is back in the one box. Make NDIS compliance notes again from there or save it
+as it is.
 
 Mark the finished note:
 
@@ -585,7 +584,7 @@ The overdue invoice payment tracker lives at **Money → Overdue invoice payment
 
 ### Pricing
 
-- **Full, A$99 once:** Premium features, now A$99 (was A$129). Overdue payment reminders and two devices are included. No subscription.
+- **Full, A$99 once:** Overdue payment reminders and two devices are included. No subscription.
 
 ### How you're alerted
 
@@ -1040,7 +1039,7 @@ That's the whole reason [regular backups](#17-backing-up-important) matter.
 
 The free version stays free. It includes 1 participant, 1 plan manager, and 4 invoices each
 calendar month. Overdue payment reminders, encrypted backups, tax and expense
-reports, and tidy up for notes are part of Full. You can try every feature
+reports, and NDIS compliance notes are part of Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. You can try every feature
 first with sample data. Sample data is labelled and is replaced when you start
 setup for real.
 
@@ -1051,10 +1050,10 @@ Buy Full from the prompt that appears at a free limit, or from the pricing page.
 The pricing cards on the SupportFlow home page (supportflow.work, **Plans**)
 show Free and Full. There is no subscription.
 
-- **Free, A$0:** 1 participant, 1 plan manager, and 4 invoices each calendar month, forever. Reminders, backups, tax and expense reports, and tidy up are locked.
-- **Full, A$99:** Premium features, now A$99 (was A$129). Unlimited
+- **Free, A$0:** 1 participant, 1 plan manager, and 4 invoices each calendar month, forever. Reminders, backups, tax and expense reports, and NDIS compliance notes are locked.
+- **Full, A$99:** Unlimited
   participants, plan managers and invoices, two devices, overdue payment reminders,
-  encrypted backups, tax and expense reports, and tidy up for notes, paid once.
+  encrypted backups, tax and expense reports, and NDIS compliance notes, paid once.
 
 Your current plan and how many devices it covers are shown in the app under
 **Settings → Licence & devices**.

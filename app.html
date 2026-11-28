@@ -1007,7 +1007,7 @@ function UpgradeOffer({ onUnlock, busy, err }) {
     </div>
     <div className="eyebrow" style={{ color: "var(--brass)" }}>Full</div>
     <div className="disp" style={{ fontSize: 26, margin: "6px 0 8px" }}>A${FULL_PRICE_AUD} <span style={{ fontSize: 13, color: "var(--tx-3)", fontFamily: "inherit" }}>once</span></div>
-    <div style={{ fontSize: 13.5, lineHeight: 1.55, marginBottom: 8 }}>Premium features, now A${FULL_PRICE_AUD} (was A${PREVIOUS_PREMIUM_AUD}).</div>
+    <div style={{ fontSize: 13.5, lineHeight: 1.55, marginBottom: 8 }}>Full is A${FULL_PRICE_AUD}, paid once.</div>
     <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.55, marginBottom: 8 }}>Pay once. You get:</div>
     {FULL_INCLUDES.map((t) => <div key={t} style={{ display: "flex", gap: 8, fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.5, marginTop: 5 }}>
       <span style={{ color: "var(--good)", fontWeight: 700, flexShrink: 0 }}>{"\u2713"}</span><span>{t}</span></div>)}
@@ -1025,7 +1025,7 @@ function UpgradePrompt({ reason, onClose, onUnlock, busy, err }) {
     overdueReminders: "Overdue payment reminders are part of Full.",
     encryptedBackups: "Encrypted backups are part of Full.",
     taxReports: "Tax and expense reports are part of Full.",
-    tidyUp: "Tidy up is part of Full.",
+    tidyUp: "NDIS compliance notes are part of Full.",
   }[reason] || "Full unlocks the rest of SupportFlow.";
   return <div role="dialog" aria-modal="true" aria-label="Unlock everything" style={{ position: "fixed", inset: 0, zIndex: 85, background: "rgba(0,0,0,.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={onClose}>
     <div className="panel" style={{ maxWidth: 440, width: "100%", margin: 16, borderColor: "var(--brass)" }} onClick={(e) => e.stopPropagation()}>
@@ -1990,7 +1990,7 @@ const FULL_INCLUDES = Object.freeze([
   "Overdue payment reminders",
   "Encrypted backups to Google Drive or OneDrive",
   "Tax and expense reports",
-  "Tidy up for notes",
+  "NDIS compliance notes",
 ]);
 
 function isFullAccess(account) {
@@ -6016,7 +6016,7 @@ function TrackerUpsell({ access, owed, count, go }) {
       )}
       {needsBasic && (
         <a className="btn" style={{ width: "100%", marginTop: 12, minHeight: 48, display: "flex", alignItems: "center", justifyContent: "center" }} href={BUY_URL}>
-          The overdue invoice payment tracker is an add-on to Basic. See plans
+          Overdue payment reminders are part of Full. Unlock everything for A$99
         </a>
       )}
       {canBuy && !tracker && !needsBasic && <div style={{ fontSize: 12.5, color: "var(--tx-3)", marginTop: 12 }}>The overdue invoice payment tracker isn't available to buy yet.</div>}
@@ -9697,7 +9697,7 @@ function Notes({ data, save, prefill, onPrefillConsumed }) {
         tidied: true,
         supportProvided: source.trim(),
         participantInvolvement: "Sample only. The participant took part in the support described above.",
-        progress: "Sample only. This shows tidy up. It is not a real record.",
+        progress: "Sample only. This organises the note into NDIS compliance sections. It is not a real record and it does not guarantee compliance.",
         observations: "",
         followUp: "",
       });
@@ -9720,13 +9720,13 @@ function Notes({ data, save, prefill, onPrefillConsumed }) {
         setF(next);
       }
     } catch (e) {
-      if (e && e.message === "daily-cap") setTidyErr(`That's today's ${AI_CAPS.tidy} tidy-ups. Your note is saved as written.`);
+      if (e && e.message === "daily-cap") setTidyErr(`That's today's ${AI_CAPS.tidy} NDIS compliance notes. Your note is saved as written.`);
       else {
         console.error(e);
         const msg = e && e.message;
-        setTidyErr(msg === "busy" ? "The tidy-up service is busy. Try again in a moment. Your note is unchanged."
+        setTidyErr(msg === "busy" ? "NDIS compliance notes are busy. Try again in a moment. Your note is unchanged."
           : msg && msg !== "not-configured" && !/^Lookup failed/.test(msg) ? msg
-          : "Couldn't tidy that just now. Your note is unchanged.");
+          : "Couldn't organise that into NDIS compliance sections just now. Your note is unchanged.");
       }
     }
     setBusy(false);
@@ -9826,7 +9826,7 @@ function Notes({ data, save, prefill, onPrefillConsumed }) {
         {!f.tidied ? (
           <label className="f"><span>What happened</span>
             <textarea style={{ minHeight: 130 }} value={f.rough} onChange={(e) => setF({ ...f, rough: e.target.value })}
-              placeholder="Talk about the shift in your own words, however it comes out. Tidy this up sorts it into the right sections for you." />
+              placeholder="Talk about the shift in your own words. Make NDIS compliance notes organises what you wrote into NDIS compliance sections. It does not guarantee compliance." />
           </label>
         ) : (
           <>
@@ -9855,7 +9855,7 @@ function Notes({ data, save, prefill, onPrefillConsumed }) {
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           {AI.enabled() && (
-            <button className="btn ghost" onClick={tidy} disabled={busy || !hasContent(f)}>{busy ? "Writing…" : (fm && fm.full === false && !data._demo ? "\u{1F512} Tidy this up" : "Tidy this up")}</button>
+            <button className="btn ghost" onClick={tidy} disabled={busy || !hasContent(f)}>{busy ? "Writing…" : (fm && fm.full === false && !data._demo ? "\u{1F512} Make NDIS compliance notes" : "Make NDIS compliance notes")}</button>
           )}
           <button className="btn" onClick={add} disabled={!hasContent(f)}>{editingId ? "Save changes" : "Save note"}</button>
           {editingId && <button className="btn ghost" onClick={cancelEdit}>Cancel</button>}
@@ -10756,7 +10756,7 @@ const MANUAL = [
       ],
       [
         "What SupportFlow costs",
-        "SupportFlow is free forever for 1 participant, 1 plan manager, and 4 invoices each calendar month. Overdue payment reminders, encrypted backups, tax and expense reports, and tidy up for notes are part of Full. Full is A$99 once (Premium features, was A$129). You can try every feature first with sample data. Sample data is labelled and is replaced when you start setup for real. Pay once. There is no subscription."
+        "SupportFlow is free forever for 1 participant, 1 plan manager, and 4 invoices each calendar month. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes are part of Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Full is A$99 once. You can try every feature first with sample data. Sample data is labelled and is replaced when you start setup for real. Pay once. There is no subscription."
       ],
       [
         "Installing on Android",
@@ -10902,7 +10902,7 @@ const MANUAL = [
     "q": [
       [
         "What the overdue invoice payment tracker costs",
-        "Overdue payment reminders are part of Full (A$99 once, Premium features, was A$129). On the free version, Money, then Overdue invoice payment tracker, shows how to unlock them. With Full, the page opens on the invoices that need action and shows whether reminders are On or Off. SMS alerts are not included."
+        "Overdue payment reminders are part of Full (A$99 once). On the free version, Money, then Overdue invoice payment tracker, shows a lock and how to unlock them. With Full, the page opens on the invoices that need action and shows whether reminders are On or Off. SMS alerts are not included."
       ],
       [
         "How you are alerted",
@@ -11072,7 +11072,7 @@ const MANUAL = [
       ],
       [
         "Your licence: plans, upgrades and restoring",
-        "Full is A$99 once. It is the old Premium feature set (was A$129): everything in the old Basic plan, two devices, and overdue payment reminders. People who already paid for Basic or Premium keep Full. There is no subscription. Settings, then Licence and devices, shows your plan. On a new device, tap Already have a licence on another device? and enter your checkout email, so you are never asked to pay twice. Your records are never part of the licence: they stay on your device."
+        "Full is A$99 once. It includes unlimited participants, plan managers and invoices, two devices, overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. People who already paid keep full access. There is no subscription. Settings, then Licence and devices, shows your plan. On a new device, tap Already have a licence on another device? and enter your checkout email, so you are never asked to pay twice. Your records are never part of the licence: they stay on your device."
       ],
       [
         "Where things are in Settings",

@@ -23,7 +23,7 @@ export const FULL_INCLUDES = Object.freeze([
   "Overdue payment reminders",
   "Encrypted backups to Google Drive or OneDrive",
   "Tax and expense reports",
-  "Tidy up for notes",
+  "NDIS compliance notes",
 ]);
 
 export function isFullAccess(account) {

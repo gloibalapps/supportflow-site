@@ -90,7 +90,7 @@ test("tidy up is locked on free and unlocked for paid Basic and Premium", () => 
   assert.equal(featureAllowed("tidyUp", { plan: 1, status: "active" }), true);
   assert.equal(featureAllowed("tidyUp", { plan: 2, status: "active" }), true);
   assert.equal(featureAllowed("tidyUp", { lifetime: true }), true);
-  assert.ok(FULL_INCLUDES.includes("Tidy up for notes"));
+  assert.ok(FULL_INCLUDES.includes("NDIS compliance notes"));
 });
 
 test("full licence unlocks every gated feature and both device slots", () => {
