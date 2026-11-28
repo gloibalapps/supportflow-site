@@ -9,6 +9,41 @@ export const FREE_MANAGER_CAP = 1;
 export const FREE_INVOICES_PER_MONTH = 4;
 export const FULL_PRICE_AUD = 99;
 export const PREVIOUS_PREMIUM_AUD = 129;
+export const TRIAL_DAYS = 30;
+
+export function grantTrial(now = new Date()) {
+  const started = now instanceof Date ? now : new Date(now);
+  return { startedAt: started.toISOString(), ineligible: false };
+}
+
+// A saved real account with no trial start is an existing account.
+// Do not start a first month for it.
+export function existingTrialRecord(trial) {
+  if (trial && typeof trial.startedAt === "string" && trial.startedAt) {
+    return { startedAt: trial.startedAt, ineligible: false };
+  }
+  return { startedAt: null, ineligible: true };
+}
+
+export function trialStatus(trial, now = new Date()) {
+  const nowMs = (now instanceof Date ? now : new Date(now)).getTime();
+  const started = trial && trial.startedAt ? new Date(trial.startedAt) : null;
+  if (!started || Number.isNaN(started.getTime())) {
+    return { active: false, expired: false, ineligible: !!(trial && trial.ineligible), daysLeft: 0, endsAt: null };
+  }
+  const endsMs = started.getTime() + TRIAL_DAYS * 86400000;
+  const leftMs = endsMs - nowMs;
+  if (leftMs <= 0) {
+    return { active: false, expired: true, ineligible: true, daysLeft: 0, endsAt: new Date(endsMs).toISOString() };
+  }
+  return {
+    active: true,
+    expired: false,
+    ineligible: false,
+    daysLeft: Math.max(1, Math.ceil(leftMs / 86400000)),
+    endsAt: new Date(endsMs).toISOString(),
+  };
+}
 
 export const GATED_FEATURES = Object.freeze([
   "overdueReminders",
@@ -35,7 +70,8 @@ export function isFullAccess(account) {
   if (balance >= 90000 && exp && new Date(exp).getUTCFullYear() >= 2090) return true;
   const plan = Number(account.plan) || 0;
   const status = account.status == null ? "active" : account.status;
-  return plan >= 1 && status === "active";
+  if (plan >= 1 && status === "active") return true;
+  return !!(account.trial && trialStatus(account.trial, account.now || new Date()).active);
 }
 
 // Full uses the old Premium device count. A paid Basic row (plan 1) is treated as Full.

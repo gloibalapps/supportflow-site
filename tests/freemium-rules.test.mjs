@@ -14,6 +14,9 @@ import {
   managerGate,
   invoiceGate,
   featureAllowed,
+  grantTrial,
+  existingTrialRecord,
+  trialStatus,
 } from "../freemium-rules.js";
 
 const inv = (date) => ({ id: date, date, status: "draft" });
@@ -113,6 +116,42 @@ test("full licence unlocks every gated feature and both device slots", () => {
   }
   assert.equal(deviceCapForPlan(1), 2);
   assert.equal(deviceCapForPlan(2), 2);
+});
+
+test("a first month is full access and ends after 30 days", () => {
+  const start = new Date("2026-11-01T00:00:00.000Z");
+  const trial = grantTrial(start);
+  const during = new Date("2026-11-20T00:00:00.000Z");
+  const status = trialStatus(trial, during);
+  assert.equal(status.active, true);
+  assert.equal(status.expired, false);
+  assert.equal(status.daysLeft, 11);
+  assert.equal(isFullAccess({ trial, now: during }), true);
+  assert.equal(featureAllowed("tidyUp", { trial, now: during }), true);
+  assert.equal(participantGate([{ id: "a" }, { id: "b" }], { trial, now: during }).allowed, true);
+  const lastMoment = new Date(start.getTime() + 30 * 86400000 - 1);
+  assert.equal(trialStatus(trial, lastMoment).active, true);
+  assert.equal(trialStatus(trial, lastMoment).daysLeft, 1);
+  const ended = new Date(start.getTime() + 30 * 86400000);
+  const after = trialStatus(trial, ended);
+  assert.equal(after.active, false);
+  assert.equal(after.expired, true);
+  assert.equal(after.daysLeft, 0);
+  assert.equal(isFullAccess({ trial, now: ended }), false);
+  assert.equal(featureAllowed("encryptedBackups", { trial, now: ended }), false);
+  assert.equal(participantGate([{ id: "a" }], { trial, now: ended }).allowed, false);
+  assert.equal(isFullAccess({ trial, now: ended, plan: 1, status: "active" }), true);
+});
+
+test("an existing saved account does not receive a new first month", () => {
+  const existing = existingTrialRecord(undefined);
+  assert.equal(existing.ineligible, true);
+  assert.equal(existing.startedAt, null);
+  assert.equal(trialStatus(existing, new Date("2026-11-01T00:00:00.000Z")).active, false);
+  assert.equal(isFullAccess({ trial: existing, now: new Date("2026-11-01T00:00:00.000Z") }), false);
+  const kept = existingTrialRecord({ startedAt: "2026-11-01T00:00:00.000Z", ineligible: false });
+  assert.equal(kept.startedAt, "2026-11-01T00:00:00.000Z");
+  assert.equal(kept.ineligible, false);
 });
 
 test("a revoked or unpaid account is not full", () => {

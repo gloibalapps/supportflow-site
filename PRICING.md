@@ -4,8 +4,8 @@
 
 | Option | Price (AUD) | What you get |
 |---|---:|---|
-| Free | A$0, forever | 1 participant. 1 plan manager. 4 invoices each calendar month. Locked until Full: overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. |
-| Full | A$99 once | Everything: unlimited participants, plan managers and invoices, two devices, reminders, backups, reports, and NDIS compliance notes. |
+| Free | A$0 | The first 30 days include every feature. After that: 1 participant, 1 plan manager, 4 invoices each calendar month. Locked after the first month: overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. |
+| Full | A$99 once | Keeps everything after the first month: unlimited participants, plan managers and invoices, two devices, reminders, backups, reports, and NDIS compliance notes. |
 
 People who already paid keep full access. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance.
 

@@ -1037,9 +1037,10 @@ That's the whole reason [regular backups](#17-backing-up-important) matter.
 
 ## 19. Licence
 
-The free version stays free. It includes 1 participant, 1 plan manager, and 4 invoices each
+A new account includes every feature for the first 30 days. After that, the free
+version stays free with 1 participant, 1 plan manager, and 4 invoices each
 calendar month. Overdue payment reminders, encrypted backups, tax and expense
-reports, and NDIS compliance notes are part of Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. You can try every feature
+reports, and NDIS compliance notes lock unless you unlock Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Your records stay. You can try every feature
 first with sample data. Sample data is labelled and is replaced when you start
 setup for real.
 
@@ -1050,7 +1051,7 @@ Buy Full from the prompt that appears at a free limit, or from the pricing page.
 The pricing cards on the SupportFlow home page (supportflow.work, **Plans**)
 show Free and Full. There is no subscription.
 
-- **Free, A$0:** 1 participant, 1 plan manager, and 4 invoices each calendar month, forever. Reminders, backups, tax and expense reports, and NDIS compliance notes are locked.
+- **Free, A$0:** the first 30 days include every feature. After that, 1 participant, 1 plan manager, and 4 invoices each calendar month. Reminders, backups, tax and expense reports, and NDIS compliance notes then lock.
 - **Full, A$99:** Unlimited
   participants, plan managers and invoices, two devices, overdue payment reminders,
   encrypted backups, tax and expense reports, and NDIS compliance notes, paid once.

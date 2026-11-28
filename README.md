@@ -159,7 +159,7 @@ SupportFlow is an independent software product and is not affiliated with, endor
 
 ## Device licensing (off by default)
 
-Free forever (1 participant, 1 plan manager, 4 invoices a month). Reminders, backups, tax and expense reports, and NDIS compliance notes stay locked until Full (A$99 once). Sample data shows every feature and is not mixed with real records.
+A new account includes every feature for 30 days. After that, free limits are 1 participant, 1 plan manager, and 4 invoices a month. Reminders, backups, tax and expense reports, and NDIS compliance notes then lock until Full (A$99 once). Sample data shows every feature and is not mixed with real records.
 Full includes two devices and overdue payment reminders.
 People who already paid keep full access. There is no 30-day trial.
 Device licensing stays behind an owner switch. Setup is in
