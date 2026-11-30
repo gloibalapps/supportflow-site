@@ -632,7 +632,7 @@ async function askModel(prompt, opts) {
 // Verified against the NDIS Pricing Schedule 2026-27 (v1.2, 22 July 2026),
 // Schedule 1 — Disability Support Workers. National column, effective 1 July 2026.
 // https://www.ndis.gov.au/providers/pricing-arrangements
-const APP_VERSION = "22";
+const APP_VERSION = "23";
 
 /* ---------------- device licensing ----------------
    One-off licences owned by a Google account. Basic is A$79 for one device.
@@ -7099,6 +7099,39 @@ const STEPS = [
 ];
 
 const SETUP_LABELS = ["PIN", "Backup", "Details", "Managers", "Participants"];
+
+// Asked once when a new participant is started. Yes continues the normal
+// form as plan managed. No explains that a plan managed participant needs
+// a plan manager on file first, and still offers self managed and NDIA
+// managed so those participants are not blocked.
+function PlanManagerAsk({ stage, onYes, onNo, onSetup, onSelf, onAgency, onBack }) {
+  const stack = { display: "flex", flexDirection: "column", gap: 8 };
+  const tap = { minHeight: 48, width: "100%" };
+  if (stage === "need") {
+    return (
+      <div className="panel" style={{ marginTop: 14 }}>
+        <div style={{ fontSize: 15, lineHeight: 1.55, color: "var(--tx)", marginBottom: 16 }}>
+          Set up a plan manager first before adding a plan managed participant.
+        </div>
+        <div style={stack}>
+          <button type="button" className="btn" style={tap} onClick={onSetup}>Set up a plan manager</button>
+          <button type="button" className="btn ghost" style={tap} onClick={onSelf}>Self managed</button>
+          <button type="button" className="btn ghost" style={tap} onClick={onAgency}>NDIA managed</button>
+          <button type="button" className="btn ghost" style={tap} onClick={onBack}>Back</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="panel" style={{ marginTop: 14 }}>
+      <div className="disp" style={{ fontSize: 22, lineHeight: 1.25 }}>Does this participant have a plan manager?</div>
+      <div style={{ ...stack, marginTop: 16 }}>
+        <button type="button" className="btn" style={tap} onClick={onYes}>Yes</button>
+        <button type="button" className="btn ghost" style={tap} onClick={onNo}>No</button>
+      </div>
+    </div>
+  );
+}
 function SetupProgress({ current, total }) {
   const items = [];
   for (let i = 1; i <= total; i++) {
@@ -7145,6 +7178,7 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
   const [p, setP] = useState(data.profile);
   const [mf, setMf] = useState(null);
   const [pf, setPf] = useState(null);
+  const [partGate, setPartGate] = useState(null);
 
   const pf0 = { name: "", ndisNumber: "", nonNdis: false, planType: "plan", managerId: "", terms: "", defaultCode: "", defaultDescription: "", defaultRate: "", agreement: false, agreementDate: "", agreementReview: "", agreementWhere: "", email: "", phone: "", address: "", planEnd: "", notes: "" };
   const mf0 = { name: "", contact: "", email: "", phone: "", abn: "", address: "", terms: "14", notes: "" };
@@ -7435,7 +7469,10 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
                   </label>
                 ) : (
                   <div className="callout" style={{ borderColor: "var(--req)" }}>
-                    No plan managers on file yet. Go back to step 2 and add theirs first, or set them as self managed.
+                    No plan managers on file yet.
+                    <div style={{ marginTop: 10 }}>
+                      <button type="button" className="btn" style={{ minHeight: 44 }} onClick={() => { setPf(null); setStep(2); setMf(mf0); }}>Set up a plan manager</button>
+                    </div>
                   </div>
                 )
               )}
@@ -7517,8 +7554,18 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
                 <button className="btn ghost" onClick={() => setPf(null)}>Cancel</button>
               </div>
             </div>
+          ) : partGate ? (
+            <PlanManagerAsk
+              stage={partGate}
+              onYes={() => { setPf({ ...pf0, planType: "plan" }); setPartGate(null); }}
+              onNo={() => setPartGate("need")}
+              onSetup={() => { setPartGate(null); setStep(2); setMf(mf0); }}
+              onSelf={() => { setPf({ ...pf0, planType: "self" }); setPartGate(null); }}
+              onAgency={() => { setPf({ ...pf0, planType: "agency" }); setPartGate(null); }}
+              onBack={() => setPartGate(null)}
+            />
           ) : (
-            <button className="btn" style={{ marginTop: 14 }} onClick={() => setPf(pf0)}>Add a participant</button>
+            <button className="btn" style={{ marginTop: 14 }} onClick={() => setPartGate("ask")}>Add a participant</button>
           )}
         </div>
       )}
@@ -8249,14 +8296,19 @@ function ParticipantHistory({ pt, data }) {
 function Directory({ data, save, view, setView, openId, clearOpen, canCreate, onBlocked }) {
   const fm = React.useContext(FreemiumContext);
   const [edit, setEdit] = useState(null);
+  const [partGate, setPartGate] = useState(null);
   const agreementPartiesRef = useRef({ id: null, parties: null });
   const agreementEditKey = useRef("");
   useEffect(() => {
     if (!openId) return;
     const pt = data.participants.find((x) => x.id === openId);
     if (pt) setEdit({ _k: "participants", rec: { ...pt } });
+    setPartGate(null);
     if (clearOpen) clearOpen();
   }, [openId]);
+  useEffect(() => {
+    if (view !== "participants") setPartGate(null);
+  }, [view]);
   const [agBusy, setAgBusy] = useState(false);
   const [agErr, setAgErr] = useState("");
   const [agHint, setAgHint] = useState("");
@@ -8281,9 +8333,39 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
   const drop = (key, id) => { save({ ...data, [key]: data[key].filter((x) => x.id !== id) }); setEdit(null); };
   const list = view === "participants" ? data.participants : data.managers;
 
+  const startParticipant = (planType) => {
+    setPartGate(null);
+    setEdit({ _k: "participants", rec: { ...blankP, planType } });
+  };
+  const openManagerSetup = () => {
+    if (fm && fm.full === false && !managerGate(data.managers, {}).allowed) { fm.ask("managers"); return; }
+    setPartGate(null);
+    setView("managers");
+    setEdit({ _k: "managers", rec: blankM });
+  };
+
   if (!edit && agreementEditKey.current) {
     agreementEditKey.current = "";
     agreementPartiesRef.current = { id: null, parties: null };
+  }
+
+  if (!edit && partGate && view === "participants") {
+    return (
+      <>
+        <div className="bandhead" style={{ marginBottom: 16 }}>
+          <div className="disp" style={{ fontSize: 27 }}>New participant</div>
+        </div>
+        <PlanManagerAsk
+          stage={partGate}
+          onYes={() => startParticipant("plan")}
+          onNo={() => setPartGate("need")}
+          onSetup={openManagerSetup}
+          onSelf={() => startParticipant("self")}
+          onAgency={() => startParticipant("agency")}
+          onBack={() => setPartGate(null)}
+        />
+      </>
+    );
   }
 
   if (edit) {
@@ -8388,12 +8470,21 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
                 </label>
               )}
               {r.planType === "plan" && (
-                <label className="f"><span>Plan manager, invoices go here</span>
-                  <select value={r.managerId || ""} onChange={(e) => set({ managerId: e.target.value })}>
-                    <option value="">Not set</option>
-                    {data.managers.map((mg) => <option key={mg.id} value={mg.id}>{mg.name}</option>)}
-                  </select>
-                </label>
+                data.managers.length ? (
+                  <label className="f"><span>Plan manager, invoices go here</span>
+                    <select value={r.managerId || ""} onChange={(e) => set({ managerId: e.target.value })}>
+                      <option value="">Not set</option>
+                      {data.managers.map((mg) => <option key={mg.id} value={mg.id}>{mg.name}</option>)}
+                    </select>
+                  </label>
+                ) : (
+                  <div className="callout" style={{ borderColor: "var(--req)", marginBottom: 13 }}>
+                    No plan managers on file yet.
+                    <div style={{ marginTop: 10 }}>
+                      <button type="button" className="btn" style={{ minHeight: 44 }} onClick={openManagerSetup}>Set up a plan manager</button>
+                    </div>
+                  </div>
+                )
               )}
               {r.nonNdis ? (
                 <>
@@ -8603,7 +8694,8 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
         <button className="btn tiny" onClick={() => {
           if (view === "participants" && fm && fm.full === false && !participantGate(data.participants, {}).allowed) { fm.ask("participants"); return; }
           if (view === "managers" && fm && fm.full === false && !managerGate(data.managers, {}).allowed) { fm.ask("managers"); return; }
-          setEdit({ _k: view, rec: view === "participants" ? blankP : blankM });
+          if (view === "participants") { setPartGate("ask"); return; }
+          setEdit({ _k: "managers", rec: blankM });
         }}>
           Add {view === "participants" ? "participant" : "manager"}
         </button>
