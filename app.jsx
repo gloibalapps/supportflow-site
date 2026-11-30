@@ -5061,8 +5061,8 @@ function App() {
             <div className="hubscroll">
               {!data._demo && <FirstMonthNotice info={firstMonth} paid={paidFull} onUnlock={startFullPurchase} />}
               <div className="shortgrid">
-                <ShortcutCard icon="people" tone="violet" title="Participants" sub="View and manage participants." onClick={() => go("people", "participants")}/>
                 <ShortcutCard icon="document" tone="blue" title="Plan managers" sub="Manage plan manager details." onClick={() => go("people", "managers")}/>
+                <ShortcutCard icon="people" tone="violet" title="Participants" sub="View and manage participants." onClick={() => go("people", "participants")}/>
                 <ShortcutCard icon="agreement" tone="pink" title="Service agreements" sub="Manage participant agreements." onClick={() => go("people", "agreements")}/>
                 <ShortcutCard icon="incident" tone="orange" title="Incidents" sub="Record and manage incidents." onClick={() => go("invoices", "incidents")}/>
               </div>
