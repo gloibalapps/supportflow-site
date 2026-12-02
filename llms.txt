@@ -8,6 +8,11 @@
 - [Pricing](https://supportflow.work/pricing): The first 30 days include every feature. Then free limits: 1 participant, 1 plan manager, 4 invoices a month. Locked after that: reminders, backups, reports, NDIS compliance notes. Full A$99 once keeps everything. No subscription.
 - [Invoice template](https://supportflow.work/ndis-support-worker-invoice-template): NDIS support worker invoice checklist and example
 - [Progress notes](https://supportflow.work/ndis-support-worker-progress-notes): NDIS progress notes guide and example
+- [How to invoice the NDIS](https://supportflow.work/ndis-invoicing-sole-trader): How independent support workers invoice self-managed and plan-managed participants, ABN, service agreements, the 90-day claiming rule
+- [Travel and kilometres](https://supportflow.work/ndis-provider-travel-support-workers): Billing NDIS provider travel and claiming business kilometres (ATO 91c/km for 2026-27)
+- [Tax to put aside](https://supportflow.work/ndis-support-worker-tax): Estimating tax to set aside on ABN income with 2026-27 rates and a worked example
+- [GST for support workers](https://supportflow.work/ndis-gst-support-workers): When NDIS supports are GST-free and the $75,000 GST registration threshold
+- [Unpaid invoices](https://supportflow.work/ndis-late-payment-plan-manager): Chasing an unpaid NDIS invoice and where to escalate
 - [Privacy policy](https://supportflow.work/privacy): how data is handled
 - [Terms of use](https://supportflow.work/terms): terms of use
 
