@@ -1105,7 +1105,6 @@ function LicenceDeviceChooser({ info, busy, onActivate, onUpgrade }) {
       <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.6, marginTop: 12, maxWidth: 360 }}>
         {d.label || "The other device"} will lock the next time it connects. We'll email your Google address to let you know.
       </div>
-      <button className="btn ghost tiny" style={{ marginTop: 16 }} disabled={busy} onClick={onUpgrade}>Use both at once? Add a second device &mdash; A$29</button>
     </>;
   }
   return <>
@@ -1254,11 +1253,6 @@ function LicencePanel({ licence, open, onToggle }) {
         <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, margin: "10px 0 14px" }}>
           A device that hasn't been opened online for 21 days stops counting automatically. On iPhone, Safari and the Home Screen app count separately &mdash; remove whichever you don't use.
         </div>
-        {info.plan === 1 && (
-          <button className="btn" style={{ marginBottom: 12 }} disabled={busy || licence.offline} onClick={() => run(() => licence.checkout("upgrade"))}>
-            Add a second device &mdash; A$29
-          </button>
-        )}
         <div style={{ fontSize: 12, color: "var(--tx-3)" }}>
           Signed in as {licence.account?.email || "your Google account"}
           <button className="btn ghost tiny" style={{ marginLeft: 10 }} disabled={busy} onClick={() => { if (confirm("Sign out of SupportFlow on this device? Your records stay here; sign in again to unlock.")) run(licence.signOut); }}>Sign out</button>
