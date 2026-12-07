@@ -738,6 +738,8 @@ ABN, NDIS number, plan management, rates, travel, payment terms, plus clauses
 on cancellations, responsibilities, ending the agreement, GST and complaints,
 with signature blocks at the end.
 
+Tick **Include the Saturday, Sunday, after 8pm and public holiday rates in the agreement** on a participant's card first and the PDF adds an "Other standard rates" table under the weekday rate, with the item code and hourly rate for weekday after 8pm, weekday night, Saturday, Sunday and public holidays. The rates are the NDIS price limits for that support (scaled down if you agreed a lower rate).
+
 **Mark as signed** records it without leaving the screen, and fills today's date
 if you haven't set one.
 
