@@ -7260,6 +7260,38 @@ function Claimable({ data, save, seed }) {
 /* ---------------- Agreements ---------------- */
 // Service agreements had been living at the bottom of the participant form,
 // where nobody found them. They carry GST-free status, so they get their own place.
+// Lets the provider change any of the time-of-day rates before the agreement is
+// printed or signed. A rate can be lowered but never set above the NDIS price limit.
+function AgreementRateEditor({ pt, data, save }) {
+  const rows = agreementLoadingRows(pt).filter((x) => !x.isBase);
+  if (!rows.length) return <div style={{ fontSize: 11.5, color: "var(--tx-3)", marginTop: 8 }}>Choose this participant's usual support item first (Participants), so the rates can be listed.</div>;
+  const setRate = (code, limit, raw) => {
+    const v = Math.round(Number(raw) * 100) / 100;
+    const rates = { ...(pt.agreementRates || {}) };
+    if (!Number.isFinite(v) || v <= 0 || v >= limit) delete rates[code]; else rates[code] = v;
+    save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, agreementRates: rates } : x)) });
+  };
+  const custom = Object.keys(pt.agreementRates || {}).length > 0;
+  return (
+    <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--line)" }}>
+      <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, marginBottom: 8 }}>
+        These rates go in the agreement. Change one to charge less than the NDIS limit; it can't go above it.
+        {pt.agreement ? " This agreement is already marked as signed: if you change a rate, sign a fresh copy." : ""}
+      </div>
+      {rows.map((x) => (
+        <div key={x.code + x.rate} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, fontSize: 12.5 }}>
+          <span style={{ flex: 1 }}>{x.label}</span>
+          <span style={{ color: "var(--tx-3)", fontSize: 11 }}>limit {money(x.limit)}</span>
+          <span>$</span>
+          <input type="number" inputMode="decimal" step="0.01" min="0" max={x.limit} defaultValue={x.rate.toFixed(2)} aria-label={x.label + " rate per hour"}
+            style={{ width: 84 }} onBlur={(e) => { const n = Number(e.target.value); e.target.value = (Number.isFinite(n) && n > 0 ? Math.min(n, x.limit) : x.limit).toFixed(2); setRate(x.code, x.limit, n); }} />
+        </div>
+      ))}
+      {custom && <button className="btn ghost tiny" onClick={() => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, agreementRates: {} } : x)) })}>Reset to NDIS rates</button>}
+    </div>
+  );
+}
+
 function Agreements({ data, save, open }) {
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
@@ -7336,6 +7368,7 @@ function Agreements({ data, save, open }) {
                 onChange={(e) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, agreementLoadings: e.target.checked } : x)) })} />
               <span>Include the Saturday, Sunday, after 8pm and public holiday rates in the agreement</span>
             </label>
+            {pt.agreementLoadings && <AgreementRateEditor pt={pt} data={data} save={save} />}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
               <button className="btn tiny" onClick={() => make(pt)} disabled={busy === pt.id}>
                 {busy === pt.id ? "Downloading…" : "Download"}
@@ -9293,10 +9326,12 @@ function agreementLoadingRows(pt) {
   const baseRate = Math.round(base.rate * f * 100) / 100;
   const order = ["Weekday Daytime", "Weekday Evening", "Weekday Night", "Saturday", "Sunday", "Public Holiday"];
   return order.map((k) => group.find((x) => x.name.toLowerCase().endsWith(k.toLowerCase()))).filter(Boolean).map((x) => {
-    const rate = Math.round(x.rate * f * 100) / 100;
+    const limit = Math.round(x.rate * f * 100) / 100;
+    const over = x === base ? undefined : Number((pt.agreementRates || {})[x.code]);
+    const rate = Number.isFinite(over) && over > 0 ? Math.min(over, limit) : limit;
     const lab = x.name.split(", ").slice(1).join(", ") || x.name;
     const nice = { "Weekday Evening": "Weekday after 8pm (to midnight)", "Weekday Night": "Weekday night (midnight to 6am)" }[lab] || lab;
-    return { label: nice, code: x.code, rate, pct: x === base ? null : Math.round((rate / baseRate - 1) * 100), isBase: x === base };
+    return { label: nice, code: x.code, rate, limit, pct: x === base ? null : Math.round((rate / baseRate - 1) * 100), isBase: x === base };
   });
 }
 
@@ -9305,6 +9340,11 @@ function agreementClauses(pt, profile, r) {
   return [
     ["The supports", `${who} will provide the supports listed below to ${pt.name}. These supports are funded under ${pt.name}'s NDIS plan and both parties agree they are reasonable and necessary supports under that plan.`],
     ["Rates and invoicing", `Supports are charged at the rates set out below, which do not exceed the price limits in the NDIS Pricing Schedule. Invoices are issued to ${r.billToName || "the payer named above"} and payable within ${r.terms || "the agreed number of"} days.`],
+    ...(pt.agreementLoadings && agreementLoadingRows(pt).length ? [
+      ["Rates by time of day", `The weekday daytime rate is shown above. Supports delivered at other times are charged at the rates in the "Other rates" table, which do not exceed the NDIS price limit for that time. The rate that applies depends on when the support is actually delivered, not when it was booked. Any time outside weekday daytime hours will be agreed with ${pt.name} in advance, and ${pt.name} may ask for a different time.`],
+      ["Evenings, nights, weekends and public holidays", `A support delivered after 8pm on a weekday is charged at the weekday evening rate, and between midnight and 6am at the weekday night rate. If a shift crosses 8pm, the evening rate applies to the whole shift, provided the same worker delivers all of it, and ${who} will discuss this with ${pt.name} before it happens. Supports on a Saturday or Sunday are charged at the Saturday or Sunday rate. Supports on a public holiday are charged at the public holiday rate, which applies instead of the weekend rate. A short notice cancellation may be charged at the rate that would have applied to that shift, in line with the cancellation terms below.`],
+      ["Changes to rates", `If the NDIS price limits change, the rates in this agreement change to match, and ${who} will tell ${pt.name} in writing. Any other change to a rate must be agreed in writing by both parties before it applies.`],
+    ] : []),
     ["Travel", `Where travel is agreed as part of a support, ${who} may charge for kilometres travelled at the NDIS non-labour travel rate. Travel is itemised separately on each invoice.`],
     ["Changes and cancellations", `Either party may change or cancel a booked support by giving reasonable notice. Short notice cancellations may be charged in line with the NDIS cancellation rules in force at the time.`],
     ["Responsibilities", `${who} will hold a current NDIS Worker Screening Check and appropriate insurance, treat ${pt.name} with respect and dignity, protect their privacy, and communicate openly. ${pt.name} agrees to provide a safe working environment, give notice of cancellations, and advise ${who} if their NDIS plan changes, is suspended, or ends.`],
@@ -9382,9 +9422,9 @@ async function makeAgreementPDF(pt, profile, r) {
     if (rows.length) {
       page(rows.length * 5.2 + 22);
       doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(150, 150, 142);
-      doc.text("OTHER STANDARD RATES", L, y); y += 5;
+      doc.text("OTHER RATES BY DAY AND TIME", L, y); y += 5;
       doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(110, 110, 104);
-      doc.text("The rate above applies on weekdays in the daytime. Supports delivered at the times below are charged at these standard NDIS rates.", L, y, { maxWidth: W }); y += 9;
+      doc.text("The rate above applies on weekdays in the daytime. Supports delivered at the times below are charged at these rates, none of which is above the NDIS price limit.", L, y, { maxWidth: W }); y += 9;
       rows.filter((x) => !x.isBase).forEach((x) => {
         doc.setFontSize(9).setTextColor(20, 21, 15);
         doc.text(x.label, L, y);
