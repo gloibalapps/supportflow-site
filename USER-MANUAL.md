@@ -866,7 +866,7 @@ ABN, NDIS number, plan management, rates, travel, payment terms, plus clauses
 on cancellations, responsibilities, ending the agreement, GST and complaints,
 with signature blocks at the end.
 
-Tick **Include the Saturday, Sunday, after 8pm and public holiday rates in the agreement** on a participant's card first and the PDF adds an "Other standard rates" table under the weekday rate, with the item code and hourly rate for weekday after 8pm, weekday night, Saturday, Sunday and public holidays. The rates are the NDIS price limits for that support (scaled down if you agreed a lower rate).
+Tick **Include the Saturday, Sunday, after 8pm and public holiday rates in the agreement** on a participant's card first. The PDF then adds an "Other rates by day and time" table (weekday after 8pm, weekday night, Saturday, Sunday, public holiday, each with its item code) and three clauses covering which rate applies when, how a shift that crosses 8pm is charged, and what happens if the NDIS price limits change. Under the tick box the rates are editable before you print or sign: you can charge less than the NDIS limit for any of them, never more, and **Reset to NDIS rates** puts them back. If the agreement is already marked signed, sign a fresh copy after changing a rate.
 
 **Mark as signed** records it without leaving the screen, and fills today's date
 if you haven't set one.
