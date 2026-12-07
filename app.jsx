@@ -8089,15 +8089,11 @@ function Agreements({ data, save, open }) {
               <div style={{ fontSize: 12, color: "var(--tx-3)", marginBottom: 12 }}>Kept: {pt.agreementWhere}</div>
             )}
 
-            <AgreementSigners
-              participant={pt}
-              profile={data.profile}
-              managers={data.managers}
-              parties={resolveAgreementParties(pt, data.profile)}
-              onChange={(parties) => persistParties(pt, parties)}
-              storedNote="Signatures are stored with this agreement on this device, and they are included when you download the PDF."
-            />
-
+            <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 14, fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.55, cursor: "pointer" }}>
+              <input type="checkbox" style={{ marginTop: 3 }} checked={!!pt.agreementLoadings}
+                onChange={(e) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, agreementLoadings: e.target.checked } : x)) })} />
+              <span>Include the Saturday, Sunday, after 8pm and public holiday rates in the agreement</span>
+            </label>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
               <button className="btn tiny" onClick={() => make(pt)} disabled={busy === pt.id}>
                 {busy === pt.id ? "Downloading…" : "Download"}
@@ -10400,6 +10396,28 @@ function agreementStatusFromParties(participant, parties, todayIso) {
 // The app already holds everything a basic agreement needs, so it writes the
 // document rather than asking the user to find one. The barrier to having an
 // agreement is usually "I don't know how to write one", not unwillingness.
+// Time-of-day rates for the participant's agreed support, for the optional
+// "on top of the standard rate" table in the service agreement. Rates follow
+// the NDIS price limits for the same support group; if the agreed rate is
+// below the limit, the loadings are scaled down by the same proportion.
+function agreementLoadingRows(pt) {
+  const item = SUPPORT_ITEMS.find((x) => x.code === pt.defaultCode);
+  if (!item) return [];
+  const group = SUPPORT_ITEMS.filter((x) => x.group === item.group && x.unit !== "each");
+  const base = group.find((x) => /Weekday Daytime/i.test(x.name));
+  if (!base) return [];
+  const agreed = Number(pt.defaultRate) || item.rate;
+  const f = Math.min(1, agreed / item.rate);
+  const baseRate = Math.round(base.rate * f * 100) / 100;
+  const order = ["Weekday Daytime", "Weekday Evening", "Weekday Night", "Saturday", "Sunday", "Public Holiday"];
+  return order.map((k) => group.find((x) => x.name.toLowerCase().endsWith(k.toLowerCase()))).filter(Boolean).map((x) => {
+    const rate = Math.round(x.rate * f * 100) / 100;
+    const lab = x.name.split(", ").slice(1).join(", ") || x.name;
+    const nice = { "Weekday Evening": "Weekday after 8pm (to midnight)", "Weekday Night": "Weekday night (midnight to 6am)" }[lab] || lab;
+    return { label: nice, code: x.code, rate, pct: x === base ? null : Math.round((rate / baseRate - 1) * 100), isBase: x === base };
+  });
+}
+
 function agreementClauses(pt, profile, r) {
   const who = profile.name || "the support worker";
   return [
@@ -10476,6 +10494,24 @@ async function makeAgreementPDF(pt, profile, r) {
     doc.text(item.code, L, y); y += 6;
   } else {
     doc.setTextColor(130, 130, 122).text("To be agreed", L, y); y += 6;
+  }
+  if (pt.agreementLoadings) {
+    const rows = agreementLoadingRows(pt);
+    if (rows.length) {
+      page(rows.length * 5.2 + 22);
+      doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(150, 150, 142);
+      doc.text("OTHER STANDARD RATES", L, y); y += 5;
+      doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(110, 110, 104);
+      doc.text("The rate above applies on weekdays in the daytime. Supports delivered at the times below are charged at these standard NDIS rates.", L, y, { maxWidth: W }); y += 9;
+      rows.filter((x) => !x.isBase).forEach((x) => {
+        doc.setFontSize(9).setTextColor(20, 21, 15);
+        doc.text(x.label, L, y);
+        doc.setTextColor(130, 130, 122).setFontSize(8).text(x.code, L + 55, y);
+        doc.setTextColor(20, 21, 15).setFontSize(9).text(`${money(x.rate)} per hour`, R, y, { align: "right" });
+        y += 5.2;
+      });
+      y += 3;
+    }
   }
   doc.setFontSize(8.5).setTextColor(110, 110, 104);
   doc.text(`Travel  ·  ${money(Number(profile.kmRate || TRAVEL_ITEM.rate))} per kilometre  ·  ${TRAVEL_ITEM.code}`, L, y); y += 5;
