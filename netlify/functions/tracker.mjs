@@ -19,7 +19,7 @@
 // when TRACKER_AUTOSEND_ENABLED=true.
 import crypto from "node:crypto";
 import { json, supa, supaConfigured, signSession, verifySession, verifyGoogleIdToken, isUuid } from "../lib/licence.mjs";
-import { TRACKER_PRODUCTS, trackerPriceId, isTrackerProduct, isRetiredTrackerProduct, trackerOffer, trackerUnlock, trackerDeviceOk, autosendEnabled, seal, emailHash } from "../lib/tracker.mjs";
+import { TRACKER_PRODUCTS, trackerPriceId, isTrackerProduct, isRetiredTrackerProduct, trackerOffer, trackerUnlock, trackerDeviceOk, autosendEnabled, autosendDryRun, seal, emailHash } from "../lib/tracker.mjs";
 import { premiumCheckoutSelection, premiumPublic } from "../lib/premium.mjs";
 import { TRACKER_STATES } from "../../payment-tracker-rules.js";
 import { normaliseAuMobile, maskPhone, rawSend, smsEnabled, smsDryRun } from "../lib/sms.mjs";
@@ -45,35 +45,45 @@ async function checkout(session, deviceId, body) {
   const product = String(body?.product || "");
   // The client may send a product name only. Amount and price id are chosen here.
   if (isRetiredTrackerProduct(product)) {
-    return json({ error: "That option is no longer sold. The Payment tracker is A$29 once, on top of Basic. A second device is a separate A$29 add-on." }, 410);
+    return json({ error: "That option is no longer sold. The overdue invoice payment tracker is A$29 once, on top of Basic. An extra (second) device is a separate A$29 add-on." }, 410);
   }
   if (!isTrackerProduct(product)) return json({ error: "Choose an option." }, 400);
   const have = await trackerUnlock(session.sub);
   const isSub = product === "tracker_sms";
   let price = trackerPriceId(TRACKER_PRODUCTS[product]);
+  let inlineAudCents = null;
   if (product === "tracker_full") {
     const sel = premiumCheckoutSelection();
     if (sel.error) return json({ error: sel.error, comingSoon: true }, 503);
-    price = sel.price;
+    price = sel.price || null;
+    inlineAudCents = sel.inlineAudCents || null;
   }
-  if (!price) return json({ error: "That option isn't available yet.", comingSoon: true }, 503);
-  if (!isSub && have) return json({ error: have.full ? "This account already has Premium." : "This account already has the Payment tracker." }, 409);
+  if (!price && !inlineAudCents) return json({ error: "That option isn't available yet.", comingSoon: true }, 503);
+  if (!isSub && have) return json({ error: have.full ? "This account already has Full." : "This account already has the overdue invoice payment tracker." }, 409);
   const meta = { kind: "tracker", product, google_sub: session.sub, device_id: deviceId };
   if (isSub) {
     // Optional SMS pack: tracker owners only, one active pack per account.
     // Not included in Basic, the A$29 tracker, or Premium.
-    if (!have) return json({ error: "SMS alerts are an option for Payment tracker owners. Unlock the tracker first." }, 409);
+    if (!have) return json({ error: "SMS alerts are an option for overdue invoice payment tracker owners. Unlock the overdue invoice payment tracker first." }, 409);
     const cur = await supa(`tracker_sms_subscriptions?google_sub=eq.${q(session.sub)}&status=in.(active,trialing,past_due)&select=stripe_subscription_id`);
     if (cur?.length) return json({ error: "SMS alerts are already active on this account." }, 409);
   }
   const params = {
     mode: isSub ? "subscription" : "payment",
-    "line_items[0][price]": price,
     "line_items[0][quantity]": 1,
     client_reference_id: session.sub,
     success_url: `${site}/app?tracker=success`,
     cancel_url: `${site}/app?tracker=cancelled`,
   };
+  if (inlineAudCents) {
+    // TODO: replace with STRIPE_PRICE_99 once that A$99 Price exists. Test mode only.
+    params["line_items[0][price_data][currency]"] = "aud";
+    params["line_items[0][price_data][unit_amount]"] = String(inlineAudCents);
+    params["line_items[0][price_data][tax_behavior]"] = "inclusive";
+    params["line_items[0][price_data][product_data][name]"] = "SupportFlow Full";
+  } else {
+    params["line_items[0][price]"] = price;
+  }
   params["automatic_tax[enabled]"] = "true"; // GST shown at Checkout (prices are GST inclusive)
   if (!isSub) { params.customer_creation = "always"; params["invoice_creation[enabled]"] = "true"; } // subscription mode always creates a customer
   if (session.email) params.customer_email = session.email;
@@ -147,7 +157,7 @@ async function sync(session, body) {
   const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
   const status = {};
   for (const r of (body.records || []).slice(0, 500)) { const row = byId[recordId(session.sub, String(r?.id))]; if (row) status[r.id] = { stageSent: row.last_stage_sent, sentAt: row.last_sent_at, stop: row.stop_reason }; }
-  return json({ ok: true, autosendServer: autosendEnabled(), status });
+  return json({ ok: true, autosendServer: autosendEnabled(), autosendDryRun: autosendDryRun(), status });
 }
 
 async function forget(session) {
@@ -216,13 +226,14 @@ export default async (req) => {
         premium: premiumPublic(),
         clientId: process.env.GOOGLE_CLIENT_ID || "",
         autosendServer: autosendEnabled(),
+        autosendDryRun: autosendDryRun(),
         vapidPublicKey: process.env.VAPID_PUBLIC_KEY || "",
         ready: supaConfigured() && !!process.env.LICENCE_SECRET,
       });
     }
     if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
     if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
-    if (!supaConfigured() || !process.env.LICENCE_SECRET) return json({ error: "Payment tracker isn't set up on this site yet." }, 503);
+    if (!supaConfigured() || !process.env.LICENCE_SECRET) return json({ error: "Overdue invoice payment tracker isn't set up on this site yet." }, 503);
     let body;
     try { body = await req.json(); } catch { return json({ error: "Malformed request." }, 400); }
     const action = String(body?.action || "");
@@ -244,9 +255,9 @@ export default async (req) => {
     const unlock = paid && seat ? paid : null;
     if (action === "status") {
       const p = (await supa(`tracker_prefs?google_sub=eq.${q(session.sub)}&select=enabled,state,notify_push,notify_email`))?.[0] || null;
-      return json({ sms: await smsStatus(session.sub), unlocked: !!unlock, paid: !!paid, devices: paid?.devices || 0, deviceLimit: !!paid && !seat, product: paid?.product || null, prefs: p, autosendServer: autosendEnabled() });
+      return json({ sms: await smsStatus(session.sub), unlocked: !!unlock, paid: !!paid, devices: paid?.devices || 0, deviceLimit: !!paid && !seat, product: paid?.product || null, prefs: p, autosendServer: autosendEnabled(), autosendDryRun: autosendDryRun() });
     }
-    if (!unlock) return json({ error: paid ? "Your Payment tracker is in use on another device. A second device is a separate A$29 add-on." : "Payment tracker isn't unlocked on this Google account.", locked: true, deviceLimit: !!paid }, 402);
+    if (!unlock) return json({ error: paid ? "Your overdue invoice payment tracker is in use on another device. An extra (second) device is a separate A$29 add-on." : "Overdue invoice payment tracker isn't unlocked on this Google account.", locked: true, deviceLimit: !!paid }, 402);
 
     if (action === "sync") return await sync(session, body);
     if (action === "sms-start") return await smsStart(session, body);
@@ -286,7 +297,7 @@ export default async (req) => {
     return json({ error: "Unknown action." }, 400);
   } catch (e) {
     console.error("tracker:", e.message);
-    if (/TRACKER_DATA_KEY/.test(e.message || "")) return json({ error: "The Payment tracker is coming soon.", comingSoon: true }, 503);
+    if (/TRACKER_DATA_KEY/.test(e.message || "")) return json({ error: "The overdue invoice payment tracker is coming soon.", comingSoon: true }, 503);
     return json({ error: "Something went wrong. Try again." }, 500);
   }
 };

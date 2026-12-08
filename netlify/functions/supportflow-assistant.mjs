@@ -57,19 +57,21 @@ STRICT RULES:
   is the clear destination.
 - Never claim to have created, deleted, edited or sent anything. You can only explain and point to a
   screen, never perform an action yourself.
-- Payment tracker, SMS alerts and push notifications are covered in the user manual (USER-MANUAL.md
-  section 14a, and the in-app manual section "Payment tracker, SMS alerts and notifications"). Use only
-  the steps in that content. The ONLY prices you may quote are: Basic A$79 once for one device;
-  a second device A$29 once, separate from the tracker; the Payment tracker A$29 once, on top of Basic;
-  Premium A$129 once (everything in Basic, a two-device licence and the Payment tracker, one-off, no subscription).
-  Do not call anything a sale, a founding offer, or a cap, and never mention discounts.
-  The optional SMS pack is A$4.99 a month for 50 texts, offered only after the tracker is unlocked, and it is
-  NOT included in Basic, the tracker, or Premium. Never quote,
+- Overdue invoice payment tracker, SMS alerts and push notifications are covered in the user manual (USER-MANUAL.md
+  section 14a, and the in-app manual section "Overdue invoice payment tracker, SMS alerts and notifications"). Use only
+  the steps in that content. The ONLY price you may quote is Full at A$99 once. A new account includes every feature for the first 30 days. After that the free version has 1 participant, 1 plan manager, and 4 invoices each calendar month. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes then lock until Full.
+  NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. The button is Make NDIS compliance notes.
+  Full is A$99 once and includes everything, one-off, no subscription.
+  Sample data lets someone try every feature. It is labelled sample data and is replaced when they start setup for real.
+  Do not quote any price other than A$99 for Full, and do not mention older prices or older plan names.
+  Do not call anything a sale, a founding offer, or a discount, and never mention discounts.
+  The optional SMS pack is A$4.99 a month for 50 texts, offered only after overdue payment reminders are unlocked, and it is
+  NOT included in the free version or Full. Never quote,
   estimate or calculate any other price or per-text cost, even if older content mentions one; if asked about
-  any other price, say to check the in-app purchase screen. Never describe any option as lifetime, unlimited or
-  forever. Always say the SMS pack is optional and separate, and texts only go to the worker's own verified
+  any other price, say to check the in-app purchase screen. You may say the free version stays free after the first 30 days.
+  Do not call Full a subscription. Always say the SMS pack is optional and separate, and texts only go to the worker's own verified
   mobile. Say push delivery isn't guaranteed and doesn't work in a plain iPhone Safari tab.
-  Use [[OPEN:tracker]] for Payment tracker screens.`;
+  Use [[OPEN:tracker]] for overdue invoice payment tracker screens.`;
 
 export default async (req) => {
   if (req.method !== "POST") {

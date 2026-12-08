@@ -312,11 +312,21 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 .btn.ghost{background:none;color:var(--tx-2);border-color:var(--line)}
 .btn.ghost:hover:not(:disabled){color:var(--tx);border-color:var(--brass);background:none}
 .btn.tiny{padding:6px 12px;font-size:12px;border-radius:8px}
+.sigpad{width:100%;height:148px;touch-action:none;background:#fff;border-radius:10px;border:1px dashed var(--line);display:block;cursor:crosshair}
+.sigactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sigfile{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .btn.x{background:none;border:0;color:var(--warn);padding:6px 7px;font-size:15px;
   display:inline-flex;align-items:center;justify-content:center}
 .btn.x:hover{color:var(--warn);background:none;border:0}
 
 .callout{background:var(--bg-3);border-left:2px solid var(--brass);border-radius:0 10px 10px 0;padding:13px 16px;font-size:12.5px;color:var(--tx-2);line-height:1.55}
+.tutorial{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;margin:0 0 14px;scroll-margin-top:78px}
+.tutorial ul{margin:8px 0 0;padding-left:18px}
+.tutorial li{margin:5px 0;font-size:13px;line-height:1.5;color:var(--tx-2)}
+.tutoriallink{background:none;border:0;padding:0;color:var(--tx);font:inherit;font-weight:600;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--brass);text-underline-offset:3px}
+.tutoriallink:hover{color:var(--brass)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.manualq{scroll-margin-top:78px}
 .startcard{position:relative;border:1.5px solid var(--brass);border-radius:14px;background:var(--bg-2);padding:22px 20px 20px;margin-bottom:18px;box-shadow:0 6px 20px rgba(0,0,0,.14)}
 .startlead{font-size:12.5px;color:var(--brass);font-weight:600;letter-spacing:.02em;margin-bottom:5px;text-transform:uppercase}
 .empty{padding:44px 20px;text-align:center;color:var(--tx-3);font-size:13.5px;line-height:1.65}
@@ -446,6 +456,12 @@ function pickManualContext(question) {
       if (score > 0) hits.push({ q, a, score });
     });
   });
+  TUTORIALS.forEach((v) => {
+    const a = `Watch the video (${v.minutes} min) at https://www.youtube.com/watch?v=${v.id}. Or read: ` + v.topics.map((t) => t.label).join("; ") + ".";
+    const hay = (v.title + " " + a).toLowerCase();
+    const score = words.reduce((n, w) => n + (hay.includes(w) ? 1 : 0), 0);
+    if (score > 0) hits.push({ q: "Video " + v.n + ". " + v.title, a, score });
+  });
   hits.sort((a, b) => b.score - a.score);
   return hits.slice(0, 4).map((h) => `Q: ${h.q}\nA: ${h.a}`).join("\n\n");
 }
@@ -506,10 +522,7 @@ async function askModel(prompt, opts) {
     body: JSON.stringify(body),
   });
   if (res.status === 503) throw new Error("not-configured");
-  if (res.status === 402) {
-    if (TEST_MODE) testGateOnce("ai-licence", "AI assistant needs a licence", "In the live version this lookup is refused unless the device has an active licence.");
-    throw new Error("This device needs an active SupportFlow licence. Open Settings and check in.");
-  }
+  if (res.status === 402) throw new Error("This device needs an active SupportFlow licence. Open Settings and check in.");
   if (res.status === 429) throw new Error("busy");
   if (!res.ok) {
     let why = "";
@@ -531,7 +544,7 @@ async function askModel(prompt, opts) {
 // Verified against the NDIS Pricing Schedule 2026-27 (v1.2, 22 July 2026),
 // Schedule 1 — Disability Support Workers. National column, effective 1 July 2026.
 // https://www.ndis.gov.au/providers/pricing-arrangements
-const APP_VERSION = "21";
+const APP_VERSION = "22";
 
 /* ---------------- device licensing ----------------
    One-off licences owned by a Google account. Basic is A$79 for one device.
@@ -541,24 +554,6 @@ const APP_VERSION = "21";
    Nothing here does anything until the owner switch is on -- while it's off
    the config call says enabled:false and the app runs exactly as before.
    See LICENSING.md. */
-/* ---------------- TEST VERSION (supportflows.netlify.app only) ----------------
-   On the test site every paywall / gate is OPEN, but each time one WOULD have
-   stopped the user, a dialog says which gate it was and the user taps OK to
-   carry on. Locked to the test hostname: never active on supportflow.work. */
-const TEST_MODE = (() => { try { const h = location.hostname; return h === "supportflows.netlify.app" || h.endsWith("--supportflows.netlify.app") || h === "test-mode-open-gates--ndissupportflow.netlify.app"; } catch (e) { return false; } })();
-let testGateChain = Promise.resolve();
-const testGateSeen = new Set();
-function testGate(title, detail) {
-  // Gates stay open and silent: no pop-up, so the app can be filmed cleanly.
-  return Promise.resolve();
-}
-// For gates decided during render: show the dialog once per visit, not on every re-render.
-function testGateOnce(key, title, detail) {
-  if (testGateSeen.has(key)) return;
-  testGateSeen.add(key);
-  setTimeout(() => { testGate(title, detail); }, 0);
-}
-
 const LICENCE_API = "/.netlify/functions/licence";
 const LICENCE_HEARTBEAT_MS = 30 * 60 * 1000;
 const LICENCE_ENFORCED_FLAG = "sf_licence_enforced_v1";   // last known: was licensing on?
@@ -715,7 +710,7 @@ function useLicence() {
     const st = data?.state;
     if (st === "disabled") {
       LICENCE_CTX.active = false; setEnforced(false);
-      setLic({ phase: "off", info: null, account: ref.current.session });
+      setLic({ phase: "off", info: data.full ? { state: "disabled", plan: 2, full: true, planName: "Full" } : null, account: ref.current.session });
       return data;
     }
     if (status === 401 || st === "signed_out") {
@@ -904,7 +899,8 @@ function LicenceGoogleButton({ clientId, onCredential }) {
   </div>;
 }
 
-const PREMIUM_AUD = 129;
+const PREMIUM_AUD = 99;
+const FreemiumContext = React.createContext({ full: true, ask: () => {}, unlock: () => {} });
 function premiumQuoteFrom(cfg) {
   const server = cfg && cfg.premium;
   if (server && server.priceAud) return server;
@@ -912,36 +908,82 @@ function premiumQuoteFrom(cfg) {
   if (full && full.priceAud) return { priceAud: full.priceAud };
   return { priceAud: PREMIUM_AUD };
 }
-function LicencePlans({ onBuy, onPremium, busy, premium }) {
-  const q = premium || premiumQuoteFrom(null);
-  const tick = (t) => <div style={{ display: "flex", gap: 8, fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.5, marginTop: 5 }}>
-    <span style={{ color: "var(--good)", fontWeight: 700, flexShrink: 0 }}>{"\u2713"}</span><span>{t}</span></div>;
-  return <div style={{ width: "100%", maxWidth: 420 }}>
-    <div className="panel" style={{ textAlign: "left" }}>
-      <div className="eyebrow" style={{ color: "var(--brass)" }}>Basic</div>
-      <div className="disp" style={{ fontSize: 28, margin: "6px 0 2px" }}>A$79 <span style={{ fontSize: 13, color: "var(--tx-3)", fontFamily: "inherit" }}>once</span></div>
-      <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 8 }}>One device. Pay once.</div>
-      {tick("Invoices, shifts, notes, kilometres, expenses and tax")}
-      {tick("A second device is a separate A$29 add-on")}
-      {tick("The Payment tracker is A$29 once, on top of Basic")}
-      {tick("No subscription on Basic")}
-      <button className="btn" style={{ marginTop: 14, width: "100%" }} disabled={!!busy} onClick={() => onBuy("one")}>
-        {busy === "one" ? "One moment..." : "Get Basic \u2014 A$79"}
-      </button>
+function UpgradeOffer({ onUnlock, busy, err }) {
+  return <div>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="5" y="11" width="14" height="9" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </svg>
+      <span style={{ fontWeight: 700 }}>Part of Full</span>
     </div>
+    <div className="eyebrow" style={{ color: "var(--brass)" }}>Full</div>
+    <div className="disp" style={{ fontSize: 26, margin: "6px 0 8px" }}>A${FULL_PRICE_AUD} <span style={{ fontSize: 13, color: "var(--tx-3)", fontFamily: "inherit" }}>once</span></div>
+    <div style={{ fontSize: 13.5, lineHeight: 1.55, marginBottom: 8 }}>Full is A${FULL_PRICE_AUD}, paid once.</div>
+    <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.55, marginBottom: 8 }}>Pay once. You get:</div>
+    {FULL_INCLUDES.map((t) => <div key={t} style={{ display: "flex", gap: 8, fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.5, marginTop: 5 }}>
+      <span style={{ color: "var(--good)", fontWeight: 700, flexShrink: 0 }}>{"\u2713"}</span><span>{t}</span></div>)}
+    <button className="btn" style={{ marginTop: 14, width: "100%", minHeight: 48 }} disabled={!!busy} onClick={onUnlock}>
+      {busy ? "Opening checkout..." : "Unlock everything for A$99"}
+    </button>
+    {err ? <div style={{ fontSize: 12.5, color: "var(--warn)", marginTop: 8 }}>{err}</div> : null}
+  </div>;
+}
+function UpgradePrompt({ reason, onClose, onUnlock, busy, err }) {
+  const lead = {
+    participants: "The free version includes 1 participant.",
+    managers: "The free version includes 1 plan manager.",
+    invoices: "The free version includes 4 invoices each calendar month. Next month starts again at 4.",
+    overdueReminders: "Overdue payment reminders are part of Full.",
+    encryptedBackups: "Encrypted backups are part of Full.",
+    taxReports: "Tax and expense reports are part of Full.",
+    tidyUp: "NDIS compliance notes are part of Full.",
+  }[reason] || "Full unlocks the rest of SupportFlow.";
+  return <div role="dialog" aria-modal="true" aria-label="Unlock everything" style={{ position: "fixed", inset: 0, zIndex: 85, background: "rgba(0,0,0,.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={onClose}>
+    <div className="panel" style={{ maxWidth: 440, width: "100%", margin: 16, borderColor: "var(--brass)" }} onClick={(e) => e.stopPropagation()}>
+      <div style={{ fontSize: 15, lineHeight: 1.55, marginBottom: 12 }}>{lead}</div>
+      <UpgradeOffer onUnlock={onUnlock} busy={busy} err={err} />
+      <button className="btn ghost" style={{ width: "100%", marginTop: 8, minHeight: 44 }} onClick={onClose}>Not now</button>
+    </div>
+  </div>;
+}
+function FirstMonthNotice({ info, paid, onUnlock }) {
+  const [hidden, setHidden] = useState(false);
+  if (paid || !info) return null;
+  if (info.active) {
+    const days = info.daysLeft === 1 ? "1 day" : `${info.daysLeft} days`;
+    return (
+      <div className="panel" role="status" style={{ borderColor: "var(--brass)", marginBottom: 14 }}>
+        <div className="eyebrow" style={{ color: "var(--brass)" }}>First month</div>
+        <div style={{ fontSize: 16, fontWeight: 700, margin: "4px 0 8px" }}>Full access for {days} more.</div>
+        <div style={{ fontSize: 13.5, lineHeight: 1.55, color: "var(--tx-2)", marginBottom: 12 }}>
+          Every feature is included right now. When this month ends, the free version keeps 1 participant, 1 plan manager, and 4 invoices a month. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes lock. Your records stay. NDIS compliance notes organise notes into NDIS compliance sections. They do not guarantee compliance.
+        </div>
+        <button className="btn" type="button" style={{ width: "100%", minHeight: 48 }} onClick={onUnlock}>Unlock everything for A$99</button>
+      </div>
+    );
+  }
+  if (info.expired && !hidden) {
+    return (
+      <div className="panel" role="status" style={{ borderColor: "var(--brass)", marginBottom: 14 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Your free month has ended.</div>
+        <div style={{ fontSize: 13.5, lineHeight: 1.55, color: "var(--tx-2)", marginBottom: 12 }}>
+          SupportFlow is now on the free version: 1 participant, 1 plan manager, and 4 invoices a month. Your records stay. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes are locked until you unlock Full.
+        </div>
+        <button className="btn" type="button" style={{ width: "100%", minHeight: 48 }} onClick={onUnlock}>Unlock everything for A$99</button>
+        <button className="btn ghost" type="button" style={{ width: "100%", marginTop: 8, minHeight: 44 }} onClick={() => setHidden(true)}>Not now</button>
+      </div>
+    );
+  }
+  return null;
+}
+function LicencePlans({ onPremium, busy }) {
+  return <div style={{ width: "100%", maxWidth: 420 }}>
     <div className="panel" style={{ textAlign: "left", borderColor: "var(--brass)" }}>
-      <div className="eyebrow" style={{ color: "var(--brass)" }}>Premium</div>
-      <div className="disp" style={{ fontSize: 28, margin: "6px 0 2px" }}>A${q.priceAud} <span style={{ fontSize: 13, color: "var(--tx-3)", fontFamily: "inherit" }}>once</span></div>
-      <div style={{ fontSize: 13.5, lineHeight: 1.55, marginBottom: 8 }}>Premium is A${q.priceAud}, paid once.</div>
-      {tick("Everything in Basic")}
-      {tick("Two-device license")}
-      {tick("Payment tracker included")}
-      <button className="btn" style={{ marginTop: 14, width: "100%" }} disabled={!!busy} onClick={onPremium}>
-        {busy === "premium" ? "One moment..." : `Get Premium \u2014 A$${q.priceAud}`}
-      </button>
+      <UpgradeOffer onUnlock={onPremium} busy={busy === "premium"} />
     </div>
     <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, marginTop: 12, textAlign: "center" }}>
-      Prices in AUD. Your licence belongs to your Google account. Your records stay on your device and back up to your own Google Drive, as now.
+      Prices in AUD and include GST. Your licence belongs to your Google account.
     </div>
   </div>;
 }
@@ -975,7 +1017,6 @@ function LicenceDeviceChooser({ info, busy, onActivate, onUpgrade }) {
       <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.6, marginTop: 12, maxWidth: 360 }}>
         {d.label || "The other device"} will lock the next time it connects. We'll email your Google address to let you know.
       </div>
-      <button className="btn ghost tiny" style={{ marginTop: 16 }} disabled={busy} onClick={onUpgrade}>Use both at once? Add a second device &mdash; A$29</button>
     </>;
   }
   return <>
@@ -1037,7 +1078,7 @@ function LicenceGate({ licence, theme }) {
   if (state === "signed_out") {
     body = <>
       <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.65, marginBottom: 20, maxWidth: 360 }}>
-        Sign in with Google to link your purchase, or to find your licence and add this device. You don’t need Google to use the free trial.
+        Sign in with Google to link your purchase, or to find your licence and add this device. You don't need Google to use the free version.
       </div>
       <LicenceGoogleButton clientId={licence.clientId} onCredential={signIn} />
       <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.6, marginTop: 16, maxWidth: 340 }}>Signing in links your purchase to your Google account. Already a member on a new device? Sign in to find your licence and add this device. You will then set a PIN and won’t need Google again here.</div>
@@ -1124,11 +1165,6 @@ function LicencePanel({ licence, open, onToggle }) {
         <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, margin: "10px 0 14px" }}>
           A device that hasn't been opened online for 21 days stops counting automatically. On iPhone, Safari and the Home Screen app count separately &mdash; remove whichever you don't use.
         </div>
-        {info.plan === 1 && (
-          <button className="btn" style={{ marginBottom: 12 }} disabled={busy || licence.offline} onClick={() => run(() => licence.checkout("upgrade"))}>
-            Add a second device &mdash; A$29
-          </button>
-        )}
         <div style={{ fontSize: 12, color: "var(--tx-3)" }}>
           Signed in as {licence.account?.email || "your Google account"}
           <button className="btn ghost tiny" style={{ marginLeft: 10 }} disabled={busy} onClick={() => { if (confirm("Sign out of SupportFlow on this device? Your records stay here; sign in again to unlock.")) run(licence.signOut); }}>Sign out</button>
@@ -1433,8 +1469,6 @@ const ABN_WEIGHTS = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
 function abnDigits(v) { return (v || "").replace(/\D/g, ""); }
 function isValidAbn(v) {
   const d = abnDigits(v);
-  // TEST VERSION: any figure is accepted so demos can use made-up numbers.
-  if (TEST_MODE) return d.length > 0;
   if (d.length !== 11) return false;
   const digits = d.split("").map(Number);
   digits[0] -= 1;
@@ -1460,7 +1494,7 @@ function AbnValidateButton({ value, onValid }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 7, flexWrap: "wrap" }}>
       <button type="button" className="btn ghost tiny" onClick={check}>Validate ABN</button>
-      {res === "ok" && <span style={{ fontSize: 12, color: "var(--good)" }}>{"\u2713"} {TEST_MODE ? "ABN confirmed" : "Valid ABN (format and checksum)"}</span>}
+      {res === "ok" && <span style={{ fontSize: 12, color: "var(--good)" }}>{"\u2713"} Valid ABN (format and checksum)</span>}
       {res === "bad" && <span style={{ fontSize: 12, color: "var(--warn)" }}>Not a valid ABN. Check the digits.</span>}
       {res === "empty" && <span style={{ fontSize: 12, color: "var(--warn)" }}>Enter an ABN first.</span>}
     </div>
@@ -1827,12 +1861,12 @@ const shiftHours = (sh) => {
 
 // The due date is never guessed — it comes from the payment terms recorded
 // against whoever actually pays: the plan manager, or the participant themselves.
-const dueFrom = (date, pt, data) => {
-  if (!pt || !date) return "";
+const payerTermsDays = (pt, data) => {
+  if (!pt) return "";
   const self = pt.planType !== "plan";
-  const t = self ? pt.terms : ((data.managers || []).find((m) => m.id === pt.managerId) || {}).terms;
-  return t ? addDays(date, t) : "";
+  return self ? (pt.terms || "") : (((data.managers || []).find((m) => m.id === pt.managerId) || {}).terms || "");
 };
+const dueFrom = (date, pt, data) => ovDueFromTerms(date, payerTermsDays(pt, data));
 
 // Local calendar arithmetic. toISOString() converts to UTC, which shifts a
 // local midnight back a day in Australia (UTC+9:30 to +11).
@@ -1863,6 +1897,132 @@ const termsHint = (n) => {
 
 const PLAN_TYPES = [["plan", "Plan managed"], ["self", "Self managed"], ["agency", "NDIA / agency managed"]];
 const planLabel = (v) => (PLAN_TYPES.find((p) => p[0] === v) || PLAN_TYPES[0])[1];
+
+/* ---------------- Freemium limits ----------------
+   Copied from freemium-rules.js by build-app.mjs. Edit that file. */
+/* @@FREEMIUM_RULES_START */
+// Free forever, plus one Full licence.
+// Full is the old Premium feature set: everything in Basic, two devices,
+// and the overdue invoice payment tracker. Price is A$99 (was A$129).
+// Existing paid Basic (plan 1) and Premium (plan 2) stay on Full.
+const FREE_PARTICIPANT_CAP = 1;
+const FREE_MANAGER_CAP = 1;
+// Before this model, new accounts received 5 invoice credits for 30 days.
+// The free version now keeps 4 invoices each calendar month.
+const FREE_INVOICES_PER_MONTH = 4;
+const FULL_PRICE_AUD = 99;
+const PREVIOUS_PREMIUM_AUD = 129;
+const TRIAL_DAYS = 30;
+
+function grantTrial(now = new Date()) {
+  const started = now instanceof Date ? now : new Date(now);
+  return { startedAt: started.toISOString(), ineligible: false };
+}
+
+// A saved real account with no trial start is an existing account.
+// Do not start a first month for it.
+function existingTrialRecord(trial) {
+  if (trial && typeof trial.startedAt === "string" && trial.startedAt) {
+    return { startedAt: trial.startedAt, ineligible: false };
+  }
+  return { startedAt: null, ineligible: true };
+}
+
+function trialStatus(trial, now = new Date()) {
+  const nowMs = (now instanceof Date ? now : new Date(now)).getTime();
+  const started = trial && trial.startedAt ? new Date(trial.startedAt) : null;
+  if (!started || Number.isNaN(started.getTime())) {
+    return { active: false, expired: false, ineligible: !!(trial && trial.ineligible), daysLeft: 0, endsAt: null };
+  }
+  const endsMs = started.getTime() + TRIAL_DAYS * 86400000;
+  const leftMs = endsMs - nowMs;
+  if (leftMs <= 0) {
+    return { active: false, expired: true, ineligible: true, daysLeft: 0, endsAt: new Date(endsMs).toISOString() };
+  }
+  return {
+    active: true,
+    expired: false,
+    ineligible: false,
+    daysLeft: Math.max(1, Math.ceil(leftMs / 86400000)),
+    endsAt: new Date(endsMs).toISOString(),
+  };
+}
+
+const GATED_FEATURES = Object.freeze([
+  "overdueReminders",
+  "encryptedBackups",
+  "taxReports",
+  "tidyUp",
+]);
+
+const FULL_INCLUDES = Object.freeze([
+  "Unlimited participants and invoices",
+  "Two devices",
+  "Overdue payment reminders",
+  "Encrypted backups to Google Drive or OneDrive",
+  "Tax and expense reports",
+  "NDIS compliance notes",
+]);
+
+function isFullAccess(account) {
+  if (!account) return false;
+  if (account.full === true || account.lifetime === true || account.demo === true) return true;
+  const balance = Number(account.creditBalance ?? account.credit_balance) || 0;
+  if (balance >= 99999) return true;
+  const exp = account.expiresAt || account.credits_expire_at;
+  if (balance >= 90000 && exp && new Date(exp).getUTCFullYear() >= 2090) return true;
+  const plan = Number(account.plan) || 0;
+  const status = account.status == null ? "active" : account.status;
+  if (plan >= 1 && status === "active") return true;
+  return !!(account.trial && trialStatus(account.trial, account.now || new Date()).active);
+}
+
+// Full uses the old Premium device count. A paid Basic row (plan 1) is treated as Full.
+function deviceCapForPlan(plan) {
+  return (Number(plan) || 0) >= 1 ? 2 : 0;
+}
+
+function calendarMonthKey(now = new Date()) {
+  const d = now instanceof Date ? now : new Date(now);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
+}
+
+function invoiceMonth(inv) {
+  return String((inv && (inv.date || inv.createdAt)) || "").slice(0, 7);
+}
+
+function participantGate(participants, account) {
+  const full = isFullAccess(account);
+  const count = Array.isArray(participants) ? participants.length : 0;
+  if (full) return { allowed: true, full: true, count, cap: null, reason: null };
+  const allowed = count < FREE_PARTICIPANT_CAP;
+  return { allowed, full: false, count, cap: FREE_PARTICIPANT_CAP, reason: allowed ? null : "participants" };
+}
+
+function managerGate(managers, account) {
+  const full = isFullAccess(account);
+  const count = Array.isArray(managers) ? managers.length : 0;
+  if (full) return { allowed: true, full: true, count, cap: null, reason: null };
+  const allowed = count < FREE_MANAGER_CAP;
+  return { allowed, full: false, count, cap: FREE_MANAGER_CAP, reason: allowed ? null : "managers" };
+}
+
+function invoiceGate(invoices, now, account) {
+  const full = isFullAccess(account);
+  const month = calendarMonthKey(now);
+  const used = (Array.isArray(invoices) ? invoices : []).filter((inv) => invoiceMonth(inv) === month).length;
+  if (full) return { allowed: true, full: true, used, cap: null, month, reason: null };
+  const allowed = used < FREE_INVOICES_PER_MONTH;
+  return { allowed, full: false, used, cap: FREE_INVOICES_PER_MONTH, month, reason: allowed ? null : "invoices" };
+}
+
+function featureAllowed(feature, account) {
+  if (!GATED_FEATURES.includes(feature)) return true;
+  return isFullAccess(account);
+}
+/* @@FREEMIUM_RULES_END */
 
 /* ---------------- Payment tracker: shared rules ----------------
    Business days, chase stages and templates. The block between the markers
@@ -2046,13 +2206,161 @@ function trackerNdiaDraft(payerType, vars) {
 
 // Alias — today() is now local too, but kept for tracker code clarity.
 const localToday = today;
-// ONE definition of overdue, used everywhere (app-flow-review #3): sent,
-// not paid, and past its due date. Drafts are never overdue or "owed".
-const isOverdue = (i) => i.status === "sent" && !!i.due && i.due < localToday();
-const hasAmountPaid = (i) => i.amountPaid != null && i.amountPaid !== "" && !isNaN(Number(i.amountPaid));
-const invAmountPaid = (i) => (i.status === "paid" ? (hasAmountPaid(i) ? Number(i.amountPaid) : invTotal(i)) : 0);
-const isPartPaid = (i) => i.status === "paid" && hasAmountPaid(i) && Number(i.amountPaid) + 0.005 < invTotal(i);
-const invStatusKey = (i) => (i.status === "draft" ? "draft" : i.status === "paid" ? (isPartPaid(i) ? "part" : "paid") : isOverdue(i) ? "overdue" : "sent");
+/* @@INVOICE_RULES_START */
+// Invoice overdue, part-payment, due-date and share rules.
+// ONE source of truth: imported by tests and inlined into app.jsx by
+// build-app.mjs between the @@INVOICE_RULES markers. Dates are YYYY-MM-DD
+// in the worker's local calendar (Australia/Adelaide for SupportFlow).
+// Keep it dependency-free plain JS.
+
+function ovInvoiceTotal(inv) {
+  return (inv?.lines || []).reduce((s, l) => s + Number(l.qty || 0) * Number(l.rate || 0), 0);
+}
+
+function ovHasAmountPaid(inv) {
+  return !!inv && inv.amountPaid != null && inv.amountPaid !== "" && !isNaN(Number(inv.amountPaid));
+}
+
+// Cash received. A paid invoice with no amount recorded counts as paid in full.
+// A sent invoice only counts money when an amount was actually entered.
+function ovAmountReceived(inv) {
+  if (!inv || inv.status === "draft") return 0;
+  if (ovHasAmountPaid(inv)) return Number(inv.amountPaid);
+  if (inv.status === "paid") return ovInvoiceTotal(inv);
+  return 0;
+}
+
+function round2(n) {
+  return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+}
+
+function ovBalanceDue(inv) {
+  if (!inv || inv.status === "draft") return 0;
+  const bal = ovInvoiceTotal(inv) - ovAmountReceived(inv);
+  return bal > 0.005 ? round2(bal) : 0;
+}
+
+function ovIsFullyPaid(inv) {
+  return !!inv && inv.status === "paid" && ovBalanceDue(inv) <= 0.005;
+}
+
+// Still owed: sent and not settled, or marked paid while a balance remains.
+function ovIsAwaiting(inv) {
+  if (!inv || inv.status === "draft") return false;
+  if (inv.status === "sent") return ovBalanceDue(inv) > 0.005 || !ovHasAmountPaid(inv);
+  if (inv.status === "paid") return ovBalanceDue(inv) > 0.005;
+  return false;
+}
+
+function ovIsPartPaid(inv) {
+  if (!ovIsAwaiting(inv) || !ovHasAmountPaid(inv)) return false;
+  return Number(inv.amountPaid) > 0.005 && ovBalanceDue(inv) > 0.005;
+}
+
+function ovIsOverdue(inv, asOf) {
+  return ovIsAwaiting(inv) && !!inv.due && String(inv.due).slice(0, 10) < String(asOf || "").slice(0, 10);
+}
+
+function ovStatusKey(inv, asOf) {
+  if (!inv || inv.status === "draft") return "draft";
+  if (ovIsFullyPaid(inv)) return "paid";
+  if (ovIsOverdue(inv, asOf)) return "overdue";
+  if (ovIsPartPaid(inv)) return "part";
+  if (ovIsAwaiting(inv)) return "sent";
+  return inv.status === "paid" ? "paid" : "draft";
+}
+
+// "sent" is the Waiting filter: unpaid and not yet overdue.
+// "owing" is waiting and overdue together (the Home Outstanding set).
+function ovInFilter(inv, key, asOf) {
+  if (key === "all") return true;
+  if (key === "owing") return ovIsAwaiting(inv);
+  if (key === "paid") return ovIsFullyPaid(inv);
+  if (key === "sent") return ovIsAwaiting(inv) && !ovIsOverdue(inv, asOf);
+  if (key === "overdue") return ovIsOverdue(inv, asOf);
+  if (key === "draft") return !inv || inv.status === "draft";
+  return ovStatusKey(inv, asOf) === key;
+}
+
+function ovOutstanding(invoices) {
+  return round2((invoices || []).filter(ovIsAwaiting).reduce((n, i) => n + ovBalanceDue(i), 0));
+}
+
+// What a payment reminder should quote: the balance still owed while the
+// invoice is open, and the invoice total once it is fully paid.
+function ovReminderAmount(inv) {
+  if (ovIsAwaiting(inv)) return ovBalanceDue(inv);
+  return round2(ovInvoiceTotal(inv));
+}
+
+function ovPad2(n) { return String(n).padStart(2, "0"); }
+
+// Local calendar arithmetic. Do not use toISOString(): UTC shifts an
+// Australian midnight back a day.
+function ovAddDays(iso, n) {
+  const x = new Date(String(iso).slice(0, 10) + "T00:00:00");
+  if (isNaN(x.getTime())) return "";
+  x.setDate(x.getDate() + Number(n || 0));
+  return `${x.getFullYear()}-${ovPad2(x.getMonth() + 1)}-${ovPad2(x.getDate())}`;
+}
+
+function ovDueFromTerms(issued, termsDays) {
+  if (!issued) return "";
+  if (termsDays == null || String(termsDays).trim() === "" || isNaN(Number(termsDays))) return "";
+  return ovAddDays(issued, Number(termsDays));
+}
+
+function ovDueIsManual(inv, termsDays) {
+  if (!inv) return false;
+  if (inv.dueManual === true) return true;
+  if (inv.dueManual === false) return false;
+  if (!inv.due) return false;
+  const calculated = ovDueFromTerms(inv.date, termsDays);
+  if (!calculated) return true;
+  return String(inv.due).slice(0, 10) !== calculated;
+}
+
+function ovIssuedChange(inv, nextIssued, termsDays) {
+  if (ovDueIsManual(inv, termsDays)) return { date: nextIssued };
+  return { date: nextIssued, due: ovDueFromTerms(nextIssued, termsDays), dueManual: false };
+}
+
+function ovCanShare(inv) {
+  return !!(inv && inv.participantId && ovInvoiceTotal(inv) > 0 && inv.due);
+}
+
+function ovMarkSent(inv, today) {
+  return {
+    ...inv,
+    status: "sent",
+    sentAt: inv.sentAt && !inv.sentAtEstimated ? inv.sentAt : today,
+    sentAtEstimated: false,
+  };
+}
+
+// Uploaded for automatic reminders: sent, still unpaid, and has a sent date.
+function ovSyncInvoice(inv) {
+  return !!(inv && inv.sentAt && ovIsAwaiting(inv));
+}
+
+// "off"     TRACKER_AUTOSEND_ENABLED is not true. The sender returns before it logs.
+// "dry-run" enabled, but TRACKER_AUTOSEND_DRY_RUN is not the string false. Nothing is emailed.
+// ""        real sends are allowed by the server flags.
+function ovSyncNotice(flags) {
+  if (!flags || !flags.autosendServer) return "off";
+  if (flags.autosendDryRun) return "dry-run";
+  return "";
+}
+/* @@INVOICE_RULES_END */
+// Thin wrappers so the rest of the app keeps calling one name. The bodies
+// live in invoice-overdue-rules.js (inlined above by build-app.mjs).
+const hasAmountPaid = (i) => ovHasAmountPaid(i);
+const invAmountPaid = (i) => ovAmountReceived(i);
+const isPartPaid = (i) => ovIsPartPaid(i);
+const isFullyPaid = (i) => ovIsFullyPaid(i);
+const isAwaitingPayment = (i) => ovIsAwaiting(i);
+const isOverdue = (i) => ovIsOverdue(i, localToday());
+const invStatusKey = (i) => ovStatusKey(i, localToday());
 const INV_STATUS_LABEL = { draft: "Not sent yet", sent: "Waiting", overdue: "Overdue", paid: "Paid", part: "Part paid" };
 const TRACKER_PREVIEW_FLAG = "sf_tracker_preview_v1"; // owner testing: ?trackerpreview=1 / =0
 const TRACKER_API = "/.netlify/functions/tracker";
@@ -2063,7 +2371,7 @@ const trackerSettingsOf = (data) => ({
 });
 // Chase state of one invoice: business days since sent, stage 0-3, label.
 function invoiceChase(i, data, asOf) {
-  if (i.status !== "sent" || !i.sentAt) return null;
+  if (!isAwaitingPayment(i) || !i.sentAt) return null;
   const pt = data.participants.find((x) => x.id === i.participantId);
   const payerType = trackerPayerType(pt?.planType);
   const s = trackerSettingsOf(data);
@@ -2084,7 +2392,7 @@ function trackerVars(i, data) {
   const history = (data.chaseEvents || []).filter((e) => e.invoiceId === i.id).sort((a, b) => (a.at < b.at ? -1 : 1))
     .map((e) => `${fmtAu(e.at)}: ${CHASE_TYPES[e.type] || e.type}${e.summary ? `, ${e.summary}` : ""}`).join("\n");
   return {
-    invoice_no: i.number, amount: invTotal(i).toFixed(2), sent_date: fmtAu(i.sentAt), participant,
+    invoice_no: i.number, amount: ovReminderAmount(i).toFixed(2), sent_date: fmtAu(i.sentAt), participant,
     ndis_bit: s.includeNdis && r.participantNo ? ` (NDIS ${r.participantNo})` : "",
     ndis_number: s.includeNdis ? r.participantNo : "",
     service_bit: period ? `, ${period}` : "", service_period: period,
@@ -2110,12 +2418,55 @@ function trackerMessages(i, data) {
   };
   const base = (n) => (payerType === "agency" ? agency[n] : trackerTemplate(payerType, n, v));
   const draft = trackerNdiaDraft(payerType, v);
+  const receivedNote = (msg) => {
+    if (!msg || !isPartPaid(i)) return msg;
+    const received = money(invAmountPaid(i));
+    const left = money(ovBalanceDue(i));
+    let body = String(msg.body || "")
+      .replace("I have not received payment.", `${received} has already been received. ${left} is still outstanding.`)
+      .replace("I haven't received payment yet.", `${received} has already been received. ${left} is still outstanding.`);
+    if (!body.includes("already been received")) body += `\n\n${received} has already been received. ${left} is still outstanding.`;
+    return { ...msg, body };
+  };
   return {
     payerType,
-    1: custom[1] || base(1), 2: custom[2] || base(2),
-    3: custom[3] ? { ...draft, ...custom[3] } : draft,
+    1: custom[1] || receivedNote(base(1)), 2: custom[2] || receivedNote(base(2)),
+    3: custom[3] ? { ...draft, ...custom[3] } : receivedNote(draft),
     to: payerType === "agency" ? "" : resolve(i, data).billToEmail,
   };
+}
+
+function trackerSyncUserMessage(d) {
+  const kind = ovSyncNotice({ autosendServer: !!d?.autosendServer, autosendDryRun: !!d?.autosendDryRun });
+  if (kind === "off") return "Automatic sending is switched off on the server for now. Nothing will be sent until SupportFlow turns it on.";
+  if (kind === "dry-run") return "Automatic reminders are on, but SupportFlow is still in test mode and is not emailing anyone yet.";
+  return "";
+}
+function trackerSyncRecords(data, prefs) {
+  const s = { ...trackerSettingsOf(data), ...(prefs || {}) };
+  return data.invoices.filter(ovSyncInvoice).map((i) => {
+    const r = resolve(i, data);
+    const msgs = trackerMessages(i, data);
+    return {
+      id: i.id, sentAt: i.sentAt, due: i.due || null, payerType: msgs.payerType, paused: !!(i.chase && i.chase.paused),
+      thresholds: s.thresholds?.[msgs.payerType] || null, invoiceNo: String(i.number), amount: ovReminderAmount(i).toFixed(2),
+      recipientEmail: msgs.to || "", recipientName: msgs.payerType === "plan" ? (r.mgr?.name || "") : "",
+      messages: { 1: msgs[1], 2: msgs[2], 3: { subject: msgs[3].subject, body: msgs[3].body } },
+    };
+  });
+}
+async function syncTrackerNow(data, access, prefsOverride, setServer) {
+  const prefs = { ...trackerSettingsOf(data), ...(prefsOverride || {}) };
+  const { status, data: d } = await access.post({
+    action: "sync",
+    prefs: { enabled: !!prefs.autoSend, replyTo: prefs.replyTo, workerName: data.profile.name, state: prefs.state, notifyPush: prefs.notifyPush, notifyEmail: prefs.notifyEmail !== false },
+    records: trackerSyncRecords(data, prefs),
+  });
+  if (setServer) {
+    if (status >= 400) setServer((c) => ({ ...c, msg: d.error || "Couldn't sync." }));
+    else setServer((c) => ({ ...c, status: d.status || {}, msg: trackerSyncUserMessage(d) }));
+  }
+  return status < 400;
 }
 
 // Pattern rules P1-P4, P6 (brief s6), computed on the device.
@@ -2130,17 +2481,17 @@ function trackerPatterns(data) {
     const key = payerType === "plan" ? "m:" + (r.mgr?.id || "?") : payerType === "agency" ? "ndia" : "p:" + (r.pt?.id || "?");
     const name = payerType === "plan" ? (r.mgr?.name || "Plan manager") : payerType === "agency" ? "NDIA (agency-managed)" : (r.client || "Participant");
     const g = groups[key] || (groups[key] = { key, name, payerType, inv: [] });
-    const end = i.status === "paid" ? (i.paidAt || null) : asOf;
+    const end = isFullyPaid(i) ? (i.paidAt || null) : asOf;
     const bd = end ? businessDaysBetween(i.sentAt, end, s.state) : null;
-    g.inv.push({ i, bd, late: bd != null && bd > 12, open: i.status === "sent" });
+    g.inv.push({ i, bd, late: bd != null && bd > 12, open: isAwaitingPayment(i) });
   });
   return Object.values(groups).map((g) => {
     const late12m = g.inv.filter((x) => x.late && x.i.sentAt >= yearAgo);
-    const paidBds = g.inv.filter((x) => x.i.status === "paid" && x.bd != null).map((x) => x.bd).sort((a, b) => a - b);
+    const paidBds = g.inv.filter((x) => isFullyPaid(x.i) && x.bd != null).map((x) => x.bd).sort((a, b) => a - b);
     const median = paidBds.length ? paidBds[Math.floor(paidBds.length / 2)] : null;
     const avg = g.inv.filter((x) => x.bd != null).reduce((n, x, _, a) => n + x.bd / a.length, 0);
     const openInv = g.inv.filter((x) => x.open);
-    const owed = openInv.reduce((n, x) => n + invTotal(x.i), 0);
+    const owed = openInv.reduce((n, x) => n + ovBalanceDue(x.i), 0);
     const silent = openInv.filter((x) => {
       const ev = (data.chaseEvents || []).filter((e) => e.invoiceId === x.i.id);
       return ev.filter((e) => /^nudge|auto/.test(e.type)).length >= 2 && !ev.some((e) => e.type === "reply");
@@ -3192,9 +3543,9 @@ function ShortcutIcon({ type, tone }) {
   return <span className={`shorticon ${tone || "yellow"}`}><svg viewBox="0 0 24 24" aria-hidden="true">{paths[type]}</svg></span>;
 }
 
-function ShortcutCard({ icon, tone, title, sub, onClick, wide, badge, noIcon }) {
-  return <button className={`shortcard${wide ? " wide" : ""}`} onClick={onClick} style={badge ? { position: "relative" } : undefined}>
-    {noIcon ? null : <ShortcutIcon type={icon} tone={tone}/>}<b>{title}</b><small>{sub}</small><span className="shortchev">›</span>
+function ShortcutCard({ icon, tone, title, sub, onClick, wide, badge, noIcon, locked }) {
+  return <button className={`shortcard${wide ? " wide" : ""}`} onClick={onClick} style={badge || locked ? { position: "relative" } : undefined}>
+    {noIcon ? null : <ShortcutIcon type={icon} tone={tone}/>}<b>{title}{locked ? " \u{1F512}" : ""}</b><small>{locked ? "Part of Full" : sub}</small><span className="shortchev">›</span>
     {badge ? <span className="pill overdue lower" style={{ position: "absolute", top: 10, right: 10 }}>{badge}</span> : null}
   </button>;
 }
@@ -3366,25 +3717,13 @@ function UpgradeChooser({ licence, theme }) {
       <div className="disp" style={{ fontSize: 20, marginBottom: 6 }}>{isBuy && !plan ? "Buy SupportFlow" : "Add to your licence"}</div>
       <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 14 }}>Choose the option you want. You'll pay securely on Stripe Checkout.</div>
       {!signedIn ? <>
-        <div style={{ fontSize: 13, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 12 }}>{isBuy ? "Sign in with Google first. Your licence is linked to your Google account, so you can restore it on any phone later." : "Sign in with the Google account you bought Basic with first."}</div>
+        <div style={{ fontSize: 13, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 12 }}>{isBuy ? "Sign in with Google first. Your licence is linked to your Google account, so you can restore it on any phone later." : "Sign in with the Google account you bought with first."}</div>
         <LicenceGoogleButton clientId={licence.clientId} onCredential={(c) => licence.signIn(c)} />
-      </> : isBuy && !plan ? <>
-        <button className="btn" style={{ width: "100%", minHeight: 48, marginBottom: 10 }} disabled={!!busy || licence.offline} onClick={buyBasicNow}>
-          {busy === "one" ? "Opening checkout\u2026" : "Buy Basic \u2014 A$79 (GST included)"}
-        </button>
-        <button className="btn" style={{ width: "100%", minHeight: 48, marginBottom: 10 }} disabled={!!busy || licence.offline} onClick={buyPremium}>
-          {busy === "premium" ? "Opening checkout\u2026" : `Buy Premium \u2014 A$${premiumQuote.priceAud}`}
-        </button>
+      </> : !plan ? <>
+        <UpgradeOffer onUnlock={buyPremium} busy={busy === "premium"} err={err} />
       </> : <>
-        <button className="btn" style={{ width: "100%", minHeight: 48, marginBottom: 10 }} disabled={!!busy || licence.offline || plan !== 1} onClick={addDevice}>
-          {busy === "upgrade" ? "Opening checkout\u2026" : "Add a second device \u2014 A$29"}
-        </button>
-        {plan === 2 && <div style={{ fontSize: 12, color: "var(--tx-3)", marginBottom: 10 }}>Your licence already covers two devices.</div>}
-        <button className="btn" style={{ width: "100%", minHeight: 48, marginBottom: 10 }} disabled={!!busy || licence.offline} onClick={buyTracker}>
-          {busy === "tracker" ? "Opening checkout\u2026" : "Add Payment tracker \u2014 A$29"}
-        </button>
-        <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.6, marginBottom: 10 }}>
-          Each add-on is a one-off payment.
+        <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 10 }}>
+          This Google account already has Full. That includes two devices and overdue payment reminders.
         </div>
       </>}
       {err && <div style={{ fontSize: 12.5, color: "var(--warn)", marginBottom: 10 }}>{err}</div>}
@@ -3393,33 +3732,23 @@ function UpgradeChooser({ licence, theme }) {
     </div>
   </div>;
 }
-function OfferOrUpgradeBanner({ paid, freeOffer, known }) {
+function OfferOrUpgradeBanner({ paid, known }) {
   const [hidden, setHidden] = useState(() => { try { return sessionStorage.getItem("ndis:bannerHidden") === "1"; } catch (e) { return false; } });
   if (paid || hidden || !known) return null;
-  const hide = (later) => {
-    try { sessionStorage.setItem("ndis:bannerHidden", "1"); if (later) localStorage.setItem(REMIND_KEY, String(Date.now() + 3 * 86400000)); } catch (e) { }
+  const hide = () => {
+    try { sessionStorage.setItem("ndis:bannerHidden", "1"); } catch (e) { }
     setHidden(true);
   };
   const box = { position: "fixed", left: 12, right: 12, bottom: "calc(76px + env(safe-area-inset-bottom))", zIndex: 60, maxWidth: 560, margin: "0 auto",
     display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 14, background: "#1C1E17", color: "#EDE6D6",
     border: "1px solid rgba(224,168,63,.45)", boxShadow: "0 10px 30px rgba(0,0,0,.35)", fontSize: 13.5, lineHeight: 1.45 };
   const btn = { background: "none", border: 0, color: "#C9C2B0", fontSize: 12.5, cursor: "pointer", padding: 6, whiteSpace: "nowrap" };
-  if (freeOffer && freeOffer.remaining > 0) {
-    return <div role="status" style={box}>
-      <span aria-hidden="true" style={{ fontSize: 18 }}>&#127873;</span>
-      <div style={{ flex: 1 }}><b style={{ color: "#E8C171" }}>Free: 5 invoices for 30 days</b><br />
-        {freeOffer.remaining} invoice{freeOffer.remaining === 1 ? "" : "s"} left · {freeOffer.daysLeft} day{freeOffer.daysLeft === 1 ? "" : "s"} left</div>
-      <a href={BUY_URL} style={{ ...btn, textDecoration: "underline" }}>Already a member?</a>
-      <button style={btn} onClick={() => hide(false)} aria-label="Hide free offer banner">Hide</button>
-    </div>;
-  }
-  let due = true; try { due = Number(localStorage.getItem(REMIND_KEY) || 0) <= Date.now(); } catch (e) { }
-  if (!due) return null;
   return <div role="status" style={box}>
-    <div style={{ flex: 1 }}><b style={{ color: "#E8C171" }}>Keep invoicing with SupportFlow</b><br />
-      Basic A$79 one-off, or Premium A${premiumQuoteFrom(null).priceAud}. Everything in Basic, a two-device licence and the Payment tracker. A second device or the tracker on Basic is A$29 each.</div>
-    <a className="btn" href={BUY_URL} style={{ whiteSpace: "nowrap" }}>See plans</a>
-    <button style={btn} onClick={() => hide(true)}>Remind me later</button>
+    <div style={{ flex: 1 }}><b style={{ color: "#E8C171" }}>Free version</b><br />
+      After the first month: 1 participant, 1 plan manager, and 4 invoices a month.</div>
+    <button className="btn" style={{ whiteSpace: "nowrap", minHeight: 44 }} onClick={() => { location.href = BUY_URL; }}>Unlock everything for A$99</button>
+    <button style={btn} onClick={() => { location.href = BUY_URL; }}>Already a member?</button>
+    <button style={btn} onClick={hide} aria-label="Hide free offer banner">Hide</button>
   </div>;
 }
 
@@ -3639,10 +3968,10 @@ function TrialEndingBanner({ daysLeft, onSubscribe }) {
   return (
     <div className="band">
       <div className="callout" style={{ borderColor: "var(--brass)" }}>
-        <b>{daysLeft === 0 ? "Your trial ends today." : `Your trial ends in ${daysLeft} day${daysLeft === 1 ? "" : "s"}.`}</b>{" "}
-        Get Basic (A$79 once) to keep creating new invoices, shifts and records without limit.
+        <b>You are on the free version.</b>{" "}
+        After the first month it keeps 1 participant, 1 plan manager, and 4 invoices a month.
         <div style={{ marginTop: 10 }}>
-          <button className="btn tiny" onClick={onSubscribe}>Get Basic — A$79</button>
+          <button className="btn tiny" onClick={onSubscribe}>Unlock everything for A$99</button>
         </div>
       </div>
     </div>
@@ -3781,8 +4110,8 @@ function HomeDashboard({ data, m, go }) {
     .sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")))[0] || null;
   const nextPt = nextShift ? ptOf(nextShift.participantId) : null;
   const nextDay = nextShift ? (nextShift.date === t ? "Today" : new Date(nextShift.date + "T00:00:00").toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })) : "";
-  const waiting = data.invoices.filter((i) => i.status === "sent");
-  const owed = waiting.reduce((n, i) => n + invTotal(i), 0);
+  const waiting = data.invoices.filter(isAwaitingPayment);
+  const owed = m.outstanding;
   const overdue = waiting.filter(isOverdue).length;
   const fy = fyOf(t);
   const invMonth = (i) => String(i.date || i.sentAt || "").slice(0, 7);
@@ -3817,7 +4146,7 @@ function HomeDashboard({ data, m, go }) {
         <Tile label="Next shift" value={nextShift ? nextDay : "None"} sub={nextShift ? `${nextShift.start || ""}${nextShift.end ? "\u2013" + nextShift.end : ""}${nextPt ? " \u00b7 " + nextPt.name : ""}` : "Nothing scheduled"} onClick={() => go("invoices", "shifts")} />
         <Tile neutral label="Uninvoiced work" value={mny(uninvoiced)} sub={uninvoiced > 0 ? `${unbilled.length} shift${unbilled.length === 1 ? "" : "s"}${unbilledTrips.length ? ` + ${unbilledTrips.length} trip${unbilledTrips.length === 1 ? "" : "s"}` : ""} \u00b7 ${uninvoicedHours.toFixed(1)}h` : "All caught up"} />
         <Tile label="Expenses this FY" value={mny(fyExpenses)} sub={`Costs · ${fyLabel(fy)}`} />
-        <Tile neutral label="Outstanding" value={mny(owed)} sub={waiting.length ? `${waiting.length} invoice${waiting.length === 1 ? "" : "s"}${overdue ? ` \u00b7 ${overdue} overdue` : ""}` : "Nobody owes you"} tone={overdue ? "var(--warn)" : null} onClick={() => go("summary", "tracker")} />
+        <Tile neutral label="Outstanding" value={mny(owed)} sub={waiting.length ? `${waiting.length} invoice${waiting.length === 1 ? "" : "s"}${overdue ? ` \u00b7 ${overdue} overdue` : ""}` : "Nobody owes you"} tone={overdue ? "var(--warn)" : null} onClick={() => go("summary", "invoices", { invoiceFilter: "owing" })} />
         <Tile neutral label="Tax estimate" value={mny(m.setAside)} sub="Put aside this year" />
       </div>
     </div>
@@ -3887,6 +4216,8 @@ function App() {
   const [askPin, setAskPin] = useState(() => { try { return localStorage.getItem(ASK_PIN_FLAG) === "1" || (isMemberDevice() && !readLock()); } catch (e) { return false; } });
   const [claimSeed, setClaimSeed] = useState("");
   const [editing, setEditing] = useState(null);
+  const [invoiceListFilter, setInvoiceListFilter] = useState(null);
+  const [trackerServer, setTrackerServer] = useState({ status: {}, log: null, msg: "" });
   const [data, setData] = useState(BLANK);
 
   /* ---------------- trial / subscription status ---------------- */
@@ -4033,18 +4364,42 @@ function App() {
   // The one shared guard. Every "create a new record" action calls this
   // first; every edit, view, backup and export path never touches it at all.
   const [showTrialNotice, setShowTrialNotice] = useState(false);
+  const [upgradeReason, setUpgradeReason] = useState(null);
+  const [upgradeBusy, setUpgradeBusy] = useState(false);
+  const [upgradeErr, setUpgradeErr] = useState("");
   const [trialNoticeRestore, setTrialNoticeRestore] = useState(false); // open straight into "Restore licence"
-  const guardCreate = (fn) => (...args) => {
-    if (!canCreate) {
-      if (TEST_MODE) { testGate("Trial ended / licence needed", "In the live version you could not add new records here.").then(() => fn(...args)); return; }
-      setShowTrialNotice(true); return;
-    }
-    fn(...args);
+  const freemiumAccount = {
+    demo: !!data._demo,
+    lifetime: !!isLifetime || !!(licence.info && licence.info.full) || isMemberDevice(),
+    plan: licence.phase === "ok" ? (Number(licence.info && licence.info.plan) || 1) : 0,
+    status: licence.phase === "ok" ? "active" : "none",
+    trial: data._demo ? null : data.trial,
+    now: new Date(),
   };
-  // Same gate for the forms that check canCreate themselves. Resolves true = carry on.
-  const onBlockedCreate = async () => {
-    if (TEST_MODE) { await testGate("Trial ended / licence needed", "In the live version you could not add new records here."); return true; }
-    setShowTrialNotice(true); return false;
+  const paidFull = isFullAccess({ ...freemiumAccount, trial: null });
+  const fullAccess = isFullAccess(freemiumAccount);
+  const firstMonth = trialStatus(freemiumAccount.trial, freemiumAccount.now);
+  const askUpgrade = (reason) => { setUpgradeErr(""); setUpgradeReason(reason); };
+  const startFullPurchase = async () => {
+    setUpgradeBusy(true); setUpgradeErr("");
+    try {
+      const session = await licGet("session");
+      const deviceId = await licenceDeviceId();
+      if (session && session.token) {
+        const r = await fetch(TRACKER_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "checkout", product: "tracker_full", session: session.token, deviceId }) });
+        const d = await r.json().catch(() => ({}));
+        if (d.url) { location.href = d.url; return; }
+        if (d.error) { setUpgradeErr(d.error); setUpgradeBusy(false); return; }
+      }
+      location.href = BUY_URL;
+    } catch (e) {
+      setUpgradeErr("Couldn't start checkout. Check your connection and try again.");
+      setUpgradeBusy(false);
+    }
+  };
+  const guardCreate = (fn) => (...args) => {
+    if (!canCreate) { setShowTrialNotice(true); return; }
+    fn(...args);
   };
   const [loaded, setLoaded] = useState(false);
   const fy = fyOf(today());
@@ -4102,6 +4457,14 @@ function App() {
           if (d.clients.length && !d.participants.length) {
             d.participants = d.clients.map((name) => ({ id: uid(), name, ndisNumber: "", email: "", phone: "", address: "", managerId: "", planType: "plan", planEnd: "", notes: "" }));
           }
+          if (!d._demo) {
+            const prior = d.trial;
+            d.trial = existingTrialRecord(prior);
+            const changed = !prior || prior.startedAt !== d.trial.startedAt || !!prior.ineligible !== !!d.trial.ineligible;
+            if (changed) {
+              try { await storage.set("ndis:data", JSON.stringify(d)); } catch (e) { }
+            }
+          }
           setData(d);
           if (!d.onboarded) setTab(d.profile.welcomed ? "setup" : "welcome");
         } else {
@@ -4119,7 +4482,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!loaded || !data.onboarded || !cloudBackupConnected() || !hasBackupMasterKey()) return;
+    if (!fullAccess || !loaded || !data.onboarded || !cloudBackupConnected() || !hasBackupMasterKey()) return;
     let pending=false; try { pending=localStorage.getItem("sf_backup_pending_v1")==="1"; } catch(_){}
     const changed=countRecords(data)!==(data.profile.backedUpCount||0);
     if (pending || changed) scheduleGoogleAutoBackup(data);
@@ -4129,7 +4492,7 @@ function App() {
     try { trackUsage(data, next); } catch (_) {}
     setData(next);
     try { await storage.set("ndis:data", JSON.stringify(next)); } catch (e) { console.error(e); }
-    if (!skipAutoBackup && next.onboarded) scheduleGoogleAutoBackup(next);
+    if (!skipAutoBackup && next.onboarded && fullAccess) scheduleGoogleAutoBackup(next);
   };
   // Saved as ndis:theme. Missing or "system" follows the phone live. The header
   // pill is the only switch and writes an explicit "light" or "dark".
@@ -4236,7 +4599,7 @@ function App() {
     const gstNear = !gstReg && !gstDue && turnover >= GST_THRESHOLD * 0.8;
     const noAgreement = data.participants.filter((x) => !x.agreement);
     const agReview = data.participants.filter((x) => x.agreement && x.agreementReview && x.agreementReview <= addDays(today(), 30));
-    return { inv, income, invoiced, outstanding: invoiced - income, expenses, km, deductibleKm, car, carOn, carRate, kmRate, overCap,
+    return { inv, income, invoiced, outstanding: ovOutstanding(data.invoices), expenses, km, deductibleKm, car, carOn, carRate, kmRate, overCap,
       turnover, gstReg, gstDue, gstNear, noAgreement, agReview, priorIncome, priorExpenses, priorKm,
       taxableIncome, deductions, taxable, setAside, eff: taxable > 0 ? (setAside / taxable) * 100 : 0,
       logbookEstimate, centsEstimate, vehicleExpenseFY, logbookPct, vehicleGstFY, vehicleGstCredit,
@@ -4262,10 +4625,19 @@ function App() {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  const go = (t, sub) => {
+  const go = (t, sub, opts) => {
     setTab(t); setEditing(null); if (t !== "settings") setOpenPane(null);
     if (sub) { if (t === "summary") setSumTab(sub); if (t === "invoices") setInvTab(sub); if (t === "people") setPplTab(sub); }
+    setInvoiceListFilter(opts && opts.invoiceFilter ? opts.invoiceFilter : null);
   };
+  const trackerSyncSig = !loaded ? "" : data.invoices.map((i) => (ovSyncInvoice(i) ? [i.id, i.sentAt, i.due || "", i.status, i.amountPaid ?? "", ovReminderAmount(i), i.number, i.chase && i.chase.paused ? 1 : 0, JSON.stringify((i.chase && i.chase.custom) || null)].join(":") : "")).join("|") + "\n" + JSON.stringify(trackerSettingsOf(data));
+  useEffect(() => {
+    // Sync open sent invoices even when the Payment Tracker screen is closed.
+    if (!loaded || trackerAccess.phase !== "unlocked" || trackerAccess.preview) return;
+    if (!trackerSettingsOf(data).autoSend) return;
+    const t = setTimeout(() => { syncTrackerNow(data, trackerAccess, null, setTrackerServer).catch(() => {}); }, 1500);
+    return () => clearTimeout(t);
+  }, [trackerSyncSig, trackerAccess.phase, trackerAccess.preview, loaded]);
   const goHub = (t) => { setTab(t); setEditing(null); setOpenPane(null); setMenuOpen(false); setHelpMenuOpen(false); };
   const navActive = (k) => k === "home" ? tab === "home"
     : k === "workhub" ? (tab === "workhub" || tab === "invoices")
@@ -4306,6 +4678,7 @@ function App() {
   const [invoiceError, setInvoiceError] = useState(null);
   const newInvoice = guardCreate((arg) => {
    try {
+    if (!fullAccess && !invoiceGate(data.invoices, new Date(), freemiumAccount).allowed) { askUpgrade("invoices"); return; }
     const opts = (arg && typeof arg === "object") ? arg : { participantId: arg };
     const participantId = opts.participantId;
     const shiftIds = opts.shiftIds || [];
@@ -4422,15 +4795,16 @@ function App() {
    }
   });
 
-  const saveInvoice = (inv) => {
+  const saveInvoice = (inv, opts) => {
     const clean = { ...inv }; delete clean._new; delete clean._prefilled;
     clean.tripIds = inv.tripIds || [];
     clean.shiftIds = inv.shiftIds || [];
     const exists = data.invoices.some((i) => i.id === inv.id);
+    if (!exists && !fullAccess && !invoiceGate(data.invoices, new Date(), freemiumAccount).allowed) { askUpgrade("invoices"); return; }
     const invoices = exists ? data.invoices.map((i) => (i.id === inv.id ? clean : i)) : [...data.invoices, clean];
     const profile = inv._new ? { ...data.profile, nextInv: Number(inv.number) + 1 } : data.profile;
     save({ ...data, invoices, profile });
-    setEditing(null);
+    if (!(opts && opts.keepOpen)) setEditing(null);
   };
 
   // Raised in error, never actually issued to anyone, so the number it
@@ -4468,23 +4842,21 @@ function App() {
 
   if (licence.phase === "checking" && !isMemberDevice()) return <LicenceChecking theme={theme} />;
   // Google sign-in is only for linking a PAID licence. A signed-out visitor on
-  // the free trial (5 invoices / 30 days, tracked by anonymous device ref) is
+  // the free version (1 participant, 1 plan manager, 4 invoices a month, no expiry) is
   // never shown the sign-in gate; it appears only when they choose to buy or
   // restore (?buy=1, set by plan buttons, the upgrade reminder and paywall).
   if (licence.phase === "locked" && !(licence.info?.state === "signed_out" && !wantsLicenceFlow())
-      && !(isMemberDevice() && licence.info?.state === "offline")) {
-    if (TEST_MODE) testGateOnce("licence-screen", "Licence screen", "In the live version the whole app is locked behind the sign-in / buy screen.");
-    else return <LicenceGate licence={licence} theme={theme} />;
-  }
+      && !(isMemberDevice() && licence.info?.state === "offline")) return <LicenceGate licence={licence} theme={theme} />;
 
   const exitDemo = () => {
-    const blank = { ...BLANK, profile: { ...BLANK.profile, welcomed: true, introTourVersion: 2 } };
+    const blank = { ...BLANK, trial: grantTrial(), profile: { ...BLANK.profile, welcomed: true, introTourVersion: 2 } };
     save(blank);
     setTab("setup");
   };
 
   return (
     <LicenceContext.Provider value={licence}>
+    <FreemiumContext.Provider value={{ full: fullAccess, ask: askUpgrade, unlock: startFullPurchase }}>
     <UpgradeChooser licence={licence} theme={theme} />
     {licence.notice && (
       <div className="checkout-toast" data-type={licence.notice.type === "cancelled" ? "cancelled" : "success"} role="status" aria-live="polite">
@@ -4507,7 +4879,7 @@ function App() {
     <div className="sl" data-theme={theme} data-demo={(SF_DEMO_ACTIVE = !!data._demo) ? "1" : undefined}>
       {data._demo && (
         <div className="demo-banner">
-          <span>Demo mode — sample data</span>
+          <span>Sample data only. Not your real records.</span>
           <button onClick={exitDemo}>Start setup for real</button>
         </div>
       )}
@@ -4582,17 +4954,22 @@ function App() {
                       </svg>
                       <span style={{ fontSize: 16, fontWeight: 700, color: "var(--brass-lift)", lineHeight: 1.2 }}>Lifetime</span>
                     </div>
-                  ) : (
-                    <button className="buycredits" onClick={() => { setMenuOpen(false); setTrialNoticeRestore(false); setShowTrialNotice(true); }}>
-                      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <ellipse cx="12" cy="7" rx="7" ry="3" /><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7" /><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" />
-                      </svg>
+                  ) : firstMonth.active ? (
+                    <button className="buycredits" onClick={() => { setMenuOpen(false); startFullPurchase(); }} aria-label="First month of full access">
                       <span>
-                        {creditsExpired
-                          ? <><b style={{ color: "var(--warn)" }}>Credits expired</b><br/><span style={{ fontSize: 11, color: "var(--tx-3)" }}>Buy Lifetime to keep invoicing</span></>
-                          : typeof creditBalance === "number"
-                            ? <><span style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", lineHeight: 1.2, display: "block" }}>{creditBalance} credits</span><span style={{ fontSize: 11, color: creditExpiresIn !== null && creditExpiresIn <= 3 ? "var(--warn)" : "var(--tx-3)" }}>{creditExpiresIn !== null ? `Expires in ${creditExpiresIn} day${creditExpiresIn === 1 ? "" : "s"}` : `Buy licence`}</span></>
-                            : <b>Buy licence</b>}
+                        <span style={{ fontSize: 16, fontWeight: 700, color: "var(--brass-lift)", lineHeight: 1.2, display: "block" }}>First month</span>
+                        <span style={{ fontSize: 11, color: "var(--tx-3)" }}>{firstMonth.daysLeft === 1 ? "1 day" : `${firstMonth.daysLeft} days`} of full access left</span>
+                      </span>
+                    </button>
+                  ) : fullAccess ? (
+                    <div className="buycredits" style={{ display: "flex", alignItems: "center", gap: 9, padding: "10px 16px", cursor: "default" }} aria-label="Full licence">
+                      <span style={{ fontSize: 16, fontWeight: 700, color: "var(--brass-lift)", lineHeight: 1.2 }}>Full</span>
+                    </div>
+                  ) : (
+                    <button className="buycredits" onClick={() => { setMenuOpen(false); askUpgrade("invoices"); }}>
+                      <span>
+                        <span style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", lineHeight: 1.2, display: "block" }}>Free version</span>
+                        <span style={{ fontSize: 11, color: "var(--tx-3)" }}>1 participant, 1 plan manager, 4 invoices a month</span>
                       </span>
                     </button>
                   )}
@@ -4618,6 +4995,7 @@ function App() {
       </div>
 
       <div className="wrap">
+        {!data._demo && <FirstMonthNotice info={firstMonth} paid={paidFull} onUnlock={startFullPurchase} />}
 
         {tab === "home" && (
           <div className="homehub hubpage">
@@ -4628,6 +5006,7 @@ function App() {
               </div>
             </div>
             <div className="hubscroll">
+              {!data._demo && <FirstMonthNotice info={firstMonth} paid={paidFull} onUnlock={startFullPurchase} />}
               <HomeDashboard data={data} m={m} go={go} />
             </div>
           </div>
@@ -4639,6 +5018,7 @@ function App() {
               <div className="hubhead"><div className="disp">Work</div><p>Choose what you want to do. No shift or record data is shown on this page.</p></div>
             </div>
             <div className="hubscroll">
+              {!data._demo && <FirstMonthNotice info={firstMonth} paid={paidFull} onUnlock={startFullPurchase} />}
               <div className="shortgrid">
                 <ShortcutCard icon="shift" tone="pink" title="Shifts" sub="Add and manage shifts." onClick={() => go("invoices", "shifts")}/>
                 <ShortcutCard icon="travel" tone="violet" title="Travel" sub="Log trips and kilometres." onClick={() => go("invoices", "travel")}/>
@@ -4654,13 +5034,14 @@ function App() {
               <div className="hubhead"><div className="disp">Money</div><p>Choose a money tool. Your invoices, expenses and tax records only appear after you open one.</p></div>
             </div>
             <div className="hubscroll">
+              {!data._demo && <FirstMonthNotice info={firstMonth} paid={paidFull} onUnlock={startFullPurchase} />}
               <div className="shortgrid">
                 <ShortcutCard icon="invoice" tone="blue" title="Invoices" sub="Raise, send and mark invoices paid." onClick={() => go("summary", "invoices")}
                   badge={(() => { const n = data.invoices.filter(isOverdue).length; return n ? `${n} overdue` : null; })()}/>
-                <ShortcutCard icon="document" tone="teal" title="Payment tracker" sub="See who owes you and chase it." onClick={() => go("summary", "tracker")}/>
+                <ShortcutCard icon="document" tone="teal" title="Overdue invoice payment tracker" sub="See who owes you and chase it." locked={!fullAccess} onClick={() => go("summary", "tracker")}/>
                 <ShortcutCard icon="expense" tone="pink" title="Expenses" sub="Log and review expenses." onClick={() => go("summary", "expenses")}/>
-                <ShortcutCard icon="tax" tone="yellow" title="Tax" sub="Set-aside, claim check and accountant pack." onClick={() => { setClaimSeed(""); go("summary", "position"); }}/>
-                <ShortcutCard icon="tax" tone="yellow" title="BAS" sub="GST and BAS worksheet." onClick={() => go("summary", "bas")} wide/>
+                <ShortcutCard icon="tax" tone="yellow" title="Tax" sub="Set-aside, claim check and accountant pack." locked={!fullAccess} onClick={() => { setClaimSeed(""); go("summary", "position"); }}/>
+                <ShortcutCard icon="tax" tone="yellow" title="BAS" sub="GST and BAS worksheet." locked={!fullAccess} onClick={() => go("summary", "bas")} wide/>
               </div>
             </div>
           </div>
@@ -4672,9 +5053,10 @@ function App() {
               <div className="hubhead"><div className="disp">People</div><p>Choose what you want to manage. Participant details only appear after you open a section.</p></div>
             </div>
             <div className="hubscroll">
+              {!data._demo && <FirstMonthNotice info={firstMonth} paid={paidFull} onUnlock={startFullPurchase} />}
               <div className="shortgrid">
-                <ShortcutCard icon="people" tone="violet" title="Participants" sub="View and manage participants." onClick={() => go("people", "participants")}/>
                 <ShortcutCard icon="document" tone="blue" title="Plan managers" sub="Manage plan manager details." onClick={() => go("people", "managers")}/>
+                <ShortcutCard icon="people" tone="violet" title="Participants" sub="View and manage participants." onClick={() => go("people", "participants")}/>
                 <ShortcutCard icon="agreement" tone="pink" title="Service agreements" sub="Manage participant agreements." onClick={() => go("people", "agreements")}/>
                 <ShortcutCard icon="incident" tone="orange" title="Incidents" sub="Record and manage incidents." onClick={() => go("invoices", "incidents")}/>
               </div>
@@ -4688,16 +5070,16 @@ function App() {
             <>
               <SectionReturnHeader
                 section="Money"
-                title={({ invoices: "Invoices", expenses: "Expenses", position: "Tax", bas: "BAS", tracker: "Payment tracker" })[sumTab] || "Money"}
+                title={({ invoices: "Invoices", expenses: "Expenses", position: "Tax", bas: "BAS", tracker: "Overdue invoice payment tracker" })[sumTab] || "Money"}
                 onBack={() => { setClaimSeed(""); goHub("moneyhub"); }}
               />
-              {sumTab === "invoices" && <InvoiceList data={data} m={m} fy={fy} save={save} newInvoice={newInvoice} open={setEditing} go={go} billTick={billTick} setBillTick={setBillTick} />}
-              {sumTab === "bas" && <BAS data={data} fy={fy} />}
-              {sumTab === "tracker" && <PaymentTracker data={data} save={save} go={go} access={trackerAccess} />}
-              {sumTab === "position" && <Summary data={data} save={save} m={m} go={go} newInvoice={newInvoice} resume={() => setTab("setup")}              snoozeBackup={() => save({ ...data, profile: { ...data.profile, remindedOn: today() } })}
+              {sumTab === "invoices" && <InvoiceList data={data} m={m} fy={fy} save={save} newInvoice={newInvoice} open={setEditing} go={go} billTick={billTick} setBillTick={setBillTick} listFilter={invoiceListFilter} />}
+              {sumTab === "bas" && (fullAccess ? <BAS data={data} fy={fy} /> : <div className="panel"><UpgradeOffer onUnlock={startFullPurchase} busy={upgradeBusy} err={upgradeErr} /></div>)}
+              {sumTab === "tracker" && (fullAccess ? <PaymentTracker data={data} save={save} go={go} access={trackerAccess} server={trackerServer} setServer={setTrackerServer} /> : <div className="panel"><UpgradeOffer onUnlock={startFullPurchase} busy={upgradeBusy} err={upgradeErr} /></div>)}
+              {sumTab === "position" && (fullAccess ? <Summary data={data} save={save} m={m} go={go} newInvoice={newInvoice} resume={() => setTab("setup")}              snoozeBackup={() => save({ ...data, profile: { ...data.profile, remindedOn: today() } })}
                 dismissBackupNotice={() => save({ ...data, profile: { ...data.profile, backupNoticeSeen: true } })}
-                daysUntilTrialEnd={daysUntilTrialEnd} onSubscribe={() => setShowTrialNotice(true)} claimSeed={claimSeed} />}
-              {sumTab === "expenses" && <Expenses data={data} save={save} m={m} fy={fy} askClaim={askClaim} canCreate={canCreate} onBlocked={onBlockedCreate} />}
+                daysUntilTrialEnd={daysUntilTrialEnd} onSubscribe={() => askUpgrade("taxReports")} claimSeed={claimSeed} /> : <div className="panel"><UpgradeOffer onUnlock={startFullPurchase} busy={upgradeBusy} err={upgradeErr} /></div>)}
+              {sumTab === "expenses" && <Expenses data={data} save={save} m={m} fy={fy} askClaim={askClaim} canCreate={canCreate} onBlocked={() => setShowTrialNotice(true)} />}
             </>
           ))}
 
@@ -4711,10 +5093,10 @@ function App() {
               title={({ shifts: "Shifts", travel: "Travel", notes: "Notes", incidents: "Incidents" })[invTab] || "Work"}
               onBack={() => goHub("workhub")}
             />
-            {invTab === "shifts" && <Shifts data={data} save={save} fy={fy} newInvoice={newInvoice} canCreate={canCreate} onBlocked={onBlockedCreate}
+            {invTab === "shifts" && <Shifts data={data} save={save} fy={fy} newInvoice={newInvoice} canCreate={canCreate} onBlocked={() => setShowTrialNotice(true)}
               openNewRequest={openNewShiftRequest} onOpenNewConsumed={() => setOpenNewShiftRequest(false)}
               onShiftSaved={(ctx) => { if (!suppressVisitFollowUp) setVisitFollowUp(ctx); }} />}
-            {invTab === "travel" && <Trips data={data} save={save} m={m} fy={fy} canCreate={canCreate} onBlocked={onBlockedCreate}
+            {invTab === "travel" && <Trips data={data} save={save} m={m} fy={fy} canCreate={canCreate} onBlocked={() => setShowTrialNotice(true)}
               prefill={travelPrefill}
               onSaved={() => { setTravelFollowUp(travelPrefill); setTravelPrefill(null); }} />}
             {invTab === "notes" && <Notes data={data} save={save} prefill={notesPrefill} onPrefillConsumed={() => setNotesPrefill(null)} />}
@@ -4732,13 +5114,17 @@ function App() {
             />
             {pplTab === "agreements" && <Agreements data={data} save={save} open={(pt) => { setPplTab("participants"); setOpenPt(pt.id); }} />}
             {(pplTab === "participants" || pplTab === "managers") &&
-              <Directory data={data} save={save} view={pplTab} setView={setPplTab} openId={openPt} clearOpen={() => setOpenPt(null)} canCreate={canCreate} onBlocked={onBlockedCreate} />}
+              <Directory data={data} save={save} view={pplTab} setView={setPplTab} openId={openPt} clearOpen={() => setOpenPt(null)} canCreate={canCreate} onBlocked={() => setShowTrialNotice(true)} />}
           </>
         )}
 
         {tab === "welcome" && (
           <Welcome
-            onSetup={() => { save({ ...data, profile: { ...data.profile, welcomed: true, introTourVersion: 2 } }); setTab("setup"); }}
+            onSetup={() => {
+              const trial = data.trial && (data.trial.startedAt || data.trial.ineligible) ? data.trial : grantTrial();
+              save({ ...data, trial, profile: { ...data.profile, welcomed: true, introTourVersion: 2 } });
+              setTab("setup");
+            }}
             onDemo={() => { const demo = buildDemoData(); save(demo); setTab("home"); }}
           />
         )}
@@ -4765,6 +5151,7 @@ function App() {
 
       <RestoreLinkHandler />
       {showTrialNotice && <TrialEndedNotice startInRestore={trialNoticeRestore} onClose={() => { setShowTrialNotice(false); setTrialNoticeRestore(false); }} />}
+      {upgradeReason && <UpgradePrompt reason={upgradeReason} busy={upgradeBusy} err={upgradeErr} onUnlock={startFullPurchase} onClose={() => { setUpgradeReason(null); setUpgradeErr(""); setUpgradeBusy(false); }} />}
 
       {FEATURES.supportFlowAssistant && showAssistant && (
         <SupportFlowAssistant
@@ -4897,6 +5284,7 @@ function App() {
         );
       })()}
     </div>
+    </FreemiumContext.Provider>
   </LicenceContext.Provider>
 );
 }
@@ -5494,16 +5882,22 @@ function BAS({ data, fy }) {
 /* ---------------- Mark paid (date + amount, app-flow-review D3) ---------------- */
 function MarkPaidSheet({ inv, onSave, onCancel }) {
   const [paidAt, setPaidAt] = useState(localToday());
-  const [amount, setAmount] = useState(invTotal(inv).toFixed(2));
+  const already = hasAmountPaid(inv) ? Number(inv.amountPaid) : 0;
+  const [amount, setAmount] = useState((already > 0 ? already : invTotal(inv)).toFixed(2));
   return (
     <div className="callout" style={{ marginTop: 8, textAlign: "left" }}>
       <div style={{ fontWeight: 600, marginBottom: 8 }}>Mark invoice #{inv.number} paid</div>
       <div className="two" style={{ marginBottom: 8 }}>
         <label className="f" style={{ marginBottom: 0 }}><span>Date the money arrived</span><AuDateInput value={paidAt} onChange={setPaidAt} /></label>
-        <label className="f" style={{ marginBottom: 0 }}><span>Amount received</span><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+        <label className="f" style={{ marginBottom: 0 }}><span>Total received so far</span><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+      </div>
+      <div style={{ fontSize: 12.5, color: "var(--tx-2)", marginBottom: 8, lineHeight: 1.5 }}>
+        {already > 0
+          ? `${money(already)} is already recorded. Enter the total received so far, including that amount. If another $20 arrives, add it to ${money(already)} and enter the new total.`
+          : "Enter the total received. Leave the invoice total if it has been paid in full."}
       </div>
       <div style={{ display: "flex", gap: 8 }}>
-        <button className="btn" style={{ minHeight: 44 }} disabled={!paidAt || isNaN(Number(amount))} onClick={() => onSave({ paidAt, amountPaid: Number(amount) })}>Save as paid</button>
+        <button className="btn" style={{ minHeight: 44 }} disabled={!paidAt || isNaN(Number(amount))} onClick={() => onSave({ paidAt, amountPaid: Number(amount) })}>Save total received</button>
         <button className="btn ghost" style={{ minHeight: 44 }} onClick={onCancel}>Cancel</button>
       </div>
     </div>
@@ -5512,7 +5906,7 @@ function MarkPaidSheet({ inv, onSave, onCancel }) {
 const markPaid = (data, id, { paidAt, amountPaid }) => ({
   ...data,
   invoices: data.invoices.map((i) => (i.id === id ? { ...i, status: "paid", paidAt, amountPaid } : i)),
-  chaseEvents: [...(data.chaseEvents || []), { id: uid(), invoiceId: id, type: "paid", at: paidAt, summary: money(amountPaid) }],
+  chaseEvents: [...(data.chaseEvents || []), { id: uid(), invoiceId: id, type: "paid", at: paidAt, summary: `total received ${money(amountPaid)}` }],
 });
 
 /* ---------------- Payment tracker access (paywall) ----------------
@@ -5555,7 +5949,7 @@ function useTrackerAccess() {
       if (status === 401) { setSt((c) => ({ ...c, cfg, preview, phase: preview ? "unlocked" : "signedout" })); return; }
       if (status >= 400) throw new Error(data.error || "error");
       try { localStorage.setItem("sf_tracker_access_v1", JSON.stringify({ unlocked: !!data.unlocked, product: data.product, sub: ref.current.session.sub })); } catch (e) { }
-      setSt((c) => ({ ...c, cfg, preview, session: ref.current.session, phase: data.unlocked || preview ? "unlocked" : "locked", paid: !!data.paid, devices: data.devices || 0, sms: data.sms || null, deviceLimit: !!data.deviceLimit, product: data.product, serverPrefs: data.prefs, autosendServer: !!data.autosendServer }));
+      setSt((c) => ({ ...c, cfg, preview, session: ref.current.session, phase: data.unlocked || preview ? "unlocked" : "locked", paid: !!data.paid, devices: data.devices || 0, sms: data.sms || null, deviceLimit: !!data.deviceLimit, product: data.product, serverPrefs: data.prefs, autosendServer: !!data.autosendServer, autosendDryRun: !!data.autosendDryRun }));
     } catch (e) {
       setSt((c) => ({ ...c, cfg, preview, session: ref.current.session, phase: preview || cachedUnlocked ? "unlocked" : "offline" }));
     }
@@ -5600,7 +5994,7 @@ function TrackerUpsell({ access, owed, count, go }) {
   const needsBasic = canBuy && !access.paid;
   return (
     <div className="panel" style={{ borderColor: "var(--brass)" }}>
-      <div className="eyebrow" style={{ color: "var(--brass)" }}>Payment tracker</div>
+      <div className="eyebrow" style={{ color: "var(--brass)" }}>Overdue invoice payment tracker</div>
       <div className="disp" style={{ fontSize: 24, margin: "6px 0 8px" }}>Get paid on time without chasing</div>
       {count > 0 && <div style={{ fontSize: 14, marginBottom: 10 }}>You're owed <b>{money(owed)}</b> across {count} invoice{count === 1 ? "" : "s"}.</div>}
       <div style={{ fontSize: 13.5, lineHeight: 1.6, color: "var(--tx-2)" }}>
@@ -5614,19 +6008,19 @@ function TrackerUpsell({ access, owed, count, go }) {
           <a className="btn" style={{ display: "inline-flex", minHeight: 44, alignItems: "center" }} href={BUY_URL}>Sign in</a>
         </div>
       )}
-      {access.phase === "locked" && access.deviceLimit && <div style={{ fontSize: 13, marginTop: 12 }}>The Payment tracker is already in use on your other device.</div>}
+      {access.phase === "locked" && access.deviceLimit && <div style={{ fontSize: 13, marginTop: 12 }}>The overdue invoice payment tracker is already in use on your other device.</div>}
       {canBuy && tracker && !needsBasic && (
         <button className="btn" style={{ width: "100%", marginTop: 12, minHeight: 48 }} disabled={!!access.busy} onClick={() => access.buy(tracker.id)}>
-          {access.busy === tracker.id ? "One moment..." : `Add Payment tracker · A$${tracker.priceAud} once`}
+          {access.busy === tracker.id ? "One moment..." : `Add overdue invoice payment tracker · A$${tracker.priceAud} once`}
         </button>
       )}
       {needsBasic && (
         <a className="btn" style={{ width: "100%", marginTop: 12, minHeight: 48, display: "flex", alignItems: "center", justifyContent: "center" }} href={BUY_URL}>
-          The tracker is an add-on to Basic. See plans
+          Overdue payment reminders are part of Full. Unlock everything for A$99
         </a>
       )}
-      {canBuy && !tracker && !needsBasic && <div style={{ fontSize: 12.5, color: "var(--tx-3)", marginTop: 12 }}>The Payment tracker isn't available to buy yet.</div>}
-      {access.phase === "offline" && <div style={{ fontSize: 12.5, color: "var(--warn)", marginTop: 12 }}>Connect to the internet to unlock the Payment tracker.</div>}
+      {canBuy && !tracker && !needsBasic && <div style={{ fontSize: 12.5, color: "var(--tx-3)", marginTop: 12 }}>The overdue invoice payment tracker isn't available to buy yet.</div>}
+      {access.phase === "offline" && <div style={{ fontSize: 12.5, color: "var(--warn)", marginTop: 12 }}>Connect to the internet to unlock the overdue invoice payment tracker.</div>}
       {access.phase === "loading" && <div style={{ fontSize: 12.5, color: "var(--tx-3)", marginTop: 12 }}>Checking…</div>}
       {access.error && <div style={{ fontSize: 12.5, color: "var(--warn)", marginTop: 10 }}>{access.error}</div>}
       <button className="btn ghost" style={{ width: "100%", marginTop: 10, minHeight: 44 }} onClick={() => go("summary", "invoices")}>See my invoices</button>
@@ -5639,58 +6033,31 @@ const urlB64ToUint8 = (b) => { const s = atob((b + "=".repeat((4 - (b.length % 4
 const isIOS = () => /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 /* ---------------- Payment tracker (brief screens 2-8) ---------------- */
-function PaymentTracker({ data, save, go, access }) {
+function PaymentTracker({ data, save, go, access, server, setServer }) {
   const [view, setView] = useState("list");
   const [sel, setSel] = useState(null);       // invoice id
   const [stageSel, setStageSel] = useState(1);
-  const [filter, setFilter] = useState(() => (data.invoices.some((i) => i.status === "sent" && invoiceChase(i, data, localToday())?.stage >= 1) ? "action" : "all"));
+  const [filter, setFilter] = useState(() => (data.invoices.some((i) => isAwaitingPayment(i) && invoiceChase(i, data, localToday())?.stage >= 1) ? "action" : "all"));
   const [paying, setPaying] = useState(null);
   const [logForm, setLogForm] = useState(null);
-  const [server, setServer] = useState({ status: {}, log: null, msg: "" });
   const s = trackerSettingsOf(data);
   const setS = (p) => save({ ...data, trackerSettings: { ...s, ...p } });
   const asOf = localToday();
-  const open = data.invoices.filter((i) => i.status === "sent");
+  const open = data.invoices.filter(isAwaitingPayment);
   const rows = data.invoices.filter((i) => i.status !== "draft").map((i) => ({ i, c: invoiceChase(i, data, asOf), r: resolve(i, data) }));
   const needs = (x) => x.c && x.c.stage >= 1 && !x.c.paused;
-  const shown = rows.filter((x) => (filter === "all" ? x.i.status === "sent" : filter === "paid" ? x.i.status === "paid" : needs(x)))
+  const shown = rows.filter((x) => (filter === "all" ? isAwaitingPayment(x.i) : filter === "paid" ? isFullyPaid(x.i) : needs(x)))
     .sort((a, b) => (b.c?.bd || 0) - (a.c?.bd || 0) || (a.i.paidAt < b.i.paidAt ? 1 : -1));
-  const owed = open.reduce((n, i) => n + invTotal(i), 0);
+  const owed = open.reduce((n, i) => n + ovBalanceDue(i), 0);
   const inv = sel ? data.invoices.find((i) => i.id === sel) : null;
   const setInv = (id, p) => save({ ...data, invoices: data.invoices.map((i) => (i.id === id ? { ...i, ...p } : i)) });
   const addEvent = (ev) => save({ ...data, chaseEvents: [...(data.chaseEvents || []), { id: uid(), at: localToday(), ...ev }] });
 
-  // Sync minimised records for server-side auto-send (only when switched on).
-  const syncNow = async (prefsOverride) => {
-    const prefs = { ...s, ...(prefsOverride || {}) };
-    const records = open.map((i) => {
-      const r = resolve(i, data); const msgs = trackerMessages(i, data);
-      if (!i.sentAt) return null;
-      return {
-        id: i.id, sentAt: i.sentAt, due: i.due || null, payerType: msgs.payerType, paused: !!(i.chase && i.chase.paused),
-        thresholds: prefs.thresholds?.[msgs.payerType] || null, invoiceNo: String(i.number), amount: invTotal(i).toFixed(2),
-        recipientEmail: msgs.to || "", recipientName: msgs.payerType === "plan" ? (r.mgr?.name || "") : "",
-        messages: { 1: msgs[1], 2: msgs[2], 3: { subject: msgs[3].subject, body: msgs[3].body } },
-      };
-    }).filter(Boolean);
-    const { status, data: d } = await access.post({ action: "sync", prefs: { enabled: !!prefs.autoSend, replyTo: prefs.replyTo, workerName: data.profile.name, state: prefs.state, notifyPush: prefs.notifyPush, notifyEmail: prefs.notifyEmail !== false }, records });
-    if (status >= 400) { setServer((c) => ({ ...c, msg: d.error || "Couldn't sync." })); return false; }
-    setServer((c) => ({ ...c, status: d.status || {}, msg: d.autosendServer ? "" : "Automatic sending is switched off on the server for now. Nothing will be sent until SupportFlow turns it on." }));
-    return true;
-  };
-  const sig = JSON.stringify(open.map((i) => [i.id, i.sentAt, i.due, i.chase])) + JSON.stringify(s);
-  useEffect(() => {
-    if (access.phase !== "unlocked" || access.preview || !s.autoSend) return;
-    const t = setTimeout(() => { syncNow().catch(() => {}); }, 1500);
-    return () => clearTimeout(t);
-  }, [sig, access.phase]);
+  // Turning automatic reminders on syncs immediately. Later changes sync from
+  // App, so a sent invoice is uploaded even if this screen is not open.
+  const syncNow = (prefsOverride) => syncTrackerNow(data, access, prefsOverride, setServer);
 
-  if (access.phase !== "unlocked") {
-    if (TEST_MODE) {
-      testGateOnce("tracker", "Payment tracker (paid add-on)", "In the live version this tab shows the buy screen instead of the tracker.");
-      access = { ...access, phase: "unlocked", preview: true };
-    } else return <TrackerUpsell access={access} owed={owed} count={open.length} go={go} />;
-  }
+  if (access.phase !== "unlocked") return <TrackerUpsell access={access} owed={owed} count={open.length} go={go} />;
 
   const chip = (k, label, n) => (
     <button key={k} className={"btn" + (filter === k ? "" : " ghost")} style={{ minHeight: 44, flex: 1 }} onClick={() => setFilter(k)} aria-pressed={filter === k}>{label}{n != null ? ` (${n})` : ""}</button>
@@ -5724,7 +6091,7 @@ function PaymentTracker({ data, save, go, access }) {
             {ev.map((e) => <div key={e.id}>{fmtAu(e.at)} · {CHASE_TYPES[e.type] || e.type}{e.summary ? ` · ${e.summary}` : ""}</div>)}
           </div>
         </div>
-        {inv.status === "sent" && (
+        {isAwaitingPayment(inv) && (
           <div style={{ display: "grid", gap: 8 }}>
             {[1, 2].map((n) => <button key={n} className={"btn" + (c && c.stage === n ? "" : " ghost")} style={{ minHeight: 48 }} onClick={() => { setStageSel(n); setView("message"); }}>
               {c?.payerType === "agency" ? (n === 1 ? "Portal check reminder" : "Hold/rejection check") : n === 1 ? "Review reminder 1 (day 7)" : "Review reminder 2 (day 12)"}</button>)}
@@ -5883,7 +6250,7 @@ function PaymentTracker({ data, save, go, access }) {
   }
 
   const needCount = rows.filter(needs).length;
-  const hasSent = rows.some((x) => x.i.status === "sent");
+  const hasSent = rows.some((x) => x.i.status === "sent" || isAwaitingPayment(x.i));
   const emailOk = /^\S+@\S+\.\S+$/.test(s.replyTo || "");
   return (
     <div className="band">
@@ -5898,7 +6265,11 @@ function PaymentTracker({ data, save, go, access }) {
             <b>Automatic reminders: {s.autoSend ? "On" : "Off"}</b>
             <div style={{ color: "var(--tx-2)", fontSize: 12.5 }}>
               {s.autoSend
-                ? `Day 7 and day 12 emails go out for you. Replies come to ${s.replyTo || "your email"}.`
+                ? (access.autosendServer === false
+                  ? "Automatic reminders are switched on here, but sending is switched off on the server for now."
+                  : access.autosendDryRun
+                    ? "Automatic reminders are on, but SupportFlow is still in test mode and is not emailing anyone yet."
+                    : `Day 7 and day 12 emails go out for you. Replies come to ${s.replyTo || "your email"}.`)
                 : emailOk ? "Switch on to send day 7 and day 12 reminders for you. Until then you review and send each one." : "Add your email in Settings to turn on day 7 and day 12 reminders. Until then you review and send each one."}
             </div>
           </div>
@@ -5921,10 +6292,10 @@ function PaymentTracker({ data, save, go, access }) {
           <button style={{ all: "unset", cursor: "pointer", display: "block", width: "100%" }} onClick={() => { setSel(i.id); setView("detail"); }} aria-label={`Open invoice ${i.number}`}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
               <div style={{ fontWeight: 600, fontSize: 14.5 }}>{r.billToName || "No payer"}</div>
-              <div className="num" style={{ fontWeight: 600 }}>{money(invTotal(i))}</div>
+              <div className="num" style={{ fontWeight: 600 }}>{money(isAwaitingPayment(i) ? ovBalanceDue(i) : invTotal(i))}</div>
             </div>
             <div style={{ fontSize: 13, color: "var(--tx-2)", marginTop: 3 }}>
-              #{i.number} · {(r.client || "").split(/\s+/).map((w) => w[0]).join("")} · {i.status === "paid" ? `Paid ${i.paidAt ? fmtAu(i.paidAt) : ""}` : c ? `Sent ${c.bd} business day${c.bd === 1 ? "" : "s"} ago` : "No sent date"}
+              #{i.number} · {(r.client || "").split(/\s+/).map((w) => w[0]).join("")} · {isFullyPaid(i) ? `Paid ${i.paidAt ? fmtAu(i.paidAt) : ""}` : isPartPaid(i) ? `Part paid · ${money(ovBalanceDue(i))} still owed` : c ? `Sent ${c.bd} business day${c.bd === 1 ? "" : "s"} ago` : "No sent date"}
               {c && <> · <span className={"pill " + STAGE_TONE[c.stage]}>{c.paused ? "Paused" : c.label}</span></>}
             </div>
           </button>
@@ -5971,13 +6342,15 @@ function TrackerReport({ data, onBack }) {
   );
 }
 
-function InvoiceList({ data, m, fy, save, newInvoice, open, go, billTick, setBillTick }) {
-  const [invFilter, setInvFilter] = useState("all");
+function InvoiceList({ data, m, fy, save, newInvoice, open, go, billTick, setBillTick, listFilter }) {
+  const [invFilter, setInvFilter] = useState(listFilter || "all");
+  useEffect(() => { if (listFilter) setInvFilter(listFilter); }, [listFilter]);
   const [paying, setPaying] = useState(null);
   const allRows = [...m.inv].reverse();
   const FILTERS = [["all", "All"], ["draft", "Not sent"], ["sent", "Waiting"], ["overdue", "Overdue"], ["paid", "Paid"]];
-  const inFilter = (i, k) => k === "all" || (k === "paid" ? i.status === "paid" : k === "sent" ? i.status === "sent" : invStatusKey(i) === k);
-  const rows = allRows.filter((i) => inFilter(i, invFilter));
+  const inFilter = (i, k) => ovInFilter(i, k, localToday());
+  const register = invFilter === "owing" ? [...data.invoices].reverse() : allRows;
+  const rows = register.filter((i) => inFilter(i, invFilter));
   const nameOf = (id) => (data.participants.find((x) => x.id === id) || {}).name || "No participant";
   const unbilled = data.shifts.filter((x) => isBillable(x) && !shiftInvoice(x, data.invoices))
     .sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -6069,8 +6442,8 @@ function InvoiceList({ data, m, fy, save, newInvoice, open, go, billTick, setBil
       )}
 
       {m.outstanding > 0 && (() => {
-        // Sent and not yet paid only: a draft was never sent, so it isn't owed (review D5/I1).
-        const unpaid = [...m.inv].filter((i) => i.status === "sent" && i.due).sort((a, b) => (a.due < b.due ? -1 : 1));
+        // Sent and not yet paid in full. Drafts were never sent. A part payment stays here until the balance is gone.
+        const unpaid = data.invoices.filter(isAwaitingPayment).sort((a, b) => ((a.due || "9999") < (b.due || "9999") ? -1 : 1));
         if (!unpaid.length) return null;
         return (
           <div className="band" style={{ paddingTop: 0 }}>
@@ -6089,10 +6462,12 @@ function InvoiceList({ data, m, fy, save, newInvoice, open, go, billTick, setBil
                       </div>
                       <div style={{ fontSize: overdue ? 12 : 11, fontWeight: overdue ? 700 : 400, color: overdue ? "var(--req)" : "var(--tx-3)", marginTop: 2 }}>
                         {overdue && <span className="pill overdue" role="img" aria-label="Warning: overdue" style={{ marginRight: 6, border: "1px solid var(--req)" }}>&#9888; Overdue</span>}
-                        {overdue ? "Overdue since " : "Due "}{fmtDate(i.due)}
+                        {isPartPaid(i) && <span className="pill lower part" style={{ marginRight: 6 }}>Part paid</span>}
+                        {i.due ? (overdue ? "Overdue since " : "Due ") + fmtDate(i.due) : "No due date"}
+                        {isPartPaid(i) ? ` · ${money(invAmountPaid(i))} received` : ""}
                       </div>
                     </div>
-                    <div className="num" style={{ fontSize: 13.5, fontWeight: 600 }}>{money(invTotal(i))}</div>
+                    <div className="num" style={{ fontSize: 13.5, fontWeight: 600 }}>{money(ovBalanceDue(i))}</div>
                   </div>
                 );
               })}
@@ -6101,7 +6476,7 @@ function InvoiceList({ data, m, fy, save, newInvoice, open, go, billTick, setBil
         );
       })()}
 
-      {allRows.length > 0 && (
+      {(allRows.length > 0 || invFilter === "owing") && (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }} role="group" aria-label="Filter invoices">
           {FILTERS.map(([k, l]) => (
             <button key={k} className={"btn tiny" + (invFilter === k ? "" : " ghost")} style={{ minHeight: 40 }} aria-pressed={invFilter === k} onClick={() => setInvFilter(k)}>
@@ -6110,9 +6485,10 @@ function InvoiceList({ data, m, fy, save, newInvoice, open, go, billTick, setBil
           ))}
         </div>
       )}
+      {invFilter === "owing" && <div style={{ fontSize: 12.5, color: "var(--tx-2)", margin: "-4px 0 10px" }}>Showing invoices still owed: waiting and overdue.</div>}
       <div className="band">
-        {allRows.length > 0 && rows.length === 0 && <div className="empty">No invoices match this filter.</div>}
-        {allRows.length === 0
+        {register.length > 0 && rows.length === 0 && <div className="empty">No invoices match this filter.</div>}
+        {register.length === 0
           ? (
             <div className="empty">
               No invoices yet this year.<br />
@@ -6131,12 +6507,13 @@ function InvoiceList({ data, m, fy, save, newInvoice, open, go, billTick, setBil
                   <div style={{ fontSize: 14, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{resolve(i, data).client || "Untitled"}</div>
                   <div style={{ fontSize: 11, color: "var(--tx-3)", marginTop: 3, display: "flex", gap: 8, alignItems: "center" }}>
                     <span className="mono">#{i.number}</span><span>{fmtDate(i.date)}</span><span className={"pill lower " + displayStatus}>{INV_STATUS_LABEL[displayStatus]}</span>
+                    {isPartPaid(i) && displayStatus !== "part" && <span className="pill lower part">Part paid</span>}
                     {chase && chase.stage >= 1 && <span className={"pill lower " + STAGE_TONE[chase.stage]}>{chase.label}</span>}
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
-                  <div className="num" style={{ fontSize: 15, fontWeight: 600 }}>{money(invTotal(i))}</div>
-                  {i.status === "sent" && <button className="btn ghost" style={{ marginTop: 6, minHeight: 44 }} onClick={() => setPaying(i.id)}>Mark paid</button>}
+                  <div className="num" style={{ fontSize: 15, fontWeight: 600 }}>{money(isAwaitingPayment(i) ? ovBalanceDue(i) : invTotal(i))}</div>
+                  {isAwaitingPayment(i) && <button className="btn ghost" style={{ marginTop: 6, minHeight: 44 }} onClick={() => setPaying(i.id)}>Mark paid</button>}
                 </div>
               </div>
               {paying === i.id && <MarkPaidSheet inv={i} onCancel={() => setPaying(null)} onSave={(pp) => { save(markPaid(data, i.id, pp)); setPaying(null); }} />}
@@ -6185,7 +6562,7 @@ function Editor({ inv, setInv, onSave, onCancel, onDelete, profile, data, go }) 
             const np = data.participants.find((x) => x.id === e.target.value);
             const kept = inv.lines.filter((l) => l.id !== "auto-travel" && l.id !== "auto-travel-time");
             const cleaned = kept.filter((l) => !String(l.id).startsWith("auto-shift"));
-            set({ participantId: e.target.value, tripIds: [], shiftIds: [], due: dueFrom(inv.date, np, data), lines: cleaned });
+            set({ participantId: e.target.value, tripIds: [], shiftIds: [], due: dueFrom(inv.date, np, data), dueManual: false, lines: cleaned });
           }}>
             <option value="">Choose from your directory…</option>
             {data.participants.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -6209,10 +6586,10 @@ function Editor({ inv, setInv, onSave, onCancel, onDelete, profile, data, go }) 
           </div>
         )}
         <div className="three" style={{ marginBottom: 0 }}>
-          <label className="f" style={{ marginBottom: 0 }}><span>Issued</span><AuDateInput value={inv.date} onChange={(v) => set({ date: v })} /></label>
+          <label className="f" style={{ marginBottom: 0 }}><span>Issued</span><AuDateInput value={inv.date} onChange={(v) => { const pt = data.participants.find((x) => x.id === inv.participantId); set(ovIssuedChange(inv, v, payerTermsDays(pt, data))); }} /></label>
           <label className="f" style={{ marginBottom: 0 }}>
             <span style={{ color: inv.due ? undefined : "var(--req)" }}>Due{inv.due ? "" : " (required)"}</span>
-            <AuDateInput value={inv.due} style={inv.due ? {} : { borderColor: "var(--req)" }} onChange={(v) => set({ due: v })} />
+            <AuDateInput value={inv.due} style={inv.due ? {} : { borderColor: "var(--req)" }} onChange={(v) => set({ due: v, dueManual: true })} />
           </label>
           <label className="f" style={{ marginBottom: 0 }}><span>Status</span>
             <select value={inv.status} onChange={(e) => {
@@ -6299,7 +6676,7 @@ function Editor({ inv, setInv, onSave, onCancel, onDelete, profile, data, go }) 
         </label>
       </div>
 
-      <SendPanel inv={inv} profile={profile} r={r} onSent={() => { const next = { ...inv, status: "sent", sentAt: inv.sentAt && !inv.sentAtEstimated ? inv.sentAt : localToday(), sentAtEstimated: false }; setInv(next); onSave(next); }} />
+      <SendPanel inv={inv} profile={profile} r={r} onSent={() => { const next = ovMarkSent(inv, localToday()); setInv(next); onSave(next, { keepOpen: true }); }} />
 
       {(() => {
         const gaps = [];
@@ -6393,11 +6770,7 @@ async function chargeInvoiceCredit(invoiceNumber) {
   }
   // Billing not wired up on this deployment (dev / local): never block.
   if (resp.status === 503 || resp.status === 404) return "ok";
-  if (resp.status === 402) {
-    announceCredits({ balance: 0 });
-    if (TEST_MODE) { await testGate("Out of free invoices", "In the live version this invoice would be blocked until you buy Basic (A$79)."); return "ok"; }
-    return "no_credits";
-  }
+  if (resp.status === 402) { announceCredits({ balance: 0 }); return "no_credits"; }
   if (!resp.ok) return "error";
   const d = await resp.json().catch(() => ({}));
   if (d.charged === true) {
@@ -6410,9 +6783,10 @@ async function chargeInvoiceCredit(invoiceNumber) {
   return "error";
 }
 
-function CreditNotice({ kind }) {
+function CreditNotice({ kind, onUpgrade }) {
   if (kind === "no_credits") return <div className="creditnotice">
-    Your free invoices have ended. <a href={BUY_URL}>Get Basic — A$79 one-off →</a>
+    <div style={{ marginBottom: 8 }}>You've used the free invoices for this month.</div>
+    <button className="btn" type="button" onClick={onUpgrade || (() => { location.href = BUY_URL; })}>Unlock everything for A$99</button>
   </div>;
   if (kind === "error") return <div className="creditnotice">
     Couldn't check your invoice credits. Check your connection and try again.
@@ -6424,11 +6798,13 @@ function SendPanel({ inv, profile, r, onSent }) {
   const [pdf, setPdf] = useState(null);
   const [previewing, setPreviewing] = useState(false);
   const [creditBlock, setCreditBlock] = useState(null); // null | "no_credits" | "error"
-  const ready = inv.participantId && invTotal(inv) > 0;
+  const hasBody = inv.participantId && invTotal(inv) > 0;
+  const ready = ovCanShare(inv);
 
   // Share the real PDF through the device's own share sheet, so Gmail,
   // Outlook, Messages and the rest receive it as a genuine attachment.
   const share = async () => {
+    if (!ovCanShare(inv)) { setPdf("needdue"); return; }
     setPdf("working");
     setCreditBlock(null);
     const gate = await chargeInvoiceCredit(inv.number);
@@ -6445,9 +6821,11 @@ function SendPanel({ inv, profile, r, onSent }) {
         onSent && onSent();
         return;
       }
-      // No file sharing on this device: fall back to the download that does work.
+      // No file sharing on this device: fall back to the download that does work,
+      // then mark Sent on the same path as a completed share.
       await makeInvoicePDF(inv, profile, r);
       setPdf("fellback");
+      onSent && onSent();
     } catch (e) {
       // Cancelling the share sheet is a normal user action, not a failure.
       if (e && e.name === "AbortError") { setPdf(null); return; }
@@ -6498,20 +6876,22 @@ function SendPanel({ inv, profile, r, onSent }) {
     <div className="panel">
       <div className="bandhead" style={{ marginBottom: 12 }}>
         <div className="eyebrow">Send it</div>
-        {!ready && <div style={{ fontSize: 11.5, color: "var(--tx-3)" }}>Add a participant and an amount first</div>}
+        {!hasBody && <div style={{ fontSize: 11.5, color: "var(--tx-3)" }}>Add a participant and an amount first</div>}
       </div>
 
-      {ready ? (
+      {hasBody ? (
         <>
-          <button className="btn" style={{ width: "100%" }} onClick={share} disabled={pdf === "working"}>
+          <button className="btn" style={{ width: "100%" }} onClick={share} disabled={!ready || pdf === "working"}>
             {pdf === "working" ? "Building…" : "Share invoice"}
           </button>
+          {!inv.due && <div style={{ fontSize: 12.5, color: "var(--req)", marginTop: 9, lineHeight: 1.6 }}>Add a due date before sharing. Save needs one too.</div>}
           <div style={{ display: "flex", gap: 8, marginTop: 10, alignItems: "center", flexWrap: "wrap" }}>
             <button className="btn ghost tiny" onClick={preview} disabled={previewing}>{previewing ? "Opening…" : "Preview PDF"}</button>
           </div>
           {pdf === "fellback" && <div style={{ fontSize: 12.5, color: "var(--tx-2)", marginTop: 9, lineHeight: 1.6 }}>
-            Sharing isn't supported on this device. The invoice PDF has been downloaded instead, and you can attach it to your email from Downloads.
+            Sharing isn't supported on this device. The invoice PDF has been downloaded, and this invoice is marked Sent. Attach the PDF to your email from Downloads.
           </div>}
+          {pdf === "needdue" && <div style={{ fontSize: 12.5, color: "var(--req)", marginTop: 9 }}>Add a due date before sharing.</div>}
           {pdf === "fail" && <div style={{ fontSize: 12.5, color: "var(--warn)", marginTop: 9 }}>Couldn't build the PDF. Try again in a moment.</div>}
           <CreditNotice kind={creditBlock} />
           <div style={{ fontSize: 11.5, color: "var(--tx-3)", marginTop: 12, lineHeight: 1.6 }}>
@@ -6602,7 +6982,7 @@ function Welcome({ onSetup, onDemo }) {
         </div>
       </div>
       <div className="panel">
-        {["Secure the app with your PIN","Protect backups and connect Google Drive or OneDrive","Add your business and invoice details","Set up managers and your first participant"].map((x,i)=>(
+        {["Secure the app with your PIN","Add your business and invoice details","Add your first participant. Your first 30 days include every feature"].map((x,i)=>(
           <div key={x} style={{display:"flex",gap:10,padding:"8px 0",alignItems:"flex-start"}}>
             <span style={{color:"var(--brass)",fontWeight:800}}>{i+1}</span>
             <div style={{fontSize:13.5,lineHeight:1.55}}>{x}</div>
@@ -6612,7 +6992,7 @@ function Welcome({ onSetup, onDemo }) {
       <button className="btn" style={{width:"100%",marginTop:16}} onClick={onSetup}>Start guided setup</button>
       <button className="btn ghost" style={{width:"100%",marginTop:10}} onClick={onDemo}>Try with demo data first</button>
       <div style={{ fontSize: 11.5, color: "var(--tx-3)", textAlign: "center", marginTop: 8, lineHeight: 1.5 }}>
-        Demo loads sample participants, shifts and expenses so you can explore every screen. Nothing is real — start setup when you're ready and it all gets replaced.
+        Your first 30 days of real records include every feature. After that, the free version keeps 1 participant, 1 plan manager, and 4 invoices a month. Demo loads sample data so you can explore every screen. Nothing is real. Start setup when you are ready and the sample set is replaced.
       </div>
     </>
   );
@@ -6680,8 +7060,15 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
   const needsMgr = data.participants.some((x) => x.planType === "plan" && !x.managerId);
 
   const saveProfile = () => save({ ...data, profile: { ...p, name: toProperName(p.name), abn: formatAbn(p.abn) } });
-  const addMgr = () => { save({ ...data, managers: [...data.managers, { ...mf, abn: formatAbn(mf.abn), id: uid() }] }); setMf(null); setMgrDecided(true); };
-  const addPart = () => { save({ ...data, participants: [...data.participants, { ...pf, name: toProperName(pf.name), ndisNumber: ndisDigits(pf.ndisNumber), id: uid() }] }); setPf(null); };
+  const addMgr = () => {
+    if (fm && fm.full === false && !managerGate(data.managers, {}).allowed) { fm.ask("managers"); return; }
+    save({ ...data, managers: [...data.managers, { ...mf, abn: formatAbn(mf.abn), id: uid() }] }); setMf(null); setMgrDecided(true);
+  };
+  const fm = React.useContext(FreemiumContext);
+  const addPart = () => {
+    if (fm && fm.full === false && !participantGate(data.participants, {}).allowed) { fm.ask("participants"); return; }
+    save({ ...data, participants: [...data.participants, { ...pf, name: toProperName(pf.name), ndisNumber: ndisDigits(pf.ndisNumber), id: uid() }] }); setPf(null);
+  };
   const finish = () => { save({ ...data, profile: p, onboarded: true }); close(); };
 
   const Head = ({ i, ok }) => {
@@ -6721,6 +7108,20 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
           <button className="btn" disabled={!lockCfg} onClick={() => setLockDecided(true)}>
             {lockCfg ? "PIN set — continue" : "Set your PIN above to continue"}
           </button>
+        </div>
+      </>
+    );
+  }
+
+  if (!backupDecided && fm && fm.full === false) {
+    return (
+      <>
+        <SetupProgress current={2} total={5} />
+        <div className="panel">
+          <div className="disp" style={{ fontSize: 22, marginBottom: 8 }}>Encrypted backups are part of Full</div>
+          <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 12 }}>The free version keeps records on this device. You can continue without cloud backup.</div>
+          <UpgradeOffer onUnlock={fm.unlock} />
+          <button className="btn ghost" style={{ width: "100%", marginTop: 8, minHeight: 44 }} onClick={() => setBackupDecided(true)}>Continue on the free version</button>
         </div>
       </>
     );
@@ -6995,7 +7396,7 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
                 </>
               )}
               <label className="check" style={{ marginBottom: 14 }}>
-                <input type="checkbox" checked={!!pf.agreement} onChange={(e) => setPf({ ...pf, agreement: e.target.checked })} />
+                <input type="checkbox" checked={!!pf.agreement} onChange={(e) => setPf({ ...pf, agreement: e.target.checked, agreementSignedSource: e.target.checked ? "explicit" : "" })} />
                 <span>Written service agreement in place</span>
               </label>
               <div className="two" style={{ marginBottom: 0 }}>
@@ -7257,6 +7658,328 @@ function Claimable({ data, save, seed }) {
 
 /* ---------------- Directory ---------------- */
 
+/* ---------------- agreement signatures ---------------- */
+function withAgreementParties(participant, parties) {
+  return { ...participant, ...agreementStatusFromParties(participant, parties, today()) };
+}
+
+function drawSignatureStrokes(canvas, strokes) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const cssW = rect.width || canvas.clientWidth || 300;
+  const cssH = rect.height || canvas.clientHeight || 148;
+  const w = Math.max(1, Math.round(cssW * dpr));
+  const h = Math.max(1, Math.round(cssH * dpr));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = Math.max(2, 2.4 * dpr);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#1A1B18";
+  (strokes || []).forEach((pts) => {
+    if (!pts || !pts.length) return;
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = p[0] * canvas.width;
+      const y = p[1] * canvas.height;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    if (pts.length === 1) ctx.lineTo(pts[0][0] * canvas.width + dpr, pts[0][1] * canvas.height);
+    ctx.stroke();
+  });
+}
+
+let signatureImageToken = 0;
+function drawUploadedSignature(canvas, src) {
+  const token = ++signatureImageToken;
+  const img = new Image();
+  img.onload = () => {
+    if (token !== signatureImageToken) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const cssW = rect.width || canvas.clientWidth || 300;
+    const cssH = rect.height || canvas.clientHeight || 148;
+    const w = Math.max(1, Math.round(cssW * dpr));
+    const h = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+    const dw = img.width * scale;
+    const dh = img.height * scale;
+    ctx.drawImage(img, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+  };
+  img.src = src;
+}
+
+function compressSignatureFile(file) {
+  return new Promise((resolve, reject) => {
+    const type = (file && file.type) || "";
+    const name = (file && file.name) || "";
+    if (!/image\/(png|jpeg|jpg|pjpeg|webp)/i.test(type) && !/\.(png|jpe?g|webp)$/i.test(name)) {
+      reject(new Error("Use a PNG or JPG photo."));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Couldn't read that image."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let box = signatureFit(img.naturalWidth || img.width, img.naturalHeight || img.height);
+        let quality = 0.72;
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        let url = "";
+        for (let attempt = 0; attempt < 6; attempt++) {
+          canvas.width = box.width;
+          canvas.height = box.height;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, box.width, box.height);
+          ctx.drawImage(img, 0, 0, box.width, box.height);
+          url = canvas.toDataURL("image/jpeg", quality);
+          if (isSignatureImage(url) && url.length <= SIGNATURE_UPLOAD_MAX_CHARS) {
+            resolve(url);
+            return;
+          }
+          quality = Math.max(0.4, quality - 0.1);
+          box = {
+            width: Math.max(80, Math.round(box.width * 0.75)),
+            height: Math.max(40, Math.round(box.height * 0.75)),
+          };
+        }
+        if (isSignatureImage(url)) resolve(url);
+        else reject(new Error("That image is too large to store."));
+      };
+      img.onerror = () => reject(new Error("Couldn't read that image. Use a PNG or JPG."));
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function SignaturePad({ party, label, onChange }) {
+  const canvasRef = useRef(null);
+  const fileRef = useRef(null);
+  const partyRef = useRef(party);
+  partyRef.current = party;
+  const drawing = useRef(null);
+  const [fileErr, setFileErr] = useState("");
+
+  const redraw = (strokes, active) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (active && active.length) {
+      drawSignatureStrokes(canvas, [...(strokes || []), active]);
+      return;
+    }
+    if (strokes && strokes.length) {
+      drawSignatureStrokes(canvas, strokes);
+      return;
+    }
+    const image = partyRef.current && partyRef.current.signature;
+    if (image) drawUploadedSignature(canvas, image);
+    else drawSignatureStrokes(canvas, []);
+  };
+
+  useEffect(() => {
+    redraw(party.strokes || [], drawing.current);
+  }, [party.signature, party.strokes]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const block = (e) => { if (e.cancelable) e.preventDefault(); };
+    canvas.addEventListener("touchstart", block, { passive: false });
+    canvas.addEventListener("touchmove", block, { passive: false });
+    let ro;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => redraw(partyRef.current.strokes || [], drawing.current));
+      ro.observe(canvas);
+    }
+    return () => {
+      canvas.removeEventListener("touchstart", block);
+      canvas.removeEventListener("touchmove", block);
+      if (ro) ro.disconnect();
+    };
+  }, []);
+
+  const pointOf = (e) => {
+    const r = canvasRef.current.getBoundingClientRect();
+    const w = r.width || 1;
+    const h = r.height || 1;
+    const x = Math.min(1, Math.max(0, (e.clientX - r.left) / w));
+    const y = Math.min(1, Math.max(0, (e.clientY - r.top) / h));
+    return [Math.round(x * 10000) / 10000, Math.round(y * 10000) / 10000];
+  };
+
+  const down = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    try { canvasRef.current.setPointerCapture(e.pointerId); } catch (_) {}
+    canvasRef.current.dataset.lastPointer = e.pointerType || "mouse";
+    drawing.current = [pointOf(e)];
+    redraw(partyRef.current.strokes || [], drawing.current);
+  };
+  const move = (e) => {
+    if (!drawing.current) return;
+    e.preventDefault();
+    drawing.current.push(pointOf(e));
+    redraw(partyRef.current.strokes || [], drawing.current);
+  };
+  const up = (e) => {
+    if (!drawing.current) return;
+    if (e && e.preventDefault) e.preventDefault();
+    const stroke = drawing.current;
+    drawing.current = null;
+    if (!stroke.length) return;
+    const current = partyRef.current;
+    redraw([...(current.strokes || []), stroke], null);
+    const png = canvasRef.current.toDataURL("image/png");
+    onChange(commitStroke(current, stroke, png, today()));
+  };
+
+  const undo = () => {
+    const dropped = dropLastStroke(partyRef.current);
+    if (!dropped.changed) return;
+    redraw(dropped.party.strokes, null);
+    const png = dropped.party.strokes.length ? canvasRef.current.toDataURL("image/png") : "";
+    onChange({ ...dropped.party, signature: png });
+  };
+
+  const onFile = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    setFileErr("");
+    try {
+      const url = await compressSignatureFile(file);
+      onChange(importSignature(partyRef.current, url, today()));
+    } catch (err) {
+      setFileErr(err && err.message ? err.message : "Couldn't use that image.");
+    }
+  };
+
+  const ink = !!(party.signature || (party.strokes && party.strokes.length));
+  const uploaded = !!(party.signature && !(party.strokes && party.strokes.length));
+  return (
+    <div>
+      <canvas
+        ref={canvasRef}
+        className="sigpad"
+        role="img"
+        aria-label={label}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+      />
+      <div className="sigactions">
+        <button type="button" className="btn ghost tiny" onClick={undo} disabled={!(party.strokes && party.strokes.length)}>Undo</button>
+        <button type="button" className="btn ghost tiny" onClick={() => onChange(redoParty(partyRef.current))} disabled={!party.redo}>Redo</button>
+        <button type="button" className="btn ghost tiny" onClick={() => { setFileErr(""); onChange(clearParty(partyRef.current)); }} disabled={!ink}>Clear</button>
+        <button type="button" className="btn ghost tiny" onClick={() => fileRef.current && fileRef.current.click()}>{uploaded ? "Replace image" : "Upload signature"}</button>
+        <input
+          ref={fileRef}
+          className="sigfile"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+          aria-label={`Upload a signature image, ${label}`}
+          onChange={onFile}
+        />
+      </div>
+      {fileErr ? <div style={{ fontSize: 12, color: "var(--warn)", marginTop: 6 }}>{fileErr}</div> : null}
+    </div>
+  );
+}
+
+function AgreementSigners({ participant, profile, managers, parties, onChange, storedNote }) {
+  const [addRole, setAddRole] = useState("witness");
+  const update = (next) => onChange(partiesForSave(next));
+  const signed = (parties || []).filter((p) => p.signature);
+  return (
+    <div>
+      <div className="eyebrow" style={{ marginBottom: 8 }}>Signing parties</div>
+      <div style={{ fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 10 }}>
+        The participant and the sole trader are here to start. Add anyone else who needs to sign,
+        such as a nominee or guardian, a plan manager, a support coordinator or a witness.
+        Each person signs with a finger, a mouse or a trackpad, or uploads a PNG or JPG of their signature.
+      </div>
+      {signed.length > 0 && (
+        <div style={{ fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.55, marginBottom: 10 }}>
+          {signed.map((p) => `${p.name || "Unnamed"} (${agreementRoleLabel(p)})${p.signedAt ? `, signed ${fmtDate(p.signedAt)}` : ", signed"}`).join(" · ")}
+        </div>
+      )}
+      {(parties || []).map((party) => (
+        <div key={party.id} data-party-id={party.id} data-party-role={party.role} style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "12px 12px 10px", marginBottom: 10, background: "var(--bg)" }}>
+          <div className="two">
+            <label className="f"><span>Role</span>
+              <select aria-label={`Role for ${party.name || agreementRoleLabel(party)}`} value={party.role} onChange={(e) => {
+                const role = e.target.value;
+                const patch = { role };
+                if (!(party.name || "").trim()) patch.name = suggestedPartyName(role, participant, profile, managers);
+                update(replaceParty(parties, party.id, patchParty(party, patch)));
+              }}>
+                {AGREEMENT_ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+              </select>
+            </label>
+            <label className="f"><span>Name</span>
+              <input aria-label={`Name for ${agreementRoleLabel(party)}`} value={party.name || ""} onChange={(e) => update(replaceParty(parties, party.id, patchParty(party, { name: e.target.value })))} />
+            </label>
+          </div>
+          {party.role === "other" && (
+            <label className="f"><span>Role title</span>
+              <input aria-label="Custom role title" value={party.customRole || ""} placeholder="Advocate, family member…"
+                onChange={(e) => update(replaceParty(parties, party.id, patchParty(party, { role: "other", customRole: e.target.value })))} />
+            </label>
+          )}
+          <label className="f"><span>Date signed</span>
+            <AuDateInput value={party.signedAt} onChange={(v) => update(replaceParty(parties, party.id, patchParty(party, { signedAt: v })))} />
+          </label>
+          <SignaturePad
+            party={party}
+            label={`Signature for ${agreementRoleLabel(party)}${party.name ? ", " + party.name : ""}`}
+            onChange={(next) => update(replaceParty(parties, party.id, next))}
+          />
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginTop: 8, alignItems: "center" }}>
+            <span style={{ fontSize: 11.5, color: party.signature ? "var(--good)" : "var(--tx-3)" }}>
+              {party.signature ? "Signature saved with this agreement" : "Not signed yet"}
+            </span>
+            <button type="button" className="btn ghost tiny" onClick={() => confirmAndRun("this signing party", () => update(removeParty(parties, party.id)))}>Remove</button>
+          </div>
+        </div>
+      ))}
+      {(parties || []).length === 0 && (
+        <div style={{ fontSize: 12.5, color: "var(--tx-3)", marginBottom: 10 }}>No signing parties yet.</div>
+      )}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
+        <label className="f" style={{ marginBottom: 0, flex: "1 1 200px" }}><span>Add a signing party</span>
+          <select aria-label="Role to add" value={addRole} onChange={(e) => setAddRole(e.target.value)}>
+            {AGREEMENT_ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+          </select>
+        </label>
+        <button type="button" className="btn tiny" onClick={() => update(addParty(parties, blankParty({
+          id: "party-" + uid(),
+          role: addRole,
+          name: suggestedPartyName(addRole, participant, profile, managers),
+        })))}>Add</button>
+      </div>
+      {storedNote ? <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.55, marginTop: 8 }}>{storedNote}</div> : null}
+    </div>
+  );
+}
+
 /* ---------------- Agreements ---------------- */
 // Service agreements had been living at the bottom of the participant form,
 // where nobody found them. They carry GST-free status, so they get their own place.
@@ -7310,8 +8033,18 @@ function Agreements({ data, save, open }) {
   const mark = (pt, on) => save({
     ...data,
     participants: data.participants.map((x) => (x.id === pt.id
-      ? { ...x, agreement: on, agreementDate: on && !x.agreementDate ? today() : x.agreementDate }
+      ? {
+          ...x,
+          agreement: on,
+          agreementDate: on && !x.agreementDate ? today() : x.agreementDate,
+          agreementSignedSource: on ? "explicit" : "",
+        }
       : x)),
+  });
+
+  const persistParties = (pt, parties) => save({
+    ...data,
+    participants: data.participants.map((x) => (x.id === pt.id ? withAgreementParties(x, parties) : x)),
   });
 
   const missing = data.participants.filter((x) => !x.agreement);
@@ -7363,6 +8096,15 @@ function Agreements({ data, save, open }) {
               <div style={{ fontSize: 12, color: "var(--tx-3)", marginBottom: 12 }}>Kept: {pt.agreementWhere}</div>
             )}
 
+            <AgreementSigners
+              participant={pt}
+              profile={data.profile}
+              managers={data.managers}
+              parties={resolveAgreementParties(pt, data.profile)}
+              onChange={(parties) => persistParties(pt, parties)}
+              storedNote="Signatures are stored with this agreement on this device, and they are included when you download the PDF."
+            />
+
             <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 14, fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.55, cursor: "pointer" }}>
               <input type="checkbox" style={{ marginTop: 3 }} checked={!!pt.agreementLoadings}
                 onChange={(e) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, agreementLoadings: e.target.checked } : x)) })} />
@@ -7409,8 +8151,7 @@ function ParticipantHistory({ pt, data }) {
 
   const invoices = data.invoices.filter((i) => i.participantId === pt.id && inFY(i.date, fy));
   const invoiced = invoices.reduce((s, i) => s + invTotal(i), 0);
-  const paid = invoices.filter((i) => i.status === "paid").reduce((s, i) => s + invTotal(i), 0);
-  const outstanding = invoiced - paid;
+  const outstanding = invoices.filter(isAwaitingPayment).reduce((s, i) => s + ovBalanceDue(i), 0);
 
   const hasAgreement = !!pt.agreement;
   const reviewDue = pt.agreementReview && pt.agreementReview < today();
@@ -7450,7 +8191,10 @@ function ParticipantHistory({ pt, data }) {
 }
 
 function Directory({ data, save, view, setView, openId, clearOpen, canCreate, onBlocked }) {
+  const fm = React.useContext(FreemiumContext);
   const [edit, setEdit] = useState(null);
+  const agreementPartiesRef = useRef({ id: null, parties: null });
+  const agreementEditKey = useRef("");
   useEffect(() => {
     if (!openId) return;
     const pt = data.participants.find((x) => x.id === openId);
@@ -7465,6 +8209,14 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
   const blankM = { id: "", name: "", contact: "", email: "", phone: "", address: "", abn: "", terms: "14", notes: "" };
 
   const put = (key, rec) => {
+    if (key === "participants" && !rec.id && fm && fm.full === false && !participantGate(data.participants, {}).allowed) {
+      fm.ask("participants");
+      return;
+    }
+    if (key === "managers" && !rec.id && fm && fm.full === false && !managerGate(data.managers, {}).allowed) {
+      fm.ask("managers");
+      return;
+    }
     const list = data[key];
     const next = rec.id ? list.map((x) => (x.id === rec.id ? rec : x)) : [...list, { ...rec, id: uid() }];
     save({ ...data, [key]: next });
@@ -7473,9 +8225,19 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
   const drop = (key, id) => { save({ ...data, [key]: data[key].filter((x) => x.id !== id) }); setEdit(null); };
   const list = view === "participants" ? data.participants : data.managers;
 
+  if (!edit && agreementEditKey.current) {
+    agreementEditKey.current = "";
+    agreementPartiesRef.current = { id: null, parties: null };
+  }
+
   if (edit) {
     const isP = edit._k === "participants";
     const r = edit.rec;
+    const editKey = (edit._k || "") + ":" + (r.id || "new");
+    if (agreementEditKey.current !== editKey) {
+      agreementEditKey.current = editKey;
+      agreementPartiesRef.current = { id: null, parties: null };
+    }
     const set = (patch) => setEdit({ ...edit, rec: { ...r, ...patch } });
     const makeAgreement = async () => {
       setAgErr(""); setAgHint(""); setAgBusy(true);
@@ -7495,11 +8257,16 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
           <div style={{ display: "flex", gap: 8 }}>
             <button className="btn ghost" onClick={() => setEdit(null)}>Cancel</button>
             <button className="btn"
-              onClick={async () => {
-                if (!r.id && !canCreate && !(await onBlocked())) return;
-                put(edit._k, isP
+              onClick={() => {
+                if (!r.id && !canCreate) { onBlocked(); return; }
+                const buf = agreementPartiesRef.current;
+                const base = isP
                   ? { ...r, name: toProperName(r.name), ndisNumber: ndisDigits(r.ndisNumber) }
-                  : { ...r, abn: formatAbn(r.abn) });
+                  : { ...r, abn: formatAbn(r.abn) };
+                const rec = isP && buf && buf.id === (r.id || "") && buf.parties
+                  ? withAgreementParties(base, buf.parties)
+                  : base;
+                put(edit._k, rec);
               }}
               disabled={!r.name || (isP && (r.nonNdis ? (!(r.defaultDescription || "").trim() || !r.defaultRate) : !r.defaultCode)) || (isP && (r.planType === "plan" ? !r.managerId : !r.terms)) ||
                 (isP && !r.nonNdis && !isValidNdisNumber(r.ndisNumber)) ||
@@ -7654,7 +8421,7 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
                     : "Without one your supports may not qualify as GST-free, which can leave you owing 10% you never charged."}
                 </div>
                 <label className="check" style={{ marginBottom: 12 }}>
-                  <input type="checkbox" checked={!!r.agreement} onChange={(e) => set({ agreement: e.target.checked })} />
+                  <input type="checkbox" checked={!!r.agreement} onChange={(e) => set({ agreement: e.target.checked, agreementSignedSource: e.target.checked ? "explicit" : "" })} />
                   <span>Signed agreement in place</span>
                 </label>
                 {r.agreement && (
@@ -7675,6 +8442,23 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
                 {agHint && <div style={{ fontSize: 12, color: "var(--good)", marginTop: 9, lineHeight: 1.55 }}>{agHint}</div>}
                 <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, marginTop: 10 }}>
                   Builds a PDF from the details on this record, a starting point, not legal advice. Read it before you use it.
+                </div>
+                <div style={{ marginTop: 14 }}>
+                  <AgreementSigners
+                    participant={r}
+                    profile={data.profile}
+                    managers={data.managers}
+                    parties={resolveAgreementParties(r, data.profile)}
+                    onChange={(parties) => {
+                      const next = withAgreementParties(r, parties);
+                      agreementPartiesRef.current = { id: r.id || "", parties: next.agreementParties };
+                      set({ agreementParties: next.agreementParties, agreement: next.agreement, agreementDate: next.agreementDate, agreementSignedSource: next.agreementSignedSource });
+                      if (r.id) save({ ...data, participants: data.participants.map((x) => x.id === r.id ? withAgreementParties(x, parties) : x) });
+                    }}
+                    storedNote={r.id
+                      ? "Signatures are stored with this agreement on this device as soon as you sign."
+                      : "Signatures are kept when you save this participant."}
+                  />
                 </div>
               </div>
               <label className="f" style={{ marginBottom: 0 }}><span>Support notes</span>
@@ -7760,7 +8544,11 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
         <div style={{ fontSize: 12.5, color: "var(--tx-3)" }}>
           {list.length} {view === "participants" ? (list.length === 1 ? "participant" : "participants") : (list.length === 1 ? "manager" : "managers")}
         </div>
-        <button className="btn tiny" onClick={() => setEdit({ _k: view, rec: view === "participants" ? blankP : blankM })}>
+        <button className="btn tiny" onClick={() => {
+          if (view === "participants" && fm && fm.full === false && !participantGate(data.participants, {}).allowed) { fm.ask("participants"); return; }
+          if (view === "managers" && fm && fm.full === false && !managerGate(data.managers, {}).allowed) { fm.ask("managers"); return; }
+          setEdit({ _k: view, rec: view === "participants" ? blankP : blankM });
+        }}>
           Add {view === "participants" ? "participant" : "manager"}
         </button>
       </div>
@@ -7822,9 +8610,9 @@ function Expenses({ data, save, m, fy, askClaim, canCreate, onBlocked }) {
   // drift out of sync with the two real inputs.
   const [f, setF] = useState({ date: today(), cat: EXPENSE_CATS[0], desc: "", amount: "", gstAmount: "", businessUsePct: 100 });
   const rows = data.expenses.filter((e) => inFY(e.date, fy));
-  const add = async () => {
+  const add = () => {
     if (!f.amount) return;
-    if (!canCreate && !(await onBlocked())) return;
+    if (!canCreate) { onBlocked(); return; }
     save({ ...data, expenses: [...data.expenses, { ...f, id: uid() }] });
     setF({ date: today(), cat: EXPENSE_CATS[0], desc: "", amount: "", gstAmount: "", businessUsePct: 100 });
   };
@@ -8266,8 +9054,8 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
     setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`); setPick(null);
   };
 
-  const put = async () => {
-    if (!f.id && !canCreate && !(await onBlocked())) return;
+  const put = () => {
+    if (!f.id && !canCreate) { onBlocked(); return; }
     if (shiftConflict(f)) return;
     const isNew = !f.id;
     const rec = f.id ? f : { ...f, id: uid() };
@@ -8591,7 +9379,7 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
             return (
               <div className="row" key={x.id}>
                 <span className="dot" style={{ background: confirm ? "var(--warn)"
-                  : billed ? (billed.status === "paid" ? "var(--good)" : overdue ? "var(--warn)" : "var(--brass)")
+                  : billed ? (isFullyPaid(billed) ? "var(--good)" : overdue ? "var(--warn)" : "var(--brass)")
                   : isBillable(x) ? "var(--brass)" : statusColour(st) }} />
                 <div style={{ flex: 1, minWidth: 0, cursor: "pointer" }} onClick={() => setF({ ...x })}>
                   <div style={{ fontSize: 13.5, fontWeight: 500 }}>{nameOf(x.participantId)}</div>
@@ -8599,11 +9387,13 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
                     {fmtDate(x.date)} · {x.start}–{x.end}
                     {st === "cancelled" ? <span style={{ color: "var(--warn)" }}> · cancelled</span>
                       : confirm ? <span style={{ color: "var(--warn)" }}> · did this go ahead?</span>
-                      : billed ? (billed.status === "paid"
+                      : billed ? (isFullyPaid(billed)
                           ? <span style={{ color: "var(--good)" }}> · paid, invoice #{billed.number}</span>
                           : overdue
                             ? <span style={{ color: "var(--warn)" }}> · overdue, invoice #{billed.number}</span>
-                            : <span style={{ color: "var(--brass)" }}> · invoiced #{billed.number}</span>)
+                            : isPartPaid(billed)
+                              ? <span style={{ color: "var(--brass)" }}> · part paid, invoice #{billed.number}</span>
+                              : <span style={{ color: "var(--brass)" }}> · invoiced #{billed.number}</span>)
                       : isBillable(x) ? <span style={{ color: "var(--brass)" }}> · ready to invoice</span>
                       : st === "scheduled" ? <span style={{ color: "var(--tx-3)" }}> · scheduled</span>
                       : <span style={{ color: "var(--good)" }}> · completed</span>}
@@ -8697,10 +9487,10 @@ function Trips({ data, save, m, fy, canCreate, onBlocked, prefill, onSaved }) {
   // before this field existed have taxDeductible === undefined, treated as
   // deductible by default since that matches how the app already behaved,
   // rather than silently zeroing out real deductions people already had.
-  const put = async () => {
+  const put = () => {
     if (!finalKm || billed) return;
     if (currentTripProblem) return;
-    if (!f.id && !canCreate && !(await onBlocked())) return;
+    if (!f.id && !canCreate) { onBlocked(); return; }
     const isNew = !f.id;
     const wasPrefilled = isNew && prefill && prefill.participantId === f.participantId && prefill.date === f.date;
     const rec = { ...f, km: finalKm, id: f.id || uid() };
@@ -8846,15 +9636,19 @@ function Trips({ data, save, m, fy, canCreate, onBlocked, prefill, onSaved }) {
           const on = tripInvoice(t, data.invoices);
           return (
             <div className="row" key={t.id}>
-              <span className="dot" style={{ background: on ? (on.status === "paid" ? "var(--good)" : "var(--brass)") : t.billable ? "var(--brass)" : "var(--tx-3)" }} />
+              <span className="dot" style={{ background: on ? (isFullyPaid(on) ? "var(--good)" : isOverdue(on) ? "var(--warn)" : "var(--brass)") : t.billable ? "var(--brass)" : "var(--tx-3)" }} />
               <div style={{ flex: 1, minWidth: 0, cursor: on ? "default" : "pointer" }} onClick={() => !on && startEdit(t)}>
                 <div style={{ fontSize: 13.5, fontWeight: 500 }}>{nameOf(t)}</div>
                 <div style={{ fontSize: 11, color: "var(--tx-3)", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                   {fmtDate(t.date)}
                   {!t.billable && " · private"}
-                  {on && (on.status === "paid"
+                  {on && (isFullyPaid(on)
                     ? <span style={{ color: "var(--good)" }}> · paid, invoice #{on.number}</span>
-                    : <span style={{ color: "var(--brass)" }}> · invoiced #{on.number}</span>)}
+                    : isOverdue(on)
+                      ? <span style={{ color: "var(--warn)" }}> · overdue, invoice #{on.number}</span>
+                      : isPartPaid(on)
+                        ? <span style={{ color: "var(--brass)" }}> · part paid, invoice #{on.number}</span>
+                        : <span style={{ color: "var(--brass)" }}> · invoiced #{on.number}</span>)}
                   {!on && t.billable && t.participantId && <span style={{ color: "var(--brass)" }}> · ready to invoice</span>}
                 </div>
               </div>
@@ -8871,6 +9665,7 @@ function Trips({ data, save, m, fy, canCreate, onBlocked, prefill, onSaved }) {
 }
 
 function Notes({ data, save, prefill, onPrefillConsumed }) {
+  const fm = React.useContext(FreemiumContext);
   // One box to speak the shift in your own words, then Tidy this up sorts
   // it into the five sections NDIS's own record-keeping guidance points to
   // (what was done, how the participant took part, how it ties to their
@@ -8931,7 +9726,22 @@ function Notes({ data, save, prefill, onPrefillConsumed }) {
   const cancelEdit = () => { setEditingId(null); setF(blank()); setTidyErr(""); };
 
   const tidy = async () => {
+    if (fm && fm.full === false && !data._demo) { fm.ask("tidyUp"); return; }
     const source = f.tidied ? assembleBody(f) : f.rough;
+    if (!source.trim()) return;
+    if (data._demo) {
+      setF({
+        ...f,
+        tidied: true,
+        supportProvided: source.trim(),
+        participantInvolvement: "Sample only. The participant took part in the support described above.",
+        progress: "Sample only. This organises the note into NDIS compliance sections. It is not a real record and it does not guarantee compliance.",
+        observations: "",
+        followUp: "",
+      });
+      setTidyErr("");
+      return;
+    }
     if (!source.trim()) return;
     setBusy(true); setTidyErr("");
     try {
@@ -8948,13 +9758,13 @@ function Notes({ data, save, prefill, onPrefillConsumed }) {
         setF(next);
       }
     } catch (e) {
-      if (e && e.message === "daily-cap") setTidyErr(`That's today's ${AI_CAPS.tidy} tidy-ups. Your note is saved as written.`);
+      if (e && e.message === "daily-cap") setTidyErr(`That's today's ${AI_CAPS.tidy} NDIS compliance notes. Your note is saved as written.`);
       else {
         console.error(e);
         const msg = e && e.message;
-        setTidyErr(msg === "busy" ? "The tidy-up service is busy. Try again in a moment. Your note is unchanged."
+        setTidyErr(msg === "busy" ? "NDIS compliance notes are busy. Try again in a moment. Your note is unchanged."
           : msg && msg !== "not-configured" && !/^Lookup failed/.test(msg) ? msg
-          : "Couldn't tidy that just now. Your note is unchanged.");
+          : "Couldn't organise that into NDIS compliance sections just now. Your note is unchanged.");
       }
     }
     setBusy(false);
@@ -9054,7 +9864,7 @@ function Notes({ data, save, prefill, onPrefillConsumed }) {
         {!f.tidied ? (
           <label className="f"><span>What happened</span>
             <textarea style={{ minHeight: 130 }} value={f.rough} onChange={(e) => setF({ ...f, rough: e.target.value })}
-              placeholder="Talk about the shift in your own words, however it comes out. Tidy this up sorts it into the right sections for you." />
+              placeholder="Talk about the shift in your own words. Make NDIS compliance notes organises what you wrote into NDIS compliance sections. It does not guarantee compliance." />
           </label>
         ) : (
           <>
@@ -9083,7 +9893,7 @@ function Notes({ data, save, prefill, onPrefillConsumed }) {
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           {AI.enabled() && (
-            <button className="btn ghost" onClick={tidy} disabled={busy || !hasContent(f)}>{busy ? "Writing…" : "Tidy this up"}</button>
+            <button className="btn ghost" onClick={tidy} disabled={busy || !hasContent(f)}>{busy ? "Writing…" : (fm && fm.full === false && !data._demo ? "\u{1F512} Make NDIS compliance notes" : "Make NDIS compliance notes")}</button>
           )}
           <button className="btn" onClick={add} disabled={!hasContent(f)}>{editingId ? "Save changes" : "Save note"}</button>
           {editingId && <button className="btn ghost" onClick={cancelEdit}>Cancel</button>}
@@ -9307,6 +10117,298 @@ function cancellationCheck(scheduled, cancelledOn) {
   };
 }
 
+/* @@AGREEMENT_SIG_START */
+// Signing parties on a service agreement.
+// build-app.mjs inlines this file into app.jsx between the
+// @@AGREEMENT_SIG markers, with the export keywords removed.
+// Any number of parties. A missing list means the participant and the
+// sole trader, and has not been saved yet. An array, including an empty
+// one, is what was saved.
+
+const AGREEMENT_ROLES = [
+  { id: "participant", label: "Participant" },
+  { id: "representative", label: "Participant's representative" },
+  { id: "worker", label: "Sole trader (support worker)" },
+  { id: "nominee", label: "Nominee or guardian" },
+  { id: "planManager", label: "Plan manager" },
+  { id: "coordinator", label: "Support coordinator" },
+  { id: "witness", label: "Witness" },
+  { id: "other", label: "Other" },
+];
+
+const ROLE_IDS = new Set(AGREEMENT_ROLES.map((r) => r.id));
+const MAX_SIG_CHARS = 500000;
+const MAX_STROKES = 80;
+const MAX_POINTS = 2000;
+
+function agreementRoleLabel(party) {
+  if (!party) return "";
+  if (party.role === "other") {
+    const custom = String(party.customRole || "").trim();
+    return custom || "Other";
+  }
+  const hit = AGREEMENT_ROLES.find((r) => r.id === party.role);
+  return hit ? hit.label : "Signatory";
+}
+
+function clamp01(n) {
+  const x = Number(n);
+  if (!Number.isFinite(x)) return 0;
+  return Math.round(Math.min(1, Math.max(0, x)) * 10000) / 10000;
+}
+
+function normaliseStrokes(strokes) {
+  if (!Array.isArray(strokes)) return [];
+  const out = [];
+  for (const stroke of strokes.slice(0, MAX_STROKES)) {
+    if (!Array.isArray(stroke)) continue;
+    const pts = [];
+    for (const p of stroke.slice(0, MAX_POINTS)) {
+      if (Array.isArray(p)) pts.push([clamp01(p[0]), clamp01(p[1])]);
+      else if (p && typeof p === "object") pts.push([clamp01(p.x), clamp01(p.y)]);
+    }
+    if (pts.length) out.push(pts);
+  }
+  return out;
+}
+
+const SIGNATURE_IMAGE_MAX = { width: 640, height: 220 };
+// A stored upload should stay well under this so several parties fit in localStorage.
+const SIGNATURE_UPLOAD_MAX_CHARS = 80000;
+
+function isSignatureImage(value) {
+  if (typeof value !== "string" || value.length > MAX_SIG_CHARS) return false;
+  const png = value.startsWith("data:image/png");
+  const jpeg = value.startsWith("data:image/jpeg");
+  if (!png && !jpeg) return false;
+  const prefix = png ? "data:image/png" : "data:image/jpeg";
+  return value.length > prefix.length + 1;
+}
+
+function signatureImageFormat(value) {
+  if (!isSignatureImage(value)) return "";
+  return value.startsWith("data:image/png") ? "PNG" : "JPEG";
+}
+
+// Fit a photo inside the signature box without enlarging a small image.
+function signatureFit(srcW, srcH, maxW = SIGNATURE_IMAGE_MAX.width, maxH = SIGNATURE_IMAGE_MAX.height) {
+  const w = Number(srcW);
+  const h = Number(srcH);
+  const boxW = Math.max(1, Number(maxW) || SIGNATURE_IMAGE_MAX.width);
+  const boxH = Math.max(1, Number(maxH) || SIGNATURE_IMAGE_MAX.height);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return { width: boxW, height: boxH };
+  const scale = Math.min(1, boxW / w, boxH / h);
+  return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) };
+}
+
+function blankParty({ id, role, name, customRole } = {}) {
+  return {
+    id: id || "",
+    role: ROLE_IDS.has(role) ? role : "other",
+    customRole: role === "other" ? String(customRole || "") : "",
+    name: name || "",
+    signature: "",
+    strokes: [],
+    signedAt: "",
+    redo: null,
+  };
+}
+
+function sanitiseRedo(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const signature = isSignatureImage(raw.signature) ? raw.signature : "";
+  const strokes = normaliseStrokes(raw.strokes);
+  if (!signature && !strokes.length) return null;
+  return {
+    signature,
+    strokes,
+    signedAt: typeof raw.signedAt === "string" ? raw.signedAt.slice(0, 10) : "",
+  };
+}
+
+function sanitiseParty(raw, index) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const role = ROLE_IDS.has(src.role) ? src.role : "other";
+  const id = typeof src.id === "string" && src.id.trim() ? src.id.trim().slice(0, 40) : `party-${index}`;
+  return {
+    id,
+    role,
+    customRole: role === "other" ? String(src.customRole || "").trim().slice(0, 80) : "",
+    name: String(src.name || "").slice(0, 120),
+    signature: isSignatureImage(src.signature) ? src.signature : "",
+    strokes: normaliseStrokes(src.strokes),
+    signedAt: typeof src.signedAt === "string" ? src.signedAt.slice(0, 10) : "",
+    redo: sanitiseRedo(src.redo),
+  };
+}
+
+function defaultAgreementParties(participant, profile) {
+  const pt = participant || {};
+  const prof = profile || {};
+  return [
+    blankParty({ id: "party-participant", role: "participant", name: pt.name || "" }),
+    blankParty({ id: "party-worker", role: "worker", name: prof.name || "" }),
+  ];
+}
+
+// Missing list → the two defaults, not yet stored.
+// A saved array is returned as stored, including when every party was removed.
+function resolveAgreementParties(participant, profile) {
+  const stored = participant && participant.agreementParties;
+  if (!Array.isArray(stored)) return defaultAgreementParties(participant, profile);
+  const seen = new Set();
+  return stored.map((raw, i) => {
+    const party = sanitiseParty(raw, i);
+    if (seen.has(party.id)) party.id = `${party.id}-${i}`.slice(0, 40);
+    seen.add(party.id);
+    return party;
+  });
+}
+
+function partiesForSave(parties) {
+  return resolveAgreementParties({ agreementParties: Array.isArray(parties) ? parties : [] }, {});
+}
+
+function suggestedPartyName(role, participant, profile, managers) {
+  const pt = participant || {};
+  const prof = profile || {};
+  if (role === "participant") return pt.name || "";
+  if (role === "worker") return prof.name || "";
+  if (role === "planManager") {
+    const list = Array.isArray(managers) ? managers : [];
+    const linked = list.find((m) => m && m.id && m.id === pt.managerId);
+    return (linked && linked.name) || "";
+  }
+  return "";
+}
+
+// An uploaded photo replaces whatever was signed before. Strokes are cleared
+// because the picture is the signature. Redo can bring the previous one back.
+function importSignature(party, dataUrl, signedAt) {
+  const p = sanitiseParty(party, 0);
+  if (!isSignatureImage(dataUrl)) return p;
+  const had = !!(p.signature || (p.strokes && p.strokes.length));
+  return {
+    ...p,
+    strokes: [],
+    signature: dataUrl,
+    signedAt: p.signedAt || (typeof signedAt === "string" ? signedAt.slice(0, 10) : ""),
+    redo: had ? { signature: p.signature, strokes: p.strokes, signedAt: p.signedAt } : null,
+  };
+}
+
+function commitStroke(party, stroke, png, signedAt) {
+  const p = sanitiseParty(party, 0);
+  const added = normaliseStrokes([stroke]);
+  if (!added.length) return p;
+  const strokes = normaliseStrokes([...p.strokes, ...added]);
+  return {
+    ...p,
+    strokes,
+    signature: isSignatureImage(png) ? png : p.signature,
+    signedAt: p.signedAt || (typeof signedAt === "string" ? signedAt.slice(0, 10) : ""),
+    redo: null,
+  };
+}
+
+function dropLastStroke(party) {
+  const p = sanitiseParty(party, 0);
+  if (!p.strokes.length) return { changed: false, party: p };
+  const strokes = p.strokes.slice(0, -1);
+  return {
+    changed: true,
+    party: {
+      ...p,
+      strokes,
+      signature: "",
+      signedAt: strokes.length ? p.signedAt : "",
+      redo: { signature: p.signature, strokes: p.strokes, signedAt: p.signedAt },
+    },
+  };
+}
+
+function clearParty(party) {
+  const p = sanitiseParty(party, 0);
+  if (!p.signature && !p.strokes.length) return p;
+  return {
+    ...p,
+    signature: "",
+    strokes: [],
+    signedAt: "",
+    redo: { signature: p.signature, strokes: p.strokes, signedAt: p.signedAt },
+  };
+}
+
+function redoParty(party) {
+  const p = sanitiseParty(party, 0);
+  if (!p.redo) return p;
+  return {
+    ...p,
+    signature: p.redo.signature,
+    strokes: p.redo.strokes,
+    signedAt: p.redo.signedAt || "",
+    redo: null,
+  };
+}
+
+function patchParty(party, patch) {
+  const src = patch && typeof patch === "object" ? patch : {};
+  return sanitiseParty({ ...party, ...src, id: party && party.id, redo: src.redo === undefined ? party && party.redo : src.redo }, 0);
+}
+
+function replaceParty(parties, id, next) {
+  return (Array.isArray(parties) ? parties : []).map((p) => (p.id === id ? sanitiseParty(next, 0) : sanitiseParty(p, 0)));
+}
+
+function removeParty(parties, id) {
+  return (Array.isArray(parties) ? parties : []).filter((p) => p.id !== id).map((p, i) => sanitiseParty(p, i));
+}
+
+function addParty(parties, draft) {
+  const list = Array.isArray(parties) ? parties : [];
+  return [...list.map((p, i) => sanitiseParty(p, i)), sanitiseParty(draft, list.length)];
+}
+
+// The agreement counts as signed from signatures only when both sides have
+// signed: the participant or their representative, and the sole trader.
+// A witness, plan manager, coordinator or other party does not do that alone.
+function requiredPartiesSigned(parties) {
+  const list = Array.isArray(parties) ? parties : [];
+  const participantSide = list.some((p) => (p.role === "participant" || p.role === "representative") && isSignatureImage(p.signature));
+  const worker = list.some((p) => p.role === "worker" && isSignatureImage(p.signature));
+  return participantSide && worker;
+}
+
+// agreementSignedSource "explicit" is the checkbox or Mark as signed.
+// "parties" means the flag was set because the participant and worker had both signed.
+// Removing a required signature clears a parties-sourced flag and leaves an explicit one.
+function agreementStatusFromParties(participant, parties, todayIso) {
+  const clean = partiesForSave(parties);
+  const current = participant && typeof participant === "object" ? participant : {};
+  const complete = requiredPartiesSigned(clean);
+  const dates = clean
+    .filter((p) => isSignatureImage(p.signature) && (p.role === "participant" || p.role === "representative" || p.role === "worker"))
+    .map((p) => p.signedAt)
+    .filter(Boolean)
+    .sort();
+  let agreement = !!current.agreement;
+  let agreementDate = typeof current.agreementDate === "string" ? current.agreementDate : "";
+  let agreementSignedSource = current.agreementSignedSource === "explicit" || current.agreementSignedSource === "parties"
+    ? current.agreementSignedSource
+    : "";
+  if (complete) {
+    agreement = true;
+    if (!agreementDate) agreementDate = dates[0] || (typeof todayIso === "string" ? todayIso : "");
+    if (agreementSignedSource !== "explicit") agreementSignedSource = "parties";
+  } else if (agreementSignedSource === "parties") {
+    agreement = false;
+    agreementDate = "";
+    agreementSignedSource = "";
+  }
+  return { agreementParties: clean, agreement, agreementDate, agreementSignedSource };
+}
+/* @@AGREEMENT_SIG_END */
+
 /* ---------------- service agreement ---------------- */
 // The app already holds everything a basic agreement needs, so it writes the
 // document rather than asking the user to find one. The barrier to having an
@@ -9456,20 +10558,40 @@ async function makeAgreementPDF(pt, profile, r) {
     doc.text(wrapped, L, y); y += wrapped.length * 4.3 + 6;
   });
 
-  // signatures
-  page(52);
+  // signatures — one block per signing party, image plus name and date
+  const sigParties = resolveAgreementParties(pt, profile);
+  page(36);
   y += 4;
   doc.setDrawColor(224, 220, 211).line(L, y, R, y); y += 10;
   doc.setFontSize(8).setTextColor(150, 150, 142);
-  doc.text("SIGNED", L, y); y += 10;
-  [["Support worker", profile.name], ["Participant or representative", pt.name]].forEach(([role, nm]) => {
-    doc.setDrawColor(180, 180, 172).line(L, y, L + 70, y);
-    doc.line(L + 90, y, L + 130, y);
-    y += 4.5;
-    doc.setFontSize(8).setTextColor(130, 130, 122);
-    doc.text(`${role}, ${nm || ""}`, L, y);
-    doc.text("Date", L + 90, y);
-    y += 13;
+  doc.text("SIGNED", L, y); y += 8;
+  sigParties.forEach((party) => {
+    const roleName = agreementRoleLabel(party);
+    const who = doc.splitTextToSize(party.name || "—", 78);
+    page(Math.max(40, who.length * 4 + 36));
+    doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(150, 150, 142);
+    doc.text(String(roleName).toUpperCase(), L, y); y += 5;
+    const sigFormat = signatureImageFormat(party.signature);
+    if (sigFormat) {
+      try {
+        doc.addImage(party.signature, sigFormat, L, y, 62, 22, undefined, "FAST");
+        y += 24;
+      } catch (e) {
+        doc.setDrawColor(180, 180, 172).line(L, y + 14, L + 70, y + 14);
+        y += 18;
+      }
+    } else {
+      doc.setDrawColor(180, 180, 172).line(L, y + 14, L + 70, y + 14);
+      y += 18;
+    }
+    doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(60, 60, 56);
+    doc.text(who, L, y);
+    const signedOn = party.signedAt
+      ? new Date(party.signedAt + "T00:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })
+      : "";
+    doc.setTextColor(90, 90, 84);
+    doc.text(signedOn ? `Date signed  ${signedOn}` : "Date signed  ________________", L + 90, y);
+    y += Math.max(who.length * 4.2, 5) + 8;
   });
 
   doc.setFontSize(7.5).setTextColor(160, 160, 152);
@@ -9582,6 +10704,135 @@ const FAQ = [
 ];
 
 
+// Ten public tutorials on the NDIS SupportFlow channel. Each card offers the
+// video, or the same topics already written in this manual. Lengths and IDs
+// are the "NDIS SupportFlow Tutorial" playlist (PLAmxq9wJKsAg).
+const TUTORIALS = [
+  {
+    n: 1, id: "sXZew6yrAcg", title: "Getting Started", length: "1:56", minutes: 2, section: "Getting started",
+    topics: [
+      { label: "What SupportFlow handles, and what it does not", section: "Getting started", q: "What this app does, and doesn't" },
+      { label: "Five free invoice credits and the Lifetime licence", section: "Getting started", q: "What SupportFlow costs" },
+    ],
+  },
+  {
+    n: 2, id: "oBTxFKBki7M", title: "Install on Android, iPhone, Windows & Mac + Your Details", length: "1:47", minutes: 2, section: "Getting started",
+    topics: [
+      { label: "Install on Android", section: "Getting started", q: "Installing on Android" },
+      { label: "Install on iPhone or iPad", section: "Getting started", q: "Installing on iPhone or iPad" },
+      { label: "Install on a Windows PC", section: "Getting started", q: "Installing on a Windows PC" },
+      { label: "Install on a Mac", section: "Getting started", q: "Installing on a Mac" },
+      { label: "Name, ABN and bank details", section: "Getting started", q: "Setup step 3 – Your details" },
+    ],
+  },
+  {
+    n: 3, id: "FDNGIsgXMqk", title: "Adding a Plan Manager & Setting Payment Terms (NDIS)", length: "1:03", minutes: 1, section: "People",
+    topics: [
+      { label: "Add a plan manager", section: "Getting started", q: "Setup step 4 – Plan managers" },
+      { label: "Company, accounts email, phone, payment terms and who is linked", section: "People", q: "Participants and plan managers" },
+    ],
+  },
+  {
+    n: 4, id: "jW-OcpEeY2A", title: "Adding a Participant, Funding Type & Default Rates (NDIS)", length: "1:13", minutes: 1, section: "People",
+    topics: [
+      { label: "Add a participant, funding type, usual support item and service agreement", section: "Getting started", q: "Setup step 5 – Participants" },
+      { label: "Link their plan manager", section: "People", q: "Participants and plan managers" },
+      { label: "Kilometre rate", text: "Invoices use one travel rate for every participant, under Settings → Support item rates. It is not stored separately on each person. The hourly figure on a participant is the rate for the support item you usually bill them for." },
+    ],
+  },
+  {
+    n: 5, id: "LalRGuYEhNU", title: "Adding a Shift, NDIS Line Items & Price Limits", length: "1:26", minutes: 1, section: "Work",
+    topics: [
+      { label: "Add a shift and the NDIS line item", section: "Work", q: "Adding a shift" },
+      { label: "Evening, night, midnight and public holidays", section: "Work", q: "How the time-of-day rules work" },
+      { label: "Scheduled and completed", section: "Work", q: "Scheduled, completed, cancelled" },
+      { label: "Breaks", text: "There is no break field. Enter the start and finish of the support. SupportFlow works out the hours from those two times." },
+    ],
+  },
+  {
+    n: 6, id: "AgoKAyv3gDM", title: "Logging Travel Kilometres & Writing Shift Notes (NDIS)", length: "1:38", minutes: 2, section: "Work",
+    topics: [
+      { label: "Log kilometres", section: "Work", q: "Logging travel" },
+      { label: "Write a shift note", section: "Work", q: "Shift notes" },
+      { label: "Send a note", section: "Work", q: "Sending a note" },
+    ],
+  },
+  {
+    n: 7, id: "pamrCvBMwX0", title: "Creating an NDIS Invoice, PDF Preview & Payment Tracking", length: "1:39", minutes: 2, section: "Invoicing",
+    topics: [
+      { label: "Create an invoice from unbilled shifts and travel", section: "Invoicing", q: "Creating an invoice" },
+      { label: "Preview the PDF, and Sent, Overdue and Paid", section: "Invoicing", q: "Sending it" },
+      { label: "Invoiced shifts and trips lock", section: "Invoicing", q: "Why billed work locks" },
+    ],
+  },
+  {
+    n: 8, id: "J_risqpSUxk", title: "Logging Expenses, Tax Set-Aside, ATO Claim Check & GST (NDIS)", length: "2:36", minutes: 3, section: "Expenses, tax and GST",
+    topics: [
+      { label: "Log an expense", section: "Expenses, tax and GST", q: "Logging an expense" },
+      { label: "Tax set-aside", section: "Expenses, tax and GST", q: "The set-aside figure" },
+      { label: "Cents per kilometre", section: "Expenses, tax and GST", q: "Your vehicle" },
+      { label: "ATO claim check", section: "Expenses, tax and GST", q: "The deduction checker" },
+      { label: "Accountant pack", section: "Expenses, tax and GST", q: "Accountant pack" },
+      { label: "Starting point for this year", section: "Expenses, tax and GST", q: "Starting point for this year" },
+      { label: "The $75,000 GST threshold", section: "Expenses, tax and GST", q: "The trap" },
+      { label: "Quarterly BAS worksheet", section: "Expenses, tax and GST", q: "Lodging your BAS" },
+    ],
+  },
+  {
+    n: 9, id: "---bKNiLHbw", title: "NDIS Service Agreements & Incident Register Walkthrough", length: "3:11", minutes: 3, section: "People",
+    topics: [
+      { label: "Why a service agreement matters for GST", section: "People", q: "Why service agreements matter" },
+      { label: "Generate a service agreement PDF", section: "People", q: "Letting the app write one" },
+      { label: "Signed date, where it is kept, and the 30-day review", section: "People", q: "Recording and reviewing" },
+      { label: "Record an incident", section: "People", q: "Recording an incident" },
+      { label: "Registered provider prompts and the Commission reference", section: "People", q: "Reportable incident prompts" },
+      { label: "Export the incident register", section: "People", q: "Incident register PDF" },
+    ],
+  },
+  {
+    n: 10, id: "2Qkbfx3qRMs", title: "Backups, PIN Lock & Data Security", length: "3:06", minutes: 3, section: "Your data and security",
+    topics: [
+      { label: "Encrypted backups to Google Drive or OneDrive", section: "Your data and security", q: "Automatic Google Drive backups" },
+      { label: "The backup password", section: "Your data and security", q: "Every backup is encrypted" },
+      { label: "The recovery code", section: "Your data and security", q: "Your recovery code" },
+      { label: "Back up now", section: "Your data and security", q: "Back up now, change account or disconnect" },
+      { label: "Restore a backup", section: "Your data and security", q: "Restoring a backup" },
+      { label: "Move to a new device", section: "Your data and security", q: "Moving to a new phone or PC" },
+      { label: "Restore your licence", section: "Your data and security", q: "What transfers and what does not" },
+      { label: "PIN, fingerprint or face unlock", section: "Your data and security", q: "Setting a PIN and fingerprint unlock" },
+      { label: "Lock now", section: "Your data and security", q: "When the app locks again" },
+      { label: "Privacy and security", section: "Your data and security", q: "Privacy and security" },
+    ],
+  },
+];
+
+function manualDomId(section, q) {
+  return "mq-" + (section + "--" + q).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function TutorialCard({ video, onOpenTopic }) {
+  return (
+    <div className="tutorial" id={"manual-video-" + video.n}>
+      <div className="eyebrow">Video {video.n} · {video.length}</div>
+      <div style={{ fontSize: 14.5, fontWeight: 600, color: "var(--tx)", margin: "3px 0 10px", lineHeight: 1.35 }}>{video.title}</div>
+      <a className="btn tiny" href={"https://www.youtube.com/watch?v=" + video.id} target="_blank" rel="noopener noreferrer"
+        aria-label={"Watch the video (" + video.minutes + " min): " + video.title}>
+        Watch the video ({video.minutes} min) ↗
+      </a>
+      <div style={{ fontSize: 12, color: "var(--tx-3)", margin: "12px 0 2px" }}>Or read these topics</div>
+      <ul>
+        {video.topics.map((t) => (
+          <li key={t.label}>
+            {t.q
+              ? <button type="button" className="tutoriallink" onClick={() => onOpenTopic(t)}>{t.label}</button>
+              : <span><span style={{ fontWeight: 600, color: "var(--tx)" }}>{t.label}.</span> {t.text}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 // The manual, in the app rather than in a file nobody opens. Same accordion
 // pattern as the FAQ so there is one thing to learn, not two.
 const MANUAL = [
@@ -9595,7 +10846,7 @@ const MANUAL = [
       ],
       [
         "What SupportFlow costs",
-        "SupportFlow is a one-off Lifetime licence — no subscription. New accounts start with 5 free invoice credits for 30 days to try the app; one credit is used the first time you preview a new invoice. After the free credits, buy the lifetime licence from the pricing page or via the profile menu. Once you own it, the menu shows Lifetime and invoicing has no limit. Your licence, upgrades and moving to a new phone or PC are covered under Your data and security."
+        "New real accounts include every feature for the first 30 days. After that, SupportFlow stays free for 1 participant, 1 plan manager, and 4 invoices each calendar month. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes lock unless you unlock Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Full is A$99 once. Sample data lets you try every feature first and is replaced when you start setup for real. People who already paid keep full access. Pay once. There is no subscription."
       ],
       [
         "Installing on Android",
@@ -9635,7 +10886,7 @@ const MANUAL = [
       ],
       [
         "Setup step 5 – Participants",
-        "For each person: name, NDIS number, and how their plan is managed. Plan managed means their manager is billed, so link them. Self managed and NDIA managed are billed directly, so they need their own payment terms. Set the item you usually bill them for, so new invoices open on the right code. Set their area, which decides your travel time cap. Setting them up as a private client (not NDIS) is covered under Invoicing."
+        "For each person: name, NDIS number, and how their plan is managed. Plan managed means their manager is billed, so link them. Self managed and NDIA managed are billed directly, so they need their own payment terms. Set the item you usually bill them for, so new invoices open on the right code. The rate beside that item is the published price; change it if yours differs. Tick the service agreement if one is already signed. Set their area, which decides your travel time cap. Setting them up as a private client (not NDIS) is covered under Invoicing."
       ],
       [
         "Red means it still needs you",
@@ -9736,20 +10987,20 @@ const MANUAL = [
     ]
   },
   {
-    "t": "Payment tracker and notifications",
-    "d": "Money → Payment tracker: the optional add-on that chases unpaid invoices.",
+    "t": "Overdue invoice payment tracker and notifications",
+    "d": "Money → Overdue invoice payment tracker: the optional add-on that chases unpaid invoices.",
     "q": [
       [
-        "What the Payment tracker costs",
-        "The Payment tracker (Money → Payment tracker) is optional. Without it, the Payment tracker page shows a short card with an Add Payment tracker button. With it, the page opens on the invoices that need action and shows whether reminders are On or Off. It is A$29 once, on top of Basic. A second device is a separate A$29 add-on, not a tracker price. Premium is A$129 once and includes everything in Basic, a two-device licence and the Payment tracker."
+        "What the overdue invoice payment tracker costs",
+        "Overdue payment reminders are part of Full (A$99 once). On the free version, Money, then Overdue invoice payment tracker, shows a lock and how to unlock them. With Full, the page opens on the invoices that need action and shows whether reminders are On or Off. SMS alerts are not included."
       ],
       [
         "How you are alerted",
-        "When a reminder goes out, you are told in two free ways. Push notifications go to every device where you turned them on. If you leave Also email me ticked in Payment tracker → Settings, you also get a short email at the address you entered there. The payer is never emailed this alert. SupportFlow does not send text messages."
+        "When a reminder goes out, you are told in two free ways. Push notifications go to every device where you turned them on. If you leave Also email me ticked in Overdue invoice payment tracker → Settings, you also get a short email at the address you entered there. The payer is never emailed this alert. SupportFlow does not send text messages."
       ],
       [
         "Turn on push notifications",
-        "Turn them on on each device separately: Payment tracker → Settings → Turn on phone notifications, then Allow. Android: install from Chrome's menu (Install app), open from the icon, sign in, then turn on. Windows or Mac: install from the Chrome or Edge address bar install icon, open the app, sign in, then turn on. iPhone/iPad (iOS 16.4 or later): in Safari tap Share → Add to Home Screen, open SupportFlow from the Home Screen icon, sign in again, then turn on and Allow."
+        "Turn them on on each device separately: Overdue invoice payment tracker → Settings → Turn on phone notifications, then Allow. Android: install from Chrome's menu (Install app), open from the icon, sign in, then turn on. Windows or Mac: install from the Chrome or Edge address bar install icon, open the app, sign in, then turn on. iPhone/iPad (iOS 16.4 or later): in Safari tap Share → Add to Home Screen, open SupportFlow from the Home Screen icon, sign in again, then turn on and Allow."
       ],
       [
         "Notifications not arriving",
@@ -9817,7 +11068,7 @@ const MANUAL = [
     "q": [
       [
         "Participants and plan managers",
-        "People → Participants lists everyone you support; Add participant opens the same form used in setup, and tapping a person opens their record to edit. People → Plan managers is the same for plan management companies, including their payment terms, which set the due date on every invoice. Emails and phone numbers are checked as you type."
+        "People → Participants lists everyone you support; Add participant opens the same form used in setup, and tapping a person opens their record to edit. People → Plan managers is the same for plan management companies, including their payment terms, which set the due date on every invoice. Tap a plan manager to edit the company, accounts email, phone or payment terms. The list shows how many participants are linked to each one. Emails and phone numbers are checked as you type."
       ],
       [
         "The due date is blank",
@@ -9833,7 +11084,7 @@ const MANUAL = [
       ],
       [
         "Letting the app write one",
-        "People → Agreements lists everyone with their agreement status, and Generate one writes the PDF. The PDF is built from what you have already entered, both parties, ABN, NDIS number, plan management, rates, travel and payment terms, plus clauses on cancellations, responsibilities, ending the agreement, GST and complaints, with signature blocks. It is a starting point, not legal advice, so have it looked over before the first one is signed."
+        "People → Agreements lists everyone with their agreement status. Each agreement starts with the participant and the sole trader, and you can add other signing parties such as a nominee, plan manager, support coordinator or witness. Each person signs on screen with a finger, mouse or trackpad, or uploads a PNG or JPG of a signature they already have. Download writes the PDF from what you have already entered, including those signatures with the signer's name and the date signed, plus ABN, NDIS number, plan management, rates, travel, payment terms, and clauses on cancellations, responsibilities, ending the agreement, GST and complaints. It is a starting point, not legal advice, so have it looked over before the first one is signed."
       ],
       [
         "Recording and reviewing",
@@ -9849,7 +11100,7 @@ const MANUAL = [
       ],
       [
         "Reportable incident prompts",
-        "For a registered provider, SupportFlow flags the common NDIS Commission reportable-incident categories. Most are shown as a 24-hour notification timeframe from when the provider became aware. An unauthorised restrictive practice is shown as five business days, with a stronger 24-hour warning when harm is recorded. These are prompts, not a legal determination — check the current Commission guidance and submit through the official portal."
+        "For a registered provider, SupportFlow flags the common NDIS Commission reportable-incident categories. Most are shown as a 24-hour notification timeframe from when the provider became aware. An unauthorised restrictive practice is shown as five business days, with a stronger 24-hour warning when harm is recorded. These are prompts, not a legal determination — check the current Commission guidance and submit through the official portal. If you have made that notification, record it on the incident and keep the Commission reference. SupportFlow does not send the report."
       ],
       [
         "SupportFlow does not report for you",
@@ -9911,7 +11162,7 @@ const MANUAL = [
       ],
       [
         "Your licence: plans, upgrades and restoring",
-        "Basic (A$79) covers one device. A second device is a separate A$29 add-on and the Payment tracker is a separate A$29 add-on; Premium (A$129) includes both for people buying for the first time. There is no subscription. Settings → Licence & devices shows your plan. To add a second device or the tracker, use the Upgrade button on your plan (sign in with the Google account you bought with); you pay through Stripe and it applies automatically. On a new device, tap Already have a licence on another device? and enter your checkout email, so you are never asked to pay twice. Your records are never part of the licence: they stay on your device."
+        "Full is A$99 once. It includes unlimited participants, plan managers and invoices, two devices, overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. People who already paid keep full access. There is no subscription. Settings, then Licence and devices, shows your plan. On a new device, tap Already have a licence on another device? and enter your checkout email, so you are never asked to pay twice. Your records are never part of the licence: they stay on your device."
       ],
       [
         "Where things are in Settings",
@@ -10394,7 +11645,32 @@ function Help({ data, initialView = "manual" }) {
     setOpen(null);
   }, [initialView]);
   const [query, setQuery] = useState("");
+  const [pendingScroll, setPendingScroll] = useState(null);
   const set = view === "manual" ? MANUAL : FAQ;
+
+  useEffect(() => {
+    if (!pendingScroll) return;
+    let tries = 0;
+    let timer;
+    const go = () => {
+      const el = document.getElementById(pendingScroll);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        setPendingScroll(null);
+        return;
+      }
+      if (tries++ < 10) timer = setTimeout(go, 40);
+    };
+    go();
+    return () => clearTimeout(timer);
+  }, [pendingScroll, open, view, query]);
+
+  const openTopic = (topic) => {
+    setQuery("");
+    setView("manual");
+    setOpen("section:" + topic.section + ":" + topic.q);
+    setPendingScroll(manualDomId(topic.section, topic.q));
+  };
 
   const searchResults = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -10458,7 +11734,7 @@ function Help({ data, initialView = "manual" }) {
       ) : (
       <>
       <div className="tabnav" style={{ marginTop: 6 }}>
-        {[["manual", "How it works"], ["faq", "Questions"], ["sources", "Sources"], ["support", "Support"]].filter(([k]) => !(TEST_MODE && k === "support")).map(([k, l]) => (
+        {[["manual", "How it works"], ["faq", "Questions"], ["sources", "Sources"], ["support", "Support"]].map(([k, l]) => (
           <button key={k} data-on={view === k ? 1 : 0} onClick={() => { setView(k); setOpen(null); }}>{l}</button>
         ))}
       </div>
@@ -10467,7 +11743,7 @@ function Help({ data, initialView = "manual" }) {
         <div style={{ margin: "18px 0 8px" }}>
           <div className="disp" style={{ fontSize: 20, marginBottom: 5 }}>User manual</div>
           <div style={{ fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.55 }}>
-            Everything you need to set up and use SupportFlow.
+            Everything you need to set up and use SupportFlow. Where a part of the manual has a video, that part has one watch link, or you can read it here.
           </div>
         </div>
       ) : view !== "support" ? (
@@ -10527,11 +11803,14 @@ function Help({ data, initialView = "manual" }) {
               {sec.d && <div style={{ fontSize: 12, color: "var(--tx-2)", fontWeight: 500, marginTop: 5, lineHeight: 1.55 }}>{sec.d}</div>}
             </div>
           )}
+          {view === "manual" && TUTORIALS.filter((v) => v.section === sec.t).map((v) => (
+            <TutorialCard key={v.n} video={v} onOpenTopic={openTopic} />
+          ))}
           {sectionOn && sec.q.map(([q, a]) => {
             const id = view === "manual" ? sectionId + ":" + q : (sec.g || sec.t) + q;
             const on = open === id;
             return (
-              <div key={q} style={{ borderBottom: "1px solid var(--line-2)" }}>
+              <div key={q} id={view === "manual" ? manualDomId(sec.t, q) : undefined} className={view === "manual" ? "manualq" : undefined} style={{ borderBottom: "1px solid var(--line-2)" }}>
                 <button
                   onClick={() => setOpen(on ? (view === "manual" ? sectionId : null) : id)}
                   style={{ width: "100%", textAlign: "left", background: "none", border: 0, padding: "14px 0",
@@ -11215,12 +12494,13 @@ async function fetchOneDriveFile(id) {
 }
 
 function GoogleDriveSetup({ onConnected }) {
+  const fm = React.useContext(FreemiumContext);
   const [busy,setBusy]=useState(""), [msg,setMsg]=useState(""), [err,setErr]=useState("");
   const [odReady,setOdReady]=useState(false);
   const connected=cloudBackupConnected();
   useEffect(()=>{ let gone=false; oneDriveClientId().then(()=>{ if(!gone) setOdReady(true); }).catch(()=>{}); return()=>{gone=true;}; },[]);
-  const connectGoogle=async()=>{setBusy("google");setErr("");setMsg("");try{await requestGoogleDriveToken("consent");setPref("google");setMsg("Google Drive connected ✓");onConnected&&onConnected();}catch(e){setErr(e.message==="google-drive-not-configured"?"Google Drive is not configured for this SupportFlow deployment yet.":"Couldn't connect Google Drive. Try again.");}finally{setBusy("");}};
-  const connectOd=async()=>{setBusy("onedrive");setErr("");setMsg("");try{await connectOneDrive();setMsg("OneDrive connected ✓");onConnected&&onConnected();}catch(e){setErr(e.message==="onedrive-popup-blocked"?"Your browser blocked the sign-in window. Allow pop-ups for SupportFlow and try again.":"Couldn't connect OneDrive. Try again.");}finally{setBusy("");}};
+  const connectGoogle=async()=>{ if (fm && fm.full === false) { fm.ask("encryptedBackups"); return; } setBusy("google");setErr("");setMsg("");try{await requestGoogleDriveToken("consent");setPref("google");setMsg("Google Drive connected ✓");onConnected&&onConnected();}catch(e){setErr(e.message==="google-drive-not-configured"?"Google Drive is not configured for this SupportFlow deployment yet.":"Couldn't connect Google Drive. Try again.");}finally{setBusy("");}};
+  const connectOd=async()=>{ if (fm && fm.full === false) { fm.ask("encryptedBackups"); return; } setBusy("onedrive");setErr("");setMsg("");try{await connectOneDrive();setMsg("OneDrive connected ✓");onConnected&&onConnected();}catch(e){setErr(e.message==="onedrive-popup-blocked"?"Your browser blocked the sign-in window. Allow pop-ups for SupportFlow and try again.":"Couldn't connect OneDrive. Try again.");}finally{setBusy("");}};
   return <div style={{background:"var(--bg)",border:"1px solid var(--line)",borderRadius:10,padding:"15px 16px",marginBottom:12}}>
     <div className="eyebrow" style={{marginBottom:8}}>Backup location</div>
     <div style={{fontSize:12.5,color:"var(--tx-2)",lineHeight:1.6,marginBottom:12}}>Choose where your encrypted backups are kept. SupportFlow only uploads encrypted backup files that it creates. It does not get broad access to your cloud storage.</div>
@@ -11311,6 +12591,7 @@ function BackupPasswordSetup({ data, save, onReady }) {
 }
 
 function BackupPanel({ data, save, open, onToggle }) {
+  const fm = React.useContext(FreemiumContext);
   // Same pattern as LockPanel: no onToggle means "always fully shown,
   // not collapsible" -- that's how Onboarding uses this, right after the
   // PIN gate, before Settings' collapsible version exists at all.
@@ -11360,6 +12641,7 @@ function BackupPanel({ data, save, open, onToggle }) {
 
   // ---- creating a backup: always encrypted with the saved backup master key ----
   const startBackup = async () => {
+    if (fm && fm.full === false) { fm.ask("encryptedBackups"); return; }
     if (backupLockRef.current) return;
     setErr(""); setMsg(""); setBackupFailed(false);
     if (!hasBackupMasterKey()) { setMode("setpass"); return; }

@@ -43,7 +43,7 @@ async function config(req) {
     staleDays: 21,
     leaseDays: 7,
     plans: [
-      { id: "one", plan: 1, name: "Basic", priceAud: PRODUCTS.one.amount },
+      { id: "full", plan: 2, name: "Full", priceAud: 99, wasAud: 129 },
     ],
     upgradeAud: PRODUCTS.upgrade.amount,
   });
@@ -71,8 +71,17 @@ function deviceArgs(body) {
   return { deviceId: deviceId.toLowerCase(), label: cleanLabel(body?.label), legacyRef: isUuid(body?.legacyRef) ? body.legacyRef : null };
 }
 
+async function paidFull(sub) {
+  try {
+    const lic = await getLicence(sub);
+    return !!(lic && lic.status === "active" && Number(lic.plan) >= 1);
+  } catch { return false; }
+}
 async function stateFor(session, dev, extra = {}) {
-  if (!(await enforcedFor(session.email))) return json({ state: "disabled", ...(extra.session ? { session: extra.session, account: { email: session.email, name: session.name } } : {}) });
+  if (!(await enforcedFor(session.email))) {
+    const full = await paidFull(session.sub);
+    return json({ state: "disabled", full, ...(extra.session ? { session: extra.session, account: { email: session.email, name: session.name } } : {}) });
+  }
   const result = await evaluate({ sub: session.sub, email: session.email, emailVerified: session.ev === true, ...dev });
   // Re-issue the session when it's past halfway, so an app in daily use never
   // has to bounce through Google again.

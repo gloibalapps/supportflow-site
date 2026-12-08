@@ -6,22 +6,22 @@
 <title>NDIS Invoicing App for Support Workers | SupportFlow</title>
 <link rel="manifest" href="./manifest.webmanifest" />
 <meta name="theme-color" content="#12140E" />
-<meta name="description" content="From shift to invoice: NDIS invoices with item codes, kilometres, notes and late-payment reminders. Offline, private, one-off A$79. Try 5 invoices free." />
+<meta name="description" content="From shift to invoice: NDIS invoices with item codes, kilometres, notes and payment reminders. Offline and private. Free forever, or Full for A$99 once." />
 <link rel="canonical" href="https://supportflow.work/" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="SupportFlow™" />
 <meta property="og:title" content="NDIS Invoicing App for Support Workers | SupportFlow" />
-<meta property="og:description" content="From shift to invoice: NDIS invoices with item codes, kilometres, notes and late-payment reminders. Offline, private, one-off A$79. Try 5 invoices free." />
+<meta property="og:description" content="From shift to invoice: NDIS invoices with item codes, kilometres, notes and payment reminders. Offline and private. Free forever, or Full for A$99 once." />
 <meta property="og:url" content="https://supportflow.work/" />
 <meta property="og:locale" content="en_AU" />
 <meta property="og:image" content="https://supportflow.work/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="SupportFlow — NDIS invoicing app for independent Australian support workers" />
+<meta property="og:image:alt" content="SupportFlow, NDIS invoicing app for independent Australian support workers" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="NDIS Invoicing App for Support Workers | SupportFlow" />
-<meta name="twitter:description" content="From shift to invoice: NDIS invoices with item codes, kilometres, notes and late-payment reminders. Offline, private, one-off A$79. Try 5 invoices free." />
+<meta name="twitter:description" content="From shift to invoice: NDIS invoices with item codes, kilometres, notes and payment reminders. Offline and private. Free forever, or Full for A$99 once." />
 <meta name="twitter:image" content="https://supportflow.work/og-image.png" />
 <script type="application/ld+json">
 {
@@ -48,53 +48,14 @@
       "url": "https://supportflow.work/",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "description": "From shift to invoice: NDIS invoices with item codes, kilometres, notes and late-payment reminders for independent Australian support workers. Offline and private. One-off from A$79. Try 5 invoices free.",
+      "description": "From shift to invoice: NDIS invoices with item codes, kilometres, notes and payment reminders for independent Australian support workers. Offline and private. Free forever, or Full for A$99 once.",
       "audience": {
         "@type": "Audience",
         "audienceType": "Independent Australian NDIS support workers"
       },
-      "isAccessibleForFree": false,
-        "offers": [{ "@type": "Offer", "name": "Basic", "price": "79.00", "priceCurrency": "AUD", "description": "Basic, one device, one-off payment" }, { "@type": "Offer", "name": "Premium", "price": "129.00", "priceCurrency": "AUD", "description": "Premium, two devices and payment tracker, one-off." }],
+      "isAccessibleForFree": true,
+        "offers": [{ "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "AUD", "description": "Free forever after the first month. The first month includes every feature. Then 1 participant, 1 plan manager, and 4 invoices each calendar month. Reminders, backups, tax and expense reports, and NDIS compliance notes lock after the first month." }, { "@type": "Offer", "name": "Full", "price": "99.00", "priceCurrency": "AUD", "description": "Full is A$99, paid once. Everything is included: unlimited participants and plan managers, two devices, overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes." }],
       "inLanguage": "en-AU"
-    }
-,
-    {
-      "@type": "FAQPage",
-      "@id": "https://supportflow.work/#faq",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Is my participant information private?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Your records stay on your device by default and are not stored in a central SupportFlow database."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What happens if I lose or change my phone?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Your records live on that device only. If you've backed up, an encrypted file with a passphrase only you know, you restore it on a new device and you're back. If you haven't backed up, that data is genuinely gone, the same as any other file on a lost phone."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Does it work without internet?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Once you've opened it successfully one time, the core app keeps working with no connection at all. A few features that genuinely need the internet, like sending an email or the optional deduction checker, wait until you're back online."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I get started?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Open SupportFlow and try 5 free invoices for 30 days, no card needed. Then complete the setup for your business, passcode and encrypted backup."
-          }
-        }
-      ]
     }
   ]
 }
@@ -105,6 +66,7 @@
 <meta name="apple-mobile-web-app-title" content="SupportFlow" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="icon" href="./icon-192.png" />
+<script>(function(){var t=null;try{t=localStorage.getItem("sf-site-theme")}catch(e){}var l=t?t==="light":(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(l)document.documentElement.setAttribute("data-theme","light")})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -122,11 +84,12 @@
     --good:#5E9E77;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
   body{
     background:var(--ink);color:var(--paper);
     font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;
     -webkit-font-smoothing:antialiased;overflow-x:hidden;
+    padding-bottom:calc(76px + env(safe-area-inset-bottom));
   }
   a{color:inherit}
 
@@ -147,6 +110,42 @@
      header's real rendered height (padding + content), kept in one place
      so the mobile media query below only needs to adjust it, not redefine it. */
   .hero{padding-top:calc(clamp(20px,3.6vw,40px) + 72px)}
+  .topacts{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .tb-btn{width:32px;height:32px;border-radius:50%;border:1px solid #30312B;background:#1C1E17;color:#C9C9C2;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;text-decoration:none;transition:all .18s ease;font-family:inherit}
+  .tb-help{font-family:'Fraunces',serif;font-size:15px;font-weight:600}
+  .tb-btn:hover{border-color:#C8913A;color:#E0A83F}
+  .tb-menuwrap{position:relative}
+  .tb-menubtn{width:36px;height:36px;border-radius:8px;border:0;background:transparent;color:#C9C9C2;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .tb-menubtn:hover,.tb-menubtn[aria-expanded="true"]{background:#1C1E17}
+  .tb-menu{position:absolute;top:46px;right:0;min-width:210px;background:#1C1E17;border:1px solid #30312B;border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.45);z-index:1001}
+  .tb-menu[hidden]{display:none}
+  .tb-menu a{display:block;padding:11px 14px;border-radius:8px;color:#C9C9C2;text-decoration:none;font-size:14px}
+  .tb-menu a b{color:#E0A83F;font-weight:600}
+  .tb-menu a:hover{background:#24261E;color:#F5F3EC}
+
+  /* ============ light theme (toggled by the moon button) ============ */
+  html[data-theme="light"]{
+    --ink:#F4F2EC;--ink-2:#FAF9F6;--ink-3:#F0EEE7;
+    --paper:#1A1B18;--muted:#5A5D54;--muted-2:#6B6E64;
+    --line:#DDDAD1;--brass-lift:#9C6F2B;--good:#3F7D57;
+    color-scheme:light}
+  html[data-theme="light"] .hero > .mast{background:rgba(244,242,236,.88)}
+  html[data-theme="light"] .wash{background:radial-gradient(85% 60% at 50% 44%, rgba(200,145,58,.12), transparent 66%)}
+  html[data-theme="light"] .wordmark{color:#1A1B18}
+  html[data-theme="light"] .wm-fy{color:#6B6E64}
+  html[data-theme="light"] .tb-btn{background:#FAF9F6;border-color:#DDDAD1;color:#4A4D45}
+  html[data-theme="light"] .tb-menubtn{color:#4A4D45}
+  html[data-theme="light"] .tb-menubtn:hover,html[data-theme="light"] .tb-menubtn[aria-expanded="true"]{background:#EEECE5}
+  html[data-theme="light"] .tb-menu{background:#FAF9F6;border-color:#DDDAD1;box-shadow:0 18px 40px rgba(26,27,24,.14)}
+  html[data-theme="light"] .tb-menu a{color:#4A4D45}
+  html[data-theme="light"] .tb-menu a:hover{background:#F0EEE7;color:#1A1B18}
+  html[data-theme="light"] .btn:hover{background:#D49C45}
+  html[data-theme="light"] .sample-invoice img,html[data-theme="light"] .shot img{box-shadow:0 14px 40px rgba(26,27,24,.16)!important}
+  html[data-theme="light"] .install{background:rgba(250,249,246,.98);box-shadow:0 18px 50px rgba(26,27,24,.18)}
+  html[data-theme="light"] .kicker,html[data-theme="light"] .plan .name{color:#8A5F22}
+  html[data-theme="light"] .tb-theme .ic-moon{display:none}
+  .tb-theme .ic-sun{display:none}
+  html[data-theme="light"] .tb-theme .ic-sun{display:block}
   .mastnav{display:flex;align-items:center;gap:22px}
   .mastnav .navlink{font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:none;transition:color .18s}
   .mastnav .navlink:hover{color:var(--paper)}
@@ -154,7 +153,8 @@
   .brand{display:flex;align-items:center;gap:11px}
   .seal-img{width:32px;height:32px;border-radius:9px;display:block;box-shadow:0 0 0 1px rgba(224,168,63,.25),0 6px 22px rgba(200,145,58,.22)}
   .seal{width:32px;height:32px;border-radius:9px;background:linear-gradient(148deg,var(--brass-lift),var(--brass));display:grid;place-items:center;font-family:'Fraunces',serif;font-size:16px;color:#14150F;box-shadow:0 0 0 1px rgba(224,168,63,.25),0 6px 22px rgba(200,145,58,.22)}
-  .wordmark{font-size:12.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .wordmark{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:19px;line-height:1.1;letter-spacing:-.02em;color:#F5F3EC;white-space:nowrap}
+  .wm-fy{font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:#A8A89F;margin-top:2px}
   .navlink{font-size:13.5px;color:var(--muted);text-decoration:none;transition:color .16s}
   .navlink:hover{color:var(--brass-lift)}
 
@@ -298,6 +298,19 @@
   .install .x{background:none;border:0;color:var(--muted-2);font-size:20px;
     cursor:pointer;padding:4px 8px;line-height:1;font-family:inherit}
 
+  .to-top{position:fixed;z-index:55;right:max(16px,env(safe-area-inset-right));
+    bottom:max(16px,env(safe-area-inset-bottom));
+    width:48px;height:48px;min-width:44px;min-height:44px;padding:0;border-radius:50%;
+    border:1px solid var(--line);background:var(--ink-2);color:var(--paper);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;
+    box-shadow:0 10px 28px rgba(0,0,0,.28);
+    transition:bottom .2s ease,border-color .16s ease,color .16s ease}
+  html[data-theme="light"] .to-top{box-shadow:0 10px 28px rgba(26,27,24,.16)}
+  .to-top:hover{border-color:var(--brass);color:var(--brass-lift)}
+  .to-top:focus-visible{outline:2px solid var(--brass-lift);outline-offset:3px}
+  .to-top[hidden]{display:none}
+  .to-top.lift{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 72px)}
+
 
   /* ============ product / feature sections ============ */
   .sec{padding:clamp(60px,8vw,110px) clamp(20px,3.6vw,40px);max-width:1120px;margin:0 auto}
@@ -309,16 +322,28 @@
   .showcase{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,5vw,64px);
     align-items:center;margin-bottom:clamp(52px,7vw,92px)}
   .showcase:nth-child(even) .showcase-text{order:2}
-  .showcase h3{font-family:'Fraunces',Georgia,serif;font-weight:400;
+  .showcase h2,.showcase h3{font-family:'Fraunces',Georgia,serif;font-weight:400;
     font-size:clamp(23px,3vw,32px);line-height:1.15;letter-spacing:-.02em;margin-bottom:12px}
+  .showcase.flip .showcase-text{order:2}
+  .sec > .showcase:last-child{margin-bottom:0}
   .showcase p{color:var(--muted);font-size:clamp(14px,1.6vw,16px);line-height:1.7;max-width:38ch}
 
+  @media (max-width:820px){
+    .sample-invoice{margin-bottom:64px!important}
+    .sample-invoice .si-h{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:clamp(23px,3vw,32px);line-height:1.15;letter-spacing:-.02em;margin-bottom:12px!important}
+    .sample-invoice .si-a{display:block!important;margin:0 -12px}
+    .sample-invoice .si-img{max-width:none!important;width:100%!important;border-radius:8px!important}
+    .sample-invoice .si-link{margin-top:16px!important}
+  }
   /* screenshot frame — a phone-shaped slot the real capture drops into */
   .shot{position:relative;border-radius:26px;overflow:hidden;
     background:linear-gradient(168deg,var(--ink-3),var(--ink-2));
     border:1px solid var(--line);aspect-ratio:9/16;max-width:300px;width:100%;
     margin:0 auto;box-shadow:0 26px 70px rgba(0,0,0,.5)}
   .shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+  .shot img.shot-l{display:none}
+  html[data-theme="light"] .shot img.shot-d{display:none}
+  html[data-theme="light"] .shot img.shot-l{display:block}
   .shot .slot{position:absolute;inset:0;display:flex;flex-direction:column;
     justify-content:center;align-items:center;text-align:center;
     padding:24px;color:var(--muted-2);font-size:12px;line-height:1.7}
@@ -353,7 +378,7 @@
 
   @media (max-width:820px){
     .showcase{grid-template-columns:1fr;gap:26px}
-    .showcase:nth-child(even) .showcase-text{order:0}
+    .showcase:nth-child(even) .showcase-text,.showcase.flip .showcase-text{order:0}
     .showcase p{max-width:none}
     .link:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-6px;
       transform:translateX(-50%)}
@@ -384,6 +409,7 @@
     .rise,.mast,.strip{animation:none;opacity:1;transform:none}
     h1 .ch{animation:none;opacity:1;transform:none;filter:none}
     html{scroll-behavior:auto}
+    .to-top{transition:none}
   }
 
   .hero-features{font-size:14.5px;color:var(--muted);letter-spacing:.01em;line-height:1.7;max-width:48ch;margin:0 auto}
@@ -425,106 +451,56 @@
 <section class="hero">
   <div class="wash"></div>
   <header class="mast">
-    <div class="brand"><img class="seal-img" src="/logo-tile-512.png" width="32" height="32" alt="" aria-hidden="true"><div class="wordmark">SupportFlow</div></div>
-    <nav class="mastnav"><a class="navlink" href="./ndis-support-worker-invoice-template">Invoice Guide</a><a class="navlink" href="./ndis-support-worker-progress-notes">Notes Guide</a><a class="navlink" href="./pricing.html">Pricing</a><a class="btn navcta" href="./app">Open App</a></nav>
+    <div class="brand"><img class="seal-img" src="/logo-tile-512.png" width="32" height="32" alt="" aria-hidden="true"><div class="wm"><div class="wordmark">SupportFlow</div><div class="wm-fy" id="wm-fy">2026–27</div></div></div>
+    <div class="topacts">
+      <button type="button" class="tb-btn tb-theme" id="tb-theme" aria-label="Dark mode. Switch to light mode" title="Switch to light mode"><svg class="ic-moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#8EA0B4" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="#C8913A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="#E0A83F" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+      <a class="tb-btn tb-help" href="#trust" aria-label="Privacy and your records" title="Privacy and your records">?</a>
+      <div class="tb-menuwrap">
+        <button type="button" class="tb-menubtn" id="tb-menubtn" aria-label="Menu" aria-expanded="false" aria-controls="tb-menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <nav class="tb-menu" id="tb-menu" hidden>
+          <a href="./app"><b>Open App</b></a>
+          <a href="./ndis-support-worker-invoice-template">Invoice Guide</a>
+          <a href="./ndis-support-worker-progress-notes">Notes Guide</a>
+          <a href="./pricing.html">Pricing</a>
+        </nav>
+      </div>
+    </div>
   </header>
+  <script>(function(){var b=document.getElementById("tb-theme"),r=document.documentElement,m=document.querySelector('meta[name="theme-color"]');function apply(l){if(l)r.setAttribute("data-theme","light");else r.removeAttribute("data-theme");if(b){b.setAttribute("aria-label",l?"Light mode. Switch to dark mode":"Dark mode. Switch to light mode");b.title=l?"Switch to dark mode":"Switch to light mode";}if(m)m.setAttribute("content",l?"#F4F2EC":"#12140E");}apply(r.getAttribute("data-theme")==="light");if(b)b.addEventListener("click",function(){var l=r.getAttribute("data-theme")!=="light";apply(l);try{localStorage.setItem("sf-site-theme",l?"light":"dark")}catch(e){}});if(window.matchMedia){var q=matchMedia("(prefers-color-scheme: light)"),f=function(e){var t=null;try{t=localStorage.getItem("sf-site-theme")}catch(x){}if(!t)apply(e.matches)};if(q.addEventListener)q.addEventListener("change",f);else if(q.addListener)q.addListener(f);}})();</script>
+  <script>(function(){var b=document.getElementById("tb-menubtn"),m=document.getElementById("tb-menu");if(!b||!m)return;function set(o){m.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false");}b.addEventListener("click",function(e){e.stopPropagation();set(m.hidden);});document.addEventListener("click",function(e){if(!m.hidden&&!m.contains(e.target))set(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});})();</script>
+  <script>(function(){var d=new Date(),y=d.getMonth()>=6?d.getFullYear():d.getFullYear()-1,e=document.getElementById("wm-fy");if(e)e.textContent=y+"\u2013"+String(y+1).slice(2);})();</script>
   <main id="main-content" class="block">
     <div class="kicker rise">For independent support workers</div>
-    <h1 id="title" class="rise" aria-label="From shift to invoice: the NDIS invoicing app for independent support workers"><span class="line">From shift</span><span class="line">to invoice</span><span class="h1-kicker">the NDIS invoicing app for independent support workers</span></h1>
-    <div class="hero-features rise">Shifts &bull; Kilometres &bull; Notes &bull; Invoices &bull; Tax &bull; Overdue payment tracker &bull; Expenses</div>
-    <div class="actions rise"><a class="btn" href="./app">Try 5 free invoices</a></div>
-    <p class="try-free rise">Includes five invoices for 30 days, no payment required</p>
-    <p class="rise"><a class="how-link" href="#follow-ups">See how follow-ups work</a></p>
+    <h1 id="title" class="rise" aria-label="From shift to invoice: the NDIS invoicing app for independent support workers"><span class="line">From shift</span> <span class="line">to invoice</span> <span class="h1-kicker">the NDIS invoicing app for independent support workers</span></h1>
+    <div class="hero-features rise">Shifts &bull; Kilometres &bull; Notes &bull; Invoices &bull; Tax &bull; Payment follow-ups &bull; Expenses</div>
+    <div class="actions rise"><a class="btn" href="./app">Start free</a></div>
+    <p class="try-free rise">Your first month includes everything. Then stay free with 1 participant, 1 plan manager, and 4 invoices a month, or unlock everything for A$99, once.</p>
+    <nav class="jumps rise" aria-label="Jump to a section">
+      <span class="jumps-lead">Jump to:</span>
+      <div class="jumps-row" id="jump-to">
+        <a href="#guided">Getting started</a><span class="jumps-sep" aria-hidden="true">·</span>
+        <a href="#travel">Travel</a><span class="jumps-sep" aria-hidden="true">·</span>
+        <a href="#invoices">Invoices</a><span class="jumps-sep" aria-hidden="true">·</span>
+        <a href="#follow-ups">Payment reminders</a><span class="jumps-sep" aria-hidden="true">·</span>
+        <a href="#tax">Tax</a><span class="jumps-sep" aria-hidden="true">·</span>
+        <a href="#plans">Pricing</a>
+      </div>
+    </nav>
   </main>
 </section>
 
-<section id="follow-ups" class="follow-ups" aria-labelledby="follow-ups-title">
-  <style>
+<style>
     .tracker-sub{max-width:620px;margin:10px auto 0;color:var(--muted);font-size:16px;line-height:1.55}
-    .how-link{color:var(--brass-lift);font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
-    .follow-ups{max-width:980px;margin:0 auto;padding:36px 20px 8px;text-align:center}
-    .follow-ups h2{margin:0 0 18px}
-    .follow-ups .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;list-style:none;padding:0;margin:0}
-    .follow-ups .steps li{border:1px solid var(--line);border-radius:16px;padding:18px 16px;text-align:center}
-    .follow-ups .day{font-family:'Fraunces',Georgia,serif;font-size:26px;color:var(--brass-lift)}
-    .follow-ups .day-note{margin:6px 0 0;font-size:14.5px;opacity:.8}
-    .follow-ups .bullets{list-style:none;padding:0;margin:18px 0 0;color:var(--muted);font-size:14.5px;line-height:1.8}
-    @media (max-width:640px){.follow-ups .steps{grid-template-columns:1fr}}
-  </style>
-  <h2 id="follow-ups-title">How the automated payment tracker follows up</h2>
-  <p class="bullets" style="margin:0 0 18px">The tracker follows up on its own, with no action needed from you.</p>
-  <ol class="steps">
-    <li><div class="day">Day 7</div><p class="day-note">Polite reminder email</p></li>
-    <li><div class="day">Day 12</div><p class="day-note">Firmer follow-up email</p></li>
-    <li><div class="day">Day 20</div><p class="day-note">Complaint draft ready</p></li>
-  </ol>
-</section>
-
-<section id="plans" class="plans" aria-labelledby="plans-title">
-  <style>
     .try-free{margin:14px 0 0;font-size:14px;color:var(--muted)}
+    .jumps{margin:18px auto 0;max-width:40rem}
+    .jumps-lead{display:block;margin:0 0 2px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+    .jumps-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+    .jumps-row a{display:inline-flex;align-items:center;min-height:44px;padding:8px 2px;border:0;background:none;color:var(--brass-lift);font-size:14.5px;font-weight:600;line-height:1.4;text-decoration:underline;text-underline-offset:3px}
+    .jumps-row a:hover{color:var(--brass)}
+    .jumps-row a:focus-visible{outline:2px solid var(--brass-lift);outline-offset:3px}
+    .jumps-sep{color:var(--muted);padding:0 8px;font-weight:400;line-height:1}
     .try-free b{color:var(--brass-lift);font-weight:650}
-    .plans{display:block;max-width:1120px;margin:0 auto;padding:clamp(36px,5vw,64px) clamp(20px,3.6vw,40px) 0}
-    .plans h2{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:clamp(28px,3.6vw,40px);margin:0 0 6px;text-align:center}
-    .plans .sub{text-align:center;color:var(--muted);margin:0 0 clamp(22px,3vw,34px);font-size:15px}
-    .plans .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(14px,2.4vw,24px);max-width:820px;margin:0 auto}
-    .plan{border:1px solid var(--line);border-radius:18px;padding:26px 24px;background:linear-gradient(180deg,var(--ink-2,#1A1C15),var(--ink));display:flex;flex-direction:column;gap:12px}
-    .plan.feat{border-color:rgba(224,168,63,.55);box-shadow:0 10px 36px rgba(200,145,58,.14)}
-    .plan .name{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
-    .plan .price{font-family:'Fraunces',Georgia,serif;font-size:44px;line-height:1;color:var(--brass-lift)}
-    .plan .price small{font-family:inherit;font-size:14px;color:var(--muted)}
-    .plan ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px;line-height:1.7;flex:1}
-    .plan .btn{text-align:center}
-    .plans .fine{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
-    .cmp{max-width:820px;margin:0 auto clamp(22px,3vw,30px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
-    .cmp-col{border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;background:var(--ink-2,#1A1C15)}
-    .cmp-col.feat{border-color:rgba(224,168,63,.55)}
-    .cmp-col h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);font-weight:600}
-    .cmp-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
-    .cmp-row:first-of-type{border-top:0}
-    .cmp-row b{color:var(--paper);font-weight:600;white-space:nowrap}
-    .cmp-row.total{color:var(--paper);font-weight:600}
-    .cmp-row.total b{color:var(--brass-lift);font-family:'Fraunces',Georgia,serif;font-size:20px;font-weight:400}
-    .cmp-save{grid-column:1/-1;margin:0;text-align:center;font-size:15px;color:var(--paper)}
-    .cmp-save b{color:var(--brass-lift)}
-  </style>
-  <h2 id="plans-title">Simple, one-off pricing</h2>
-  <p class="sub">Start with 5 free invoices for 30 days. Upgrade when you're ready. No subscription.</p>
-  <div class="cmp" id="price-comparison" aria-label="Price comparison">
-    <div class="cmp-col">
-      <h3>Basic + add-ons</h3>
-      <div class="cmp-row"><span>Basic, one device: invoices, shifts, notes, kilometres, expenses and tax</span><b>A$79</b></div>
-      <div class="cmp-row"><span>Add-on: second computer/device</span><b>+ A$29</b></div>
-      <div class="cmp-row"><span>Add-on: overdue payment tracker</span><b>+ A$29</b></div>
-      <div class="cmp-row total"><span>Total, one-off</span><b>A$137</b></div>
-    </div>
-    <div class="cmp-col feat">
-      <h3>Premium</h3>
-      <div class="cmp-row"><span>Everything in Basic</span><b>&check;</b></div>
-      <div class="cmp-row"><span>Two-device license</span><b>Included</b></div>
-      <div class="cmp-row"><span>Overdue payment tracker</span><b>Included</b></div>
-      <div class="cmp-row"><span>No upgrades needed</span><b>&check;</b></div>
-      <div class="cmp-row total"><span>Premium price, one-off</span><b>A$129</b></div>
-    </div>
-    <p class="cmp-save">Basic plus both add-ons totals <b>A$137</b>. Premium is <b>A$129</b>, paid once, and packages the second device and payment tracker.</p>
-  </div>
-  <div class="grid">
-    <div class="plan">
-      <div class="name">Basic</div>
-      <div class="price">A$79 <small>one-off</small></div>
-      <ul><li>SupportFlow on one device</li><li>Invoices, shifts, notes, kilometres, expenses and tax</li><li>Works offline, private by design</li><li>Add a second device later for A$29</li><li>Add the payment tracker later for A$29</li></ul>
-      <a class="btn" href="./app?buy=1">Get Basic &mdash; A$79</a>
-    </div>
-    <div class="plan feat">
-      <div class="badge">Most popular</div>
-      <div class="name">Premium</div>
-      <div class="price">A$129 <small>one-off</small></div>
-      <ul><li>Everything in Basic (invoices, shifts, notes, kilometres, expenses and tax)</li><li>Two-device license</li><li>Payment tracker</li></ul>
-      <a class="btn" data-premium-cta href="./app?buy=upgrade">Get Premium &mdash; A$129</a>
-    </div>
-  </div>
-  <p class="fine">Prices in Australian dollars, GST inclusive where applicable. Your rights under the Australian Consumer Law are not affected.</p>
-</section>
+</style>
 
 <!-- Live stats strip. Fed by /.netlify/functions/public-stats (aggregate-only).
      Hidden entirely if the function is unavailable or returns no numbers. -->
@@ -564,27 +540,52 @@
 })();
 </script>
 
-<section style="max-width:1120px;margin:0 auto;padding:clamp(40px,5vw,64px) clamp(20px,3.6vw,40px) clamp(20px,3vw,36px)">
-  <div class="sec-head" style="margin-bottom:clamp(24px,3.5vw,40px)">
-    <h2>Everything in one place</h2>
-    <p>Built around how you actually work — log once and let the app connect the rest.</p>
+<section id="guided" class="guided" aria-labelledby="guided-title">
+  <style>
+    .guided{max-width:1120px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(20px,3.6vw,40px) clamp(24px,4vw,40px)}
+    .guided .sec-head{margin-bottom:0}
+    .guided-layout{display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:clamp(22px,4vw,48px);align-items:center;margin-top:clamp(22px,3vw,36px)}
+    .guided .shot{max-width:280px}
+    .guided .shot img.shot-setup{display:block}
+    .guided .trust-grid{margin-top:0;grid-template-columns:1fr}
+    @media (max-width:820px){
+      .guided-layout{grid-template-columns:1fr}
+      .guided .shot{max-width:260px}
+    }
+  </style>
+  <div class="sec-head">
+    <h2 id="guided-title">Guided through the app, from the first step</h2>
+    <p>Setup is explained while you do it, and help stays close by afterwards.</p>
+  </div>
+  <div class="guided-layout">
+    <div class="shot">
+      <img class="shot-setup" src="./shot-setup-light.png" alt="The SupportFlow welcome screen in light mode, with the four setup steps and the button to start guided setup" />
+    </div>
+    <div class="trust-grid">
+      <div class="tcard">
+        <b>Guided setup</b>
+        <span>SupportFlow walks you through a PIN, a secure backup, your business details and your first participant. You can look around with sample data first.</span>
+      </div>
+      <div class="tcard">
+        <b>Clear menus</b>
+        <span>Each part of the day has its own place. You pick the task, such as a shift, a trip or an invoice, before any records are shown.</span>
+      </div>
+      <div class="tcard">
+        <b>Help in the app</b>
+        <span>The manual is in the app, with ten short tutorials. You can ask the assistant how to do something, and it does not give tax, legal or NDIS advice.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="shifts" aria-labelledby="shifts-title" style="max-width:1120px;margin:0 auto;padding:clamp(40px,5vw,64px) clamp(20px,3.6vw,40px) clamp(20px,3vw,36px)">
+  <div class="sec-head" style="margin-bottom:0">
+    <h2 id="shifts-title">Shifts, notes and business records</h2>
   </div>
   <div class="trust-grid">
     <div class="tcard">
       <b>Shifts</b>
       <span>Log every shift with dates, times, participants and support type. Your calendar and register, always up to date.</span>
-    </div>
-    <div class="tcard">
-      <b>Invoices</b>
-      <span>NDIS item codes built in. Tick the shifts, pick a participant, and the invoice fills itself. Send or save as PDF.</span>
-    </div>
-    <div class="tcard">
-      <b>Travel &amp; kilometres</b>
-      <span>Record a trip once — it attaches to the invoice at the NDIS rate and counts toward your vehicle deduction at the ATO rate.</span>
-    </div>
-    <div class="tcard">
-      <b>Tax estimate</b>
-      <span>A running figure showing what to set aside after expenses and your vehicle deduction. No June surprises.</span>
     </div>
     <div class="tcard">
       <b>Progress notes &amp; incidents</b>
@@ -599,44 +600,11 @@
 
 
 
-<!-- ============ THE PRODUCT ============ -->
-<section class="sec" id="how">
-  <div class="sec-head">
-    <h2>Everything you need to run your support work</h2>
-    <p>Log the shift in Work, raise the invoice, and Money keeps a running tax figure the moment
-      you mark it paid.</p>
-  </div>
-
-  <div class="showcase">
-    <div class="showcase-text">
-      <h3>Invoice in minutes</h3>
-      <p>NDIS item codes built in, participant and plan manager details filled in, due dates worked
-         out automatically. Pick who it's for and most of it is already done.</p>
-    </div>
-    <div class="shot">
-      <img src="./shot-invoice.png" alt="An NDIS invoice in SupportFlow, showing the line items built from ticked shifts and the total due" loading="lazy" />
-    </div>
-  </div>
-
-
-  <div class="showcase">
-    <div class="showcase-text">
-      <h3>Know what to put aside for tax</h3>
-      <p>A running figure for an estimate of what you may need to put aside for tax, using current rates, after your expenses and
-         vehicle deduction. This is the number that stops June being a shock.</p>
-    </div>
-    <div class="shot">
-      <img src="./shot-tax.png" alt="The tax summary in SupportFlow, showing the amount to set aside and the vehicle deduction" loading="lazy" />
-    </div>
-  </div>
-
-</section>
-
-<!-- ============ THE DIFFERENTIATOR ============ -->
-<section class="big">
+<!-- ============ TRAVEL ============ -->
+<section class="big" id="travel" aria-labelledby="travel-title">
   <div class="big-in">
-    <h2>Stop doing the same admin twice.</h2>
-    <p class="lede">One trip. One record. Every use it's entitled to.</p>
+    <h2 id="travel-title">Stop doing the same admin twice.</h2>
+    <p class="lede">One trip. One record. Billed and claimed from the same entry.</p>
 
     <div class="chain">
       <div class="link">
@@ -657,68 +625,78 @@
       <div class="link">
         <div class="n">4</div>
         <b>Keep it</b>
-        <span>Records kept together for your tax records</span>
+        <span>Everything stored together, ready for tax time</span>
       </div>
     </div>
 
     <p style="color:var(--muted-2);font-size:13px;line-height:1.75;max-width:52ch;margin:clamp(30px,4vw,44px) auto 0">
-      The same goes for shifts. Log one and the app helps match it to the applicable support item,
-      weekday, evening, Saturday or public holiday, then puts it on the invoice and counts it
-      toward your tax. You enter it once.
+      The same applies to a shift. From the times you enter, the app helps match the support item:
+      weekday, evening, Saturday or public holiday.
     </p>
   </div>
 </section>
 
-<!-- ============ GET STARTED ============ -->
-<section class="big" id="get-started"><div class="big-in">
-<h2>Your support work, organised.</h2>
-<p class="lede">Manage shifts, notes, travel and invoices on your phone or computer.</p>
-<div class="actions"><a class="btn" href="./app">Try 5 free invoices</a></div>
-</div></section>
-
-<!-- ============ FAQ ============ -->
-<section class="sec" id="faq">
-  <div class="sec-head">
-    <h2>Before you ask</h2>
-    <p>The questions people actually have, answered plainly.</p>
+<section class="sec" id="invoices" aria-labelledby="invoices-title">
+  <div class="showcase flip">
+    <div class="showcase-text">
+      <h2 id="invoices-title">Invoice in minutes</h2>
+      <p>NDIS item codes built in, participant and plan manager details filled in, due dates worked
+         out automatically. Pick who it's for and most of it is already done.</p>
+    </div>
+    <div class="shot">
+      <img class="shot-d" src="./shot-invoice.png" alt="Dark mode: an NDIS invoice in SupportFlow, showing the line items built from ticked shifts and the total due" loading="lazy" />
+      <img class="shot-l" src="./shot-invoice-light.png" alt="Light mode: an NDIS invoice in SupportFlow, showing the line items built from ticked shifts and the total due" loading="lazy" />
+    </div>
   </div>
 
-  <div class="trust-grid">
-    <div class="tcard">
-      <b>Is my participant information private?</b>
-      <span>Yes. Your records stay on your device by default and are not stored in a central SupportFlow database.</span>
+  <div class="sample-invoice" style="max-width:760px;margin:clamp(8px,2vw,20px) auto 0;text-align:center">
+    <h3 class="si-h" style="margin:0 0 6px">The finished PDF invoice</h3>
+    <p style="margin:0 0 16px;opacity:.8">The invoice above, as the PDF your participant or plan manager receives. Sample details only.</p>
+    <a class="si-a" href="./sample-invoice.pdf" target="_blank" rel="noopener" style="display:inline-block">
+      <picture><source media="(max-width:820px)" srcset="./sample-invoice-mobile.png"><img class="si-img" src="./sample-invoice.png" alt="Sample SupportFlow PDF invoice INV-0002: two Self-Care shifts and provider travel, total due $753.62" loading="lazy" style="width:100%;max-width:520px;height:auto;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#fff" /></picture>
+    </a>
+    <p class="si-link" style="margin:14px 0 0"><a href="./sample-invoice.pdf" target="_blank" rel="noopener">Open the sample invoice (PDF)</a></p>
+  </div>
+</section>
+
+<section id="follow-ups" class="follow-ups" aria-labelledby="follow-ups-title">
+  <style>
+    .follow-ups{max-width:980px;margin:0 auto;padding:36px 20px 8px;text-align:center}
+    .follow-ups h2{margin:0 0 18px}
+    .follow-ups .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;list-style:none;padding:0;margin:0}
+    .follow-ups .steps li{border:1px solid var(--line);border-radius:16px;padding:18px 16px;text-align:center}
+    .follow-ups .day{font-family:'Fraunces',Georgia,serif;font-size:26px;color:var(--brass-lift)}
+    .follow-ups .day-note{margin:6px 0 0;font-size:14.5px;opacity:.8}
+    .follow-ups .bullets{list-style:none;padding:0;margin:18px 0 0;color:var(--muted);font-size:14.5px;line-height:1.8}
+    @media (max-width:640px){.follow-ups .steps{grid-template-columns:1fr}}
+  </style>
+  <h2 id="follow-ups-title">How the automated overdue invoice payment tracker follows up</h2>
+  <p class="bullets" style="margin:0 0 18px">The overdue invoice payment tracker sends the reminder emails on its own and prepares the final step for you to review. Overdue payment reminders are included in Full and during your first month.</p>
+  <ol class="steps">
+    <li><div class="day">Day 7</div><p class="day-note">Polite reminder email</p></li>
+    <li><div class="day">Day 12</div><p class="day-note">Firmer follow-up email</p></li>
+    <li><div class="day">Day 20</div><p class="day-note">Complaint draft ready for you to review and send</p></li>
+  </ol>
+</section>
+
+<section class="sec" id="tax" aria-labelledby="tax-title">
+  <div class="showcase flip">
+    <div class="showcase-text">
+      <h2 id="tax-title">Know what to put aside for tax</h2>
+      <p>A running estimate of what to put aside for tax, using current rates, after your expenses and
+         vehicle deduction, so June isn't a surprise. Tax reports are included in Full and during your first month.</p>
     </div>
-    <div class="tcard">
-      <b>What happens if I lose or change my phone?</b>
-      <span>Your records live on that device only. If you've backed up, an encrypted file with a
-        passphrase only you know, you restore it on a new device and you're back. If you haven't
-        backed up, that data is genuinely gone, the same as any other file on a lost phone.</span>
-    </div>
-    <div class="tcard">
-      <b>Does it work without internet?</b>
-      <span>Once you've opened it successfully one time, the core app keeps working with no
-        connection at all. A few features that genuinely need the internet, like sending an email or
-        the optional deduction checker, wait until you're back online.</span>
-    </div>
-    <div class="tcard">
-      <b>How do I get started?</b>
-      <span>Open SupportFlow and try 5 free invoices for 30 days, no card needed. Then complete the setup for your business, passcode and encrypted backup.</span>
+    <div class="shot">
+      <img class="shot-d" src="./shot-tax.png" alt="Dark mode: the tax summary in SupportFlow, showing the amount to set aside and the vehicle deduction" loading="lazy" />
+      <img class="shot-l" src="./shot-tax-light.png" alt="Light mode: the tax summary in SupportFlow, showing the amount to set aside and the vehicle deduction" loading="lazy" />
     </div>
   </div>
 </section>
 
-<div class="install" id="install" role="region" aria-label="Install app">
-  <p><b>Install SupportFlow</b>: add it to your home screen and it works offline.</p>
-  <button class="btn" id="doInstall">Install</button>
-  <button class="x" id="noInstall" aria-label="Dismiss">&times;</button>
-</div>
-
-
-<!-- ============ TRUST ============ -->
-<section class="trust">
+<section class="trust" id="trust" aria-labelledby="trust-title">
   <div class="trust-in">
     <div class="sec-head" style="margin-bottom:0">
-      <h2>Your participant records stay with you</h2>
+      <h2 id="trust-title">Your participant records stay with you</h2>
       <p>You hold people's names, NDIS numbers and notes about their disability. That's health
          information, and the law treats it seriously. So does this app.</p>
     </div>
@@ -726,7 +704,7 @@
     <div class="trust-grid">
       <div class="tcard">
         <b>Records stay on your device</b>
-        <span>No account, no cloud copy, no central SupportFlow database holding participant details.</span>
+        <span>No account needed to use it, and no central SupportFlow database holding participant details. Optional encrypted backups (Full) go to your own Google Drive or OneDrive.</span>
       </div>
       <div class="tcard">
         <b>Lock the app with a PIN</b>
@@ -734,11 +712,11 @@
       </div>
       <div class="tcard">
         <b>Backups are encrypted</b>
-        <span>AES-256 with a passphrase only you know, applied before the file leaves your device.</span>
+        <span>AES-256 with a passphrase only you know, applied before the file leaves your device. If you've backed up, you restore it on a new device and you're back. If you haven't backed up, that data is genuinely gone, the same as any other file on a lost phone.</span>
       </div>
       <div class="tcard">
         <b>Works offline</b>
-        <span>Once opened successfully once, the core app keeps working with no connection at all.</span>
+        <span>After it has loaded once, the core app keeps working with no connection at all. A few features that genuinely need the internet, like sending an email or the optional deduction checker, wait until you're back online.</span>
       </div>
     </div>
 
@@ -748,6 +726,79 @@
   </div>
 </section>
 
+<section id="plans" class="plans" aria-labelledby="plans-title">
+  <style>
+    .plans{display:block;max-width:1120px;margin:0 auto;padding:clamp(36px,5vw,64px) clamp(20px,3.6vw,40px) clamp(32px,4vw,48px)}
+    .plans h2{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:clamp(28px,3.6vw,40px);margin:0 0 6px;text-align:center}
+    .plans .sub{text-align:center;color:var(--muted);margin:0 0 clamp(22px,3vw,34px);font-size:15px}
+    .plans .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(14px,2.4vw,24px);max-width:820px;margin:0 auto}
+    .plan{border:1px solid var(--line);border-radius:18px;padding:26px 24px;background:linear-gradient(180deg,var(--ink-2,#1A1C15),var(--ink));display:flex;flex-direction:column;gap:12px}
+    .plan.feat{border-color:rgba(224,168,63,.55);box-shadow:0 10px 36px rgba(200,145,58,.14)}
+    .plan .name{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+    .plan .price{font-family:'Fraunces',Georgia,serif;font-size:44px;line-height:1;color:var(--brass-lift)}
+    .plan .price small{font-family:inherit;font-size:14px;color:var(--muted)}
+    .plan ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px;line-height:1.7;flex:1}
+    .plan .btn{text-align:center}
+    .plans .fine{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
+    .cmp-save{margin:clamp(16px,2.4vw,22px) 0 0;text-align:center;font-size:15px;color:var(--paper)}
+    .cmp-save b{color:var(--brass-lift)}
+  </style>
+  <h2 id="plans-title">Simple pricing</h2>
+  <p class="sub">Your first month includes every feature. After that, the free version keeps 1 participant, 1 plan manager, and 4 invoices a month. Unlock everything for A$99, once, to keep full access.</p>
+  <div class="grid">
+    <div class="plan">
+      <div class="name">Free</div>
+      <div class="price">A$0 <small>forever</small></div>
+      <ul>
+        <li>First month: every feature is included</li>
+        <li>Then 1 participant</li>
+        <li>1 plan manager</li>
+        <li>4 invoices each calendar month</li>
+        <li>Shifts, notes and kilometres</li>
+      </ul>
+      <p class="once" style="margin:0;font-size:13px;font-weight:700">Locked until Full</p>
+      <ul>
+        <li>Overdue payment reminders</li>
+        <li>Encrypted backups</li>
+        <li>Tax and expense reports</li>
+        <li>NDIS compliance notes</li>
+      </ul>
+      <a class="btn" href="./app">Start free</a>
+    </div>
+    <div class="plan feat">
+      <div class="badge">Everything included</div>
+      <div class="name">Full</div>
+      <div class="price">A$99 <small>once</small></div>
+      <ul>
+        <li>Keep every feature after the first month</li>
+        <li>Unlimited participants, plan managers and invoices</li>
+        <li>Two devices</li>
+        <li>Overdue payment reminders</li>
+        <li>Encrypted backups to Google Drive or OneDrive</li>
+        <li>Tax and expense reports</li>
+        <li>NDIS compliance notes</li>
+      </ul>
+      <a class="btn" data-premium-cta href="./app?buy=1">Unlock everything for A$99</a>
+    </div>
+  </div>
+  <p class="fine">Prices in Australian dollars, GST inclusive where applicable. Your rights under the Australian Consumer Law are not affected.</p>
+</section>
+
+<!-- ============ GET STARTED ============ -->
+<section class="big" id="get-started"><div class="big-in">
+<h2>Your support work, organised.</h2>
+<div class="actions" style="margin-top:8px"><a class="btn" href="./app">Start free</a></div>
+</div></section>
+
+<button type="button" class="to-top" id="to-top" hidden aria-label="Back to Jump to menu" aria-controls="jump-to">
+  <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M4 7l4-4 4 4"/></svg>
+</button>
+<div class="install" id="install" role="region" aria-label="Install app">
+  <p><b>Install SupportFlow</b>: add it to your home screen and it works offline.</p>
+  <button class="btn" id="doInstall">Install</button>
+  <button class="x" id="noInstall" aria-label="Dismiss">&times;</button>
+</div>
+
 <footer>
   <div class="footer-main">
     <div class="footer-brand">SupportFlow™<small>Built in South Australia</small></div>
@@ -756,6 +807,11 @@
       <div class="footer-links">
         <a href="./ndis-support-worker-invoice-template">NDIS Invoice Guide</a>
         <a href="./ndis-support-worker-progress-notes">Progress Notes Guide</a>
+        <a href="./ndis-invoicing-sole-trader">How to invoice the NDIS</a>
+        <a href="./ndis-provider-travel-support-workers">Travel and kilometres</a>
+        <a href="./ndis-support-worker-tax">Tax to put aside</a>
+        <a href="./ndis-gst-support-workers">GST for support workers</a>
+        <a href="./ndis-late-payment-plan-manager">Unpaid invoices</a>
       </div>
     </div>
     <div class="footer-group">
@@ -847,6 +903,56 @@
 })();
 
 
+</script>
+<script>
+/* Back to the Jump to chips. Hidden until those chips have scrolled under the header. */
+(function () {
+  var btn = document.getElementById('to-top');
+  var row = document.getElementById('jump-to');
+  var nav = document.querySelector('.jumps');
+  if (!btn || !row) return;
+  if (nav && !nav.hasAttribute('tabindex')) nav.tabIndex = -1;
+  var reduceQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function mastH() {
+    var m = document.querySelector('.mast');
+    return m ? m.getBoundingClientRect().height : 72;
+  }
+  function passed() {
+    return row.getBoundingClientRect().bottom < mastH() + 4;
+  }
+  function hitsKey() {
+    var b = btn.getBoundingClientRect();
+    if (b.width < 1) return false;
+    var nodes = document.querySelectorAll('#plans .btn, #get-started .btn, .install.show, .footer-links a');
+    for (var i = 0; i < nodes.length; i++) {
+      var r = nodes[i].getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;
+      if (!(r.right < b.left - 8 || r.left > b.right + 8 || r.bottom < b.top - 8 || r.top > b.bottom + 8)) return true;
+    }
+    return false;
+  }
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var on = passed();
+    if (on) btn.removeAttribute('hidden');
+    else btn.setAttribute('hidden', '');
+    if (!on) { btn.classList.remove('lift'); return; }
+    btn.classList.toggle('lift', hitsKey());
+  }
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  btn.addEventListener('click', function () {
+    row.scrollIntoView({ behavior: reduceQ.matches ? 'auto' : 'smooth', block: 'start' });
+    if (nav) nav.focus({ preventScroll: true });
+  });
+  update();
+})();
 </script>
 <div class="site-legal" style="text-align:center;color:var(--muted-2);font-size:12px;padding:30px 20px 36px">SupportFlow™ · © 2026 SupportFlow. All rights reserved.</div>
 </body>

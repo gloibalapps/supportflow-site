@@ -1,16 +1,16 @@
-<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SupportFlow pricing: Basic A$79, Premium A$129</title>
-<meta name="description" content="NDIS invoicing for support workers. Basic A$79 or Premium A$129, paid once. New accounts get 5 invoice credits for 30 days." />
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SupportFlow pricing: Free, or Full A$99</title>
+<meta name="description" content="NDIS invoicing for support workers. Free forever, or Full for A$99 once." />
 <link rel="canonical" href="https://supportflow.work/pricing" />
 <meta name="robots" content="index, follow" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="SupportFlow™" />
-<meta property="og:title" content="SupportFlow pricing: Basic A$79, Premium A$129" />
-<meta property="og:description" content="NDIS invoicing for support workers. Basic A$79 or Premium A$129, paid once. New accounts get 5 invoice credits for 30 days." />
+<meta property="og:title" content="SupportFlow pricing: Free, or Full A$99" />
+<meta property="og:description" content="NDIS invoicing for support workers. Free forever, or Full for A$99 once." />
 <meta property="og:url" content="https://supportflow.work/pricing" />
 <meta property="og:image" content="https://supportflow.work/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="SupportFlow pricing: Basic A$79, Premium A$129" />
-<meta name="twitter:description" content="Basic A$79 or Premium A$129, paid once. New accounts get 5 invoice credits for 30 days." />
+<meta name="twitter:title" content="SupportFlow pricing: Free, or Full A$99" />
+<meta name="twitter:description" content="Free forever, or Full for A$99 once." />
 <meta name="twitter:image" content="https://supportflow.work/og-image.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,32 +50,82 @@
   "@context": "https://schema.org",
   "@type": "Product",
   "name": "SupportFlow",
-  "description": "NDIS invoicing app for independent Australian support workers. Basic A$79 or Premium A$129, paid once. New accounts get 5 invoice credits for 30 days.",
+  "description": "NDIS invoicing app for independent Australian support workers. Free forever, or Full for A$99 once.",
   "brand": {"@type": "Brand", "name": "SupportFlow"},
   "offers": [
     {
       "@type": "Offer",
-      "name": "Basic",
-      "price": "79.00",
+      "name": "Free",
+      "price": "0",
       "priceCurrency": "AUD",
       "valueAddedTaxIncluded": true,
       "availability": "https://schema.org/InStock",
       "url": "https://supportflow.work/pricing",
-      "description": "Basic, one device, one-off."
+      "description": "Free forever after the first month. The first month includes every feature. Then 1 participant, 1 plan manager, and 4 invoices each calendar month."
     },
     {
       "@type": "Offer",
-      "name": "Premium",
-      "price": "129.00",
+      "name": "Full",
+      "price": "99.00",
       "priceCurrency": "AUD",
       "valueAddedTaxIncluded": true,
       "availability": "https://schema.org/InStock",
       "url": "https://supportflow.work/pricing",
-      "description": "Premium, two devices and payment tracker, one-off."
+      "description": "Full is A$99, paid once. Everything is included."
     }
   ]
 }
 </script>
+<!--sf-theme-head-->
+<meta name="theme-color" content="#12140E" />
+<script>(function(){var t=null;try{t=localStorage.getItem("sf-site-theme")}catch(e){}var l=t?t==="light":(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(l)document.documentElement.setAttribute("data-theme","light")})();</script>
+<style>
+  /* site theme: shared light/dark. Dark is the default look and is unchanged. */
+  .tb-btn{width:32px;height:32px;border-radius:50%;border:1px solid #30312B;background:#1C1E17;color:#C9C9C2;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;text-decoration:none;transition:all .18s ease;font-family:inherit;flex:0 0 auto}
+  .tb-btn:hover{border-color:#C8913A;color:#E0A83F}
+  .tb-theme .ic-sun{display:none}
+  .tb-auto{margin-left:auto}
+  .top .tb-btn{margin:-1px 0}
+  html[data-theme="light"]{
+    color-scheme:light;
+    --ink:#F4F2EC;--ink-2:#FAF9F6;--ink-3:#F0EEE7;--card:#FAF9F6;
+    --paper:#1A1B18;--muted:#4A4D45;--muted-2:#6B6E64;
+    --line:#DDDAD1;--brass:#8A5F22;--brass-lift:#8A5F22;--good:#3F7D57}
+  html[data-theme="light"] .tb-btn{background:#FAF9F6;border-color:#DDDAD1;color:#4A4D45}
+  html[data-theme="light"] .tb-btn:hover{border-color:#C8913A;color:#8A5F22}
+  html[data-theme="light"] .tb-theme .ic-moon{display:none}
+  html[data-theme="light"] .tb-theme .ic-sun{display:block}
+  html[data-theme="light"] body{background:#F4F2EC!important;color:#1A1B18!important}
+  html[data-theme="light"] .page-header{background:rgba(244,242,236,.92)}
+  html[data-theme="light"] .top{background:rgba(244,242,236,.96)}
+  html[data-theme="light"] .page-seal{background:#FAF9F6;box-shadow:0 0 0 1px rgba(200,145,58,.4);color:#8A5F22}
+  html[data-theme="light"] .page-seal[style],html[data-theme="light"] .page-seal{color:#8A5F22}
+  html[data-theme="light"] .page-navcta,html[data-theme="light"] .page-navcta:hover{background:#C8913A!important;color:#14150F!important}
+  html[data-theme="light"] .page-navcta:hover{background:#D49C45!important}
+  html[data-theme="light"] .btn:not(.quiet){background:#C8913A;border-color:#C8913A;color:#14150F}
+  html[data-theme="light"] .btn:not(.quiet):hover{background:#D49C45}
+  html[data-theme="light"] .cta{border-color:rgba(138,95,34,.45)}
+  html[data-theme="light"] .code{background:linear-gradient(96deg,#C8913A,#9C6F2B 60%,#7A5420);-webkit-background-clip:text;background-clip:text}
+  html[data-theme="light"] footer a{color:#8A5F22}
+  /* pricing page, which carries its own hard-coded colours */
+  html[data-theme="light"] h1{color:#1A1B18}
+  html[data-theme="light"] .lead,html[data-theme="light"] .once,html[data-theme="light"] .addons,html[data-theme="light"] .gst-end,html[data-theme="light"] .trial,html[data-theme="light"] .fine{color:#4A4D45}
+  html[data-theme="light"] .p,html[data-theme="light"] .fine,html[data-theme="light"] .promo input{background:#FAF9F6;border-color:#DDDAD1}
+  html[data-theme="light"] .pop{border-color:rgba(200,145,58,.7);background:linear-gradient(168deg,rgba(200,145,58,.12),#FAF9F6 46%)}
+  html[data-theme="light"] .tag,html[data-theme="light"] .promo label,html[data-theme="light"] .price.big,html[data-theme="light"] .trial a,html[data-theme="light"] .incl li:before{color:#8A5F22}
+  html[data-theme="light"] .price,html[data-theme="light"] .fine b,html[data-theme="light"] .promo input{color:#1A1B18}
+  html[data-theme="light"] .price.big{color:#8A5F22}
+  html[data-theme="light"] .price.big .inc,html[data-theme="light"] .gst{color:#4A4D45}
+  html[data-theme="light"] .promo input::placeholder{color:#8B8E82}
+  html[data-theme="light"] .incl li{border-top-color:#DDDAD1}
+  html[data-theme="light"] .trial a:hover{color:#6B4716}
+  html[data-theme="light"] #checkout-msg{color:#A5501F!important}
+  html[data-theme="light"] footer[style]{border-top-color:#DDDAD1!important}
+  html[data-theme="light"] footer [style*="#8B8E82"],html[data-theme="light"] footer [style*="#6B6E62"]{color:#4A4D45!important}
+  html[data-theme="light"] footer [style*="#2A2D23"]{border-top-color:#DDDAD1!important}
+  html[data-theme="light"] footer a[style*="#C8913A"]{color:#8A5F22!important}
+</style>
+<!--/sf-theme-head-->
 </head><body style="background:#12140E;color:#F2EFE4;font-family:'Instrument Sans',system-ui,sans-serif">
 <header class="page-header">
   <a class="page-brand" href="/">
@@ -87,39 +137,52 @@
     <a class="hide-mobile" href="/ndis-support-worker-progress-notes">Notes Guide</a>
     <a class="hide-mobile" href="/pricing">Pricing</a>
     <a class="page-navcta" href="/app">Open App</a>
+    <button type="button" class="tb-btn tb-theme" id="tb-theme" aria-label="Dark mode. Switch to light mode" title="Switch to light mode"><svg class="ic-moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#8EA0B4" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="#C8913A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="#E0A83F" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
   </nav>
-</header><main class="w"><h1>SupportFlow pricing</h1><p class="lead">Basic and Premium are paid once. There is no subscription.</p>
+</header><main class="w"><h1>SupportFlow pricing</h1><p class="lead">Your first month includes every feature. After that, the free version keeps 1 participant, 1 plan manager, and 4 invoices a month. Unlock everything for A$99, once, to keep full access.</p>
 <div class="plan-grid">
 <section class="p plan-card life">
-  <div class="tag">BASIC · ONE-OFF</div>
-  <div class="price big">A$79 <small class="inc">inc GST</small></div>
-  <p class="once">Pay once.</p>
-  <a class="btn" href="/app?buy=1">Get Basic &mdash; A$79</a>
+  <div class="tag">FREE</div>
+  <div class="price big">A$0 <small class="inc">forever</small></div>
+  <p class="once">Included</p>
+  <a class="btn" href="/app">Start free</a>
   <ul class="incl">
-    <li>Unlimited NDIS invoices</li>
-    <li>Shifts, participants, incidents &amp; expenses</li>
-    <li>Tax summary &amp; km tracking</li>
-    <li>Backups encrypted before uploading to your Google Drive</li>
+    <li>First month: every feature is included</li>
+    <li>Then 1 participant</li>
+    <li>1 plan manager</li>
+    <li>4 invoices each calendar month</li>
+    <li>Shifts, notes and kilometres</li>
+  </ul>
+  <p class="once">Locked until Full</p>
+  <ul class="incl">
+    <li>Overdue payment reminders</li>
+    <li>Encrypted backups</li>
+    <li>Tax and expense reports</li>
+    <li>NDIS compliance notes</li>
   </ul>
 </section>
 <section class="p plan-card pop life" style="position:relative">
-  <div style="position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#C8913A;color:#14150F;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 16px;border-radius:999px;white-space:nowrap">Most popular</div>
-  <div class="tag">PREMIUM · ONE-OFF</div>
-  <div class="price big">A$129 <small class="inc">inc GST</small></div>
-  <p class="once">Pay once.</p>
-  <a class="btn" data-premium-cta href="/app?buy=upgrade">Get Premium &mdash; A$129</a>
+  <div style="position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#C8913A;color:#14150F;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 16px;border-radius:999px;white-space:nowrap">Full</div>
+  <div class="tag">FULL · ONE-OFF</div>
+  <div class="price big">A$99 <small class="inc">inc GST</small></div>
+  <p class="once">Pay once. Everything is included.</p>
+  <a class="btn" data-premium-cta href="/app?buy=1">Unlock everything for A$99</a>
   <ul class="incl">
-    <li>Everything in Basic</li>
-    <li>Two-device licence</li>
-    <li>Payment tracker</li>
+    <li>Everything in SupportFlow, A$99 once, including after the first month</li>
+    <li>Unlimited participants, plan managers and invoices</li>
+    <li>Two devices</li>
+    <li>Overdue payment reminders</li>
+    <li>Encrypted backups to Google Drive or OneDrive</li>
+    <li>Tax and expense reports</li>
+    <li>NDIS compliance notes</li>
   </ul>
 </section>
 </div>
-<p class="addons">A second device on Basic is A$29 once. The Payment tracker on Basic is A$29 once. Premium is the full A$129, not the difference after buying Basic, and checkout asks you to sign in with Google.</p>
+<p class="addons">Full is A$99, paid once. It includes two devices, overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. People who already paid keep full access. You can try every feature first with sample data. Sample data is labelled and is replaced when you start setup for real. SMS alerts are not included.</p>
 <p class="gst-end">All prices include GST</p>
 <p id="checkout-msg" style="text-align:center;color:#C2703B;font-size:14px;margin-top:12px;min-height:20px"></p>
-<div class="trial">New accounts get 5 invoice credits for 30 days. No card needed. The first preview of a new invoice uses one credit. Re-previewing, editing or saving that same invoice does not use another credit. <a href="/app">Open the app &rarr;</a></div>
-<div class="fine">On a new phone or computer, restore your encrypted backup. For Basic, open the profile menu, tap <b>Restore licence</b>, and enter your checkout email. Premium and a second device stay with the Google account you sign in with. If you are not satisfied with your Lifetime licence, email support@supportflow.work within 30 days of purchase to request a full refund. We will process it promptly. After 30 days, requests are considered case-by-case. Nothing here excludes or limits any right you may have under the Australian Consumer Law or other applicable Australian legislation, including any consumer guarantee that cannot lawfully be excluded or limited.</div></main><footer style="border-top:1px solid #2A2D23;padding:28px clamp(20px,3.6vw,40px) 36px;max-width:1120px;margin:0 auto;font-size:12px;color:#8B8E82;font-family:'Instrument Sans',system-ui,sans-serif">
+<div class="trial">Your first month includes every feature. After that the free version keeps 1 participant, 1 plan manager, and 4 invoices each calendar month. Reminders, backups, tax and expense reports, and NDIS compliance notes lock unless you unlock Full. <a class="btn" href="/app" style="text-decoration:none">Start free</a></div>
+<div class="fine">On a new phone or computer, open the profile menu, tap <b>Restore licence</b>, and enter your checkout email. Full stays with the Google account you sign in with. If you are not satisfied with your Full licence, email support@supportflow.work within 30 days of purchase to request a full refund. We will process it promptly. After 30 days, requests are considered case-by-case. Nothing here excludes or limits any right you may have under the Australian Consumer Law or other applicable Australian legislation, including any consumer guarantee that cannot lawfully be excluded or limited.</div></main><footer style="border-top:1px solid #2A2D23;padding:28px clamp(20px,3.6vw,40px) 36px;max-width:1120px;margin:0 auto;font-size:12px;color:#8B8E82;font-family:'Instrument Sans',system-ui,sans-serif">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:22px;flex-wrap:wrap;margin-bottom:18px">
     <div style="font-weight:650;color:#8B8E82">SupportFlow™<br><span style="font-weight:400;color:#6B6E62">Built in South Australia</span></div>
     <div style="display:flex;gap:18px;flex-wrap:wrap">
@@ -159,4 +222,5 @@ function startCheckout(plan) {
   .catch(function(){ msg.textContent = 'Network error. Please try again.'; });
 }
 </script>
+<!--sf-theme-body--><script>(function(){var b=document.getElementById("tb-theme"),r=document.documentElement,m=document.querySelector('meta[name="theme-color"]');function apply(l){if(l)r.setAttribute("data-theme","light");else r.removeAttribute("data-theme");if(b){b.setAttribute("aria-label",l?"Light mode. Switch to dark mode":"Dark mode. Switch to light mode");b.title=l?"Switch to dark mode":"Switch to light mode";}if(m)m.setAttribute("content",l?"#F4F2EC":"#12140E");}apply(r.getAttribute("data-theme")==="light");if(b)b.addEventListener("click",function(){var l=r.getAttribute("data-theme")!=="light";apply(l);try{localStorage.setItem("sf-site-theme",l?"light":"dark")}catch(e){}});if(window.matchMedia){var q=matchMedia("(prefers-color-scheme: light)"),f=function(e){var t=null;try{t=localStorage.getItem("sf-site-theme")}catch(x){}if(!t)apply(e.matches)};if(q.addEventListener)q.addEventListener("change",f);else if(q.addListener)q.addListener(f);}})();</script><!--/sf-theme-body-->
 </body></html>
