@@ -617,7 +617,7 @@ async function askModel(prompt, opts) {
 // Indicative national (non-remote) price limits — verify against the current
 // NDIS Pricing Arrangements. Every rate is editable per line.
 // Verified against the NDIS Pricing Schedule 2026-27 (v1.2, 22 July 2026),
-// Schedule 1 — Disability Support Workers. National column, effective 1 July 2026.
+// Schedule 1 — Disability Support Workers. National column; updated for the 1 December 2026 schedule (four household items).
 // https://www.ndis.gov.au/providers/pricing-arrangements
 const APP_VERSION = "21";
 
@@ -1235,10 +1235,10 @@ function LicenceChecking({ theme }) {
 
 const PRICE_SOURCE = {
   doc: "NDIS Pricing Schedule 2026-27",
-  version: "v1.2, 22 July 2026",
-  effective: "1 July 2026",
+  version: "v1.1, effective 1 December 2026",
+  effective: "1 December 2026",
   column: "National",
-  verified: "2026-08-08",        // when these figures were last checked against the source
+  verified: "2026-12-10",        // when these figures were last checked against the source
   url: "https://www.ndis.gov.au/providers/pricing-and-payments/pricing/pricing-updates",
 };
 // The app can't update itself, but it can refuse to look current when it isn't.
@@ -1340,10 +1340,10 @@ const SUPPORT_ITEMS = [
   { group: "Short term accommodation", code: "01_204_0115_1_1", name: "STA, Public Holiday", rate: 163.46, unit: "hr" },
 
   // Household and domestic (Table 13)
-  { group: "Household tasks", code: "01_004_0107_1_1", name: "Assistance with Personal Domestic Activities", rate: 61.16, unit: "hr" },
-  { group: "Household tasks", code: "01_020_0120_1_1", name: "House Cleaning and Household Activities", rate: 60.10, unit: "hr" },
-  { group: "Household tasks", code: "01_019_0120_1_1", name: "House or Yard Maintenance", rate: 59.01, unit: "hr" },
-  { group: "Household tasks", code: "01_016_0104_1_1", name: "Specialised Home Based Assistance for a Child", rate: 61.16, unit: "hr" },
+  { group: "Household tasks", code: "01_004_0107_1_1", name: "Assistance with Personal Domestic Activities", rate: 65.73, unit: "hr" },
+  { group: "Household tasks", code: "01_020_0120_1_1", name: "House Cleaning and Household Activities", rate: 64.59, unit: "hr" },
+  { group: "Household tasks", code: "01_019_0120_1_1", name: "House or Yard Maintenance", rate: 63.42, unit: "hr" },
+  { group: "Household tasks", code: "01_016_0104_1_1", name: "Specialised Home Based Assistance for a Child", rate: 65.73, unit: "hr" },
 
   // Capacity building delivered by support workers (Table 1)
   { group: "Skill development", code: "15_037_0117_1_3", name: "Skill Development & Training incl. Public Transport Training", rate: 73.58, unit: "hr" },
@@ -9435,7 +9435,7 @@ function agreementClauses(pt, profile, r) {
     ] : []),
     ["Agreed schedule", `Days: ______________________   Start and finish times: ______________________   Hours per week: ________. Changes to the schedule are agreed with ${who} in advance.`],
     ["Travel", `Where travel is agreed as part of a support, ${who} may charge for kilometres travelled at the NDIS non-labour travel rate, and the agreed travel time where the NDIS allows it. Travel is agreed before the support and itemised separately on each invoice.`],
-    ["Changes and cancellations", `Either party may change or cancel a booked support by giving reasonable notice. A short notice cancellation means less than 2 clear business days' notice, and may be charged in line with the NDIS cancellation rules in force at the time.`],
+    ["Changes and cancellations", `Either party may change or cancel a booked support by giving reasonable notice. A short notice cancellation means less than ${CANCEL_NOTICE_DAYS} days' notice, and may be charged in line with the NDIS cancellation rules in force at the time.`],
     ["If the worker cannot attend", `If ${who} is unwell or otherwise unable to attend a booked support, ${who} will tell ${pt.name} as early as possible and, where reasonably practical, offer another time or arrange cover that ${pt.name} agrees to. ${pt.name} will not be charged for a support that is not delivered because ${who} could not attend.`],
     ["Plan funds", `Supports are delivered only while there are funds available for them in ${pt.name}'s NDIS plan. ${pt.name} agrees to tell ${who} if funds are running low, the plan is changed, suspended or ends, or the payer changes. If funds are not available, or a claim is rejected for a reason that is not ${who}'s error, ${who} may pause supports after giving notice, and the supports already delivered remain payable.`],
     ["Late payment", `Invoices are payable within the time stated above. If an invoice is overdue, ${who} will contact ${r.billToName || "the payer"} and ${pt.name} to resolve it, and may pause supports after giving written notice until it is paid. ${who} will not charge interest or late fees unless both parties have agreed in writing.`],
@@ -10042,7 +10042,7 @@ const MANUAL = [
       ],
       [
         "Where the numbers come from",
-        "Support item codes and prices come from the NDIS Pricing Schedule 2026-27, National column, effective 1 July 2026. The billing rules, time of day, cancellations, travel, come from the Pricing Arrangements and Price Limits 2025-26, the most recent published rules. Prices change every 1 July, so check ndis.gov.au if the year has turned over."
+        "Support item codes and prices come from the NDIS Pricing Schedule 2026-27, National column, effective 1 December 2026. The billing rules, time of day, cancellations, travel, come from the Pricing Arrangements and Price Limits 2025-26, the most recent published rules. Prices change every 1 July, so check ndis.gov.au if the year has turned over."
       ]
     ]
   }
@@ -12113,6 +12113,9 @@ function Settings({ data, save, wipeAll, rerun, startPane, helpInitialView }) {
           Codes and rates come from the <b>{PRICE_SOURCE.doc}</b> ({PRICE_SOURCE.version}), Schedule 1,
           {" "}{PRICE_SOURCE.column} column, effective {PRICE_SOURCE.effective}. Remote and Very Remote
           loadings are not applied, if you work in a remote area, edit the rate on the invoice line.
+        </div>
+        <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.65, marginBottom: 12 }}>
+          <b>From 1 January 2027</b> the NDIS has announced lower price limits for providers who are not registered with the NDIS Commission: 6% lower for assistance with daily living and 20% lower for individual social, economic and civic participation supports. Therapy, nursing, SIL, home and yard maintenance and group supports are not affected. The app keeps the current limits until the January schedule is published; if you are not registered, edit your rates from that date.
         </div>
         <div style={{ fontSize: 12.5, color: ratesStale() ? "var(--warn)" : "var(--tx-3)", lineHeight: 1.65, marginBottom: 12 }}>
           {ratesStale()

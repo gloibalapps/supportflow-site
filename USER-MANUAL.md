@@ -1112,7 +1112,7 @@ SupportFlow app updates are delivered through the PWA update process. NDIS prici
 ## Where the numbers come from
 
 Codes and prices: **NDIS Pricing Schedule 2026-27**, National column, effective
-1 July 2026, last verified 8 August 2026. Billing rules, time of day,
+1 December 2026, last verified 10 December 2026. Billing rules, time of day,
 cancellations, travel: **Pricing Arrangements and Price Limits 2025-26**, the
 most recent published rules.
 
