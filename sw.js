@@ -1,6 +1,6 @@
 /* SupportFlow™ — service worker
    Bump CACHE when you deploy, or testers will keep the old build. */
-const CACHE = 'supportflow-v73-test-open-gates-agreements';
+const CACHE = 'supportflow-v74-test-agreement-extras';
 
 // Everything needed to open the app with no network at all.
 const CORE = [
