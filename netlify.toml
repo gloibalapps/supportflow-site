@@ -3,6 +3,9 @@
   publish = "."
   functions = "netlify/functions"
 
+[functions.sitemap]
+  included_files = ["sitemap-static.xml"]
+
 # SUPABASE_URL is deliberately public: it's baked into app.html's access-code
 # gate (client-side, by design -- Supabase's own security model is RLS, not
 # secrecy) as well as set as a build env var for the server-side functions.
@@ -244,16 +247,37 @@
   status = 200
   force = true
 
+# Articles pushed by GrandRanker live in the Supabase "articles" table; /blog and
+# /blog/:slug render them server-side and fall back to Opinly for anything else.
 [[redirects]]
   from = "/blog"
-  to = "/.netlify/functions/opinly-blog"
+  to = "/.netlify/functions/blog"
   status = 200
   force = true
 
 [[redirects]]
   from = "/blog/*"
-  to = "/.netlify/functions/opinly-blog?slug=:splat"
+  to = "/.netlify/functions/blog?slug=:splat"
   status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/articles-webhook"
+  to = "/.netlify/functions/articles-webhook"
+  status = 200
+  force = true
+
+# Generated on each request from the articles table (static pages come from sitemap-static.xml).
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "/.netlify/functions/sitemap"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/sitemap-static.xml"
+  to = "/404.html"
+  status = 404
   force = true
 
 [[headers]]

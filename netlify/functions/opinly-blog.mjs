@@ -9,10 +9,10 @@ const config = {
   siteName: 'SupportFlow™',
 };
 
-const esc = (v = '') => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
+export const esc = (v = '') => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
 
-function shell({ title, description, canonical, ogType = 'website', ogImage, publishedTime, modifiedTime, jsonLd, body, status = 200 }) {
+export function shell({ title, description, canonical, ogType = 'website', ogImage, publishedTime, modifiedTime, jsonLd, body, status = 200 }) {
   const headImage = ogImage ? `<meta property="og:image" content="${esc(ogImage)}">` : '';
   const articleMeta = ogType === 'article' ? `${publishedTime ? `<meta property="article:published_time" content="${esc(publishedTime)}">` : ''}${modifiedTime ? `<meta property="article:modified_time" content="${esc(modifiedTime)}">` : ''}` : '';
   return {
@@ -86,7 +86,7 @@ footer strong{color:var(--muted);font-weight:600;font-size:13px}
 footer small{color:var(--muted-2);font-size:12px;line-height:1.65}
 @media(max-width:680px){.grid{grid-template-columns:1fr}.wrap{padding-top:40px}.hero h1,.post h1{font-size:40px}nav .navcta{display:none}}`;
 
-function dateLabel(v) {
+export function dateLabel(v) {
   if (!v) return '';
   try { return new Intl.DateTimeFormat('en-AU', { day:'numeric', month:'long', year:'numeric' }).format(new Date(v)); } catch { return ''; }
 }
