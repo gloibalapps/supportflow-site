@@ -1278,6 +1278,18 @@ const PRICE_SOURCE = {
   url: "https://www.ndis.gov.au/providers/pricing-and-payments/pricing/pricing-updates",
 };
 // The app can't update itself, but it can refuse to look current when it isn't.
+// From 1 Jan 2027 providers NOT registered with the NDIS Commission have lower
+// price limits for some supports (NDIA announcement, 4 Dec 2026): assistance
+// with daily living 6% lower, individual social/economic/civic participation 20%
+// lower. Not affected: SIL, nursing, therapy, home and yard maintenance, group
+// supports. Indicative only until the January schedule is published.
+const UNREG_JAN_2027_CUT = (x) => {
+  if (!x) return 0;
+  if (x.group === "Self-care, standard" || x.group === "Self-care, high intensity") return 0.06;
+  if (x.group === "Household tasks" && x.code !== "01_019_0120_1_1") return 0.06;
+  if (x.group === "Community participation") return 0.20;
+  return 0;
+};
 const ratesAge = () => Math.floor((new Date(today()) - new Date(PRICE_SOURCE.verified)) / 86400000);
 const ratesStale = () => ratesAge() > 330;
 
@@ -3313,6 +3325,11 @@ async function makeInvoicePDF(inv, profile, r, asFile = false) {
   y += 6.5;
   doc.setFont("helvetica", "bold").setFontSize(9.5).setTextColor(...BRASS);
   doc.text(`ABN ${profile.abn || "—"}`, L, y);
+  if (profile.registeredProvider && profile.registrationNumber) {
+    doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(...INK);
+    doc.text(`NDIS provider registration no. ${profile.registrationNumber}`, L, y + 4.6);
+    doc.setFont("helvetica", "bold").setFontSize(9.5).setTextColor(...BRASS);
+  }
 
   doc.setFillColor(...SOFT).setDrawColor(...BRASS).setLineWidth(0.35);
   doc.roundedRect(R - 46, y - 5.7, 46, 8.5, 1.4, 1.4, "FD");
@@ -13083,9 +13100,19 @@ function BusinessDetailsFields({ p, setP, variant, data, save, turnover }) {
           <option value="yes">Yes, registered provider</option>
         </select>
         <em style={{ fontSize: 11.5, color: "var(--tx-3)", fontStyle: "normal", marginTop: 6, display: "block", lineHeight: 1.6 }}>
-          This only controls registered-provider incident reporting prompts. It does not decide whether you are required to register.
+          This controls registered-provider incident reporting prompts, your registration number on invoices, and which NDIS price limits apply to you from 1 January 2027 (providers who are not registered have lower limits for some supports). It does not decide whether you are required to register.
         </em>
       </label>
+      {p.registeredProvider && (
+        <label className="f"><span>NDIS provider registration number</span>
+          <input inputMode="numeric" placeholder="e.g. 4050012345" value={p.registrationNumber || ""}
+            onChange={(e) => { const next = { ...p, registrationNumber: e.target.value.replace(/[^\d]/g, "").slice(0, 12) }; setP(next); }}
+            onBlur={() => { if (isSettings) save({ ...data, profile: p }); }} />
+          <em style={{ fontSize: 11.5, color: "var(--tx-3)", fontStyle: "normal", marginTop: 6, display: "block", lineHeight: 1.6 }}>
+            Digits only, as shown on your NDIS Commission registration. It is printed on your invoices.
+          </em>
+        </label>
+      )}
 
       <div className="two" style={{ marginBottom: isSettings ? 0 : 16 }}>
         <label className="f" style={{ marginBottom: isSettings ? 0 : undefined }}><span>Email</span><input {...F(p, setP)("email")} /></label>
@@ -13228,7 +13255,7 @@ function Settings({ data, save, wipeAll, rerun, startPane, helpInitialView }) {
               <div>{p.name}</div>
               <div className="mono">ABN {p.abn}</div>
               <div>{p.gstRegistered ? "Registered for GST" : "Not registered for GST"}</div>
-              <div>{p.registeredProvider ? "Registered NDIS provider" : "Unregistered NDIS provider"}</div>
+              <div>{p.registeredProvider ? "Registered NDIS provider" + (p.registrationNumber ? " " + p.registrationNumber : "") : "Unregistered NDIS provider"}</div>
               <div>Next invoice: #{String(p.nextInv || 1).padStart(4, "0")}</div>
             </div>
             <div style={{ marginTop: 12 }}>
@@ -13396,9 +13423,27 @@ function Settings({ data, save, wipeAll, rerun, startPane, helpInitialView }) {
           {" "}{PRICE_SOURCE.column} column, effective {PRICE_SOURCE.effective}. Remote and Very Remote
           loadings are not applied, if you work in a remote area, edit the rate on the invoice line.
         </div>
-        <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.65, marginBottom: 12 }}>
-          <b>From 1 January 2027</b> the NDIS has announced lower price limits for providers who are not registered with the NDIS Commission: 6% lower for assistance with daily living and 20% lower for individual social, economic and civic participation supports. Therapy, nursing, SIL, home and yard maintenance and group supports are not affected. The app keeps the current limits until the January schedule is published; if you are not registered, edit your rates from that date.
-        </div>
+        {data.profile.registeredProvider ? (
+          <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.65, marginBottom: 12 }}>
+            You are set as a registered provider, so the current price limits continue from 1 January 2027.
+          </div>
+        ) : (
+          <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.65, marginBottom: 12 }}>
+            <b>Not registered: lower limits from 1 January 2027.</b> The NDIS has announced that providers not registered with the NDIS Commission must charge 6% less for assistance with daily living and 20% less for individual social, economic and civic participation supports. Therapy, nursing, SIL, home and yard maintenance and group supports are not affected. Below is what your limits work out to. The official January schedule has not been published, so check it when it is, and edit your rates from 1 January. The app does not change your rates by itself.
+            <details style={{ marginTop: 8 }}>
+              <summary style={{ cursor: "pointer", color: "var(--tx-2)", fontWeight: 600 }}>Indicative limits from 1 January 2027</summary>
+              <table style={{ width: "100%", fontSize: 11.5, marginTop: 8, borderCollapse: "collapse" }}>
+                <thead><tr style={{ textAlign: "left", color: "var(--tx-3)" }}><th style={{ padding: "3px 0" }}>Support</th><th>Now</th><th>From 1 Jan</th></tr></thead>
+                <tbody>
+                  {SUPPORT_ITEMS.filter((x) => x.unit === "hr" && UNREG_JAN_2027_CUT(x) > 0).map((x) => (
+                    <tr key={x.code}><td style={{ padding: "3px 6px 3px 0" }}>{x.name} ({Math.round(UNREG_JAN_2027_CUT(x) * 100)}% lower)</td>
+                      <td className="mono">{money(x.rate)}</td><td className="mono">{money(Math.round(x.rate * (1 - UNREG_JAN_2027_CUT(x)) * 100) / 100)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </div>
+        )}
         <div style={{ fontSize: 12.5, color: ratesStale() ? "var(--warn)" : "var(--tx-3)", lineHeight: 1.65, marginBottom: 12 }}>
           {ratesStale()
             ? <><b>These rates are more than a year old.</b> A newer schedule has almost certainly been
