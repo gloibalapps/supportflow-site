@@ -8,11 +8,8 @@
 //   STRIPE_PRICE_TRACKER         A$29 one-off Payment tracker, on top of Basic.
 //                                A second device is NOT part of this price. It is
 //                                the separate licence add-on (STRIPE_PRICE_UPGRADE, A$29).
-//   STRIPE_PRICE_99              A$99 one-off Full (old Premium set). Preferred.
-//                                TODO: create this Price in Stripe test mode.
-//                                Do not charge STRIPE_PRICE_TRACKER_FULL (A$129).
-//   STRIPE_PRICE_TRACKER_FULL    Legacy Premium Price, A$129. Not used for new
-//                                Full checkouts. SMS is not included.
+//   STRIPE_PRICE_TRACKER_FULL    A$129 one-off Premium: everything in
+//                                Basic, two-device licence, Payment tracker. SMS is not included.
 //   STRIPE_PRICE_TRACKER_SMS     A$4.99 / month, 50 texts, only after the tracker is unlocked.
 //                                Not included in Basic, the tracker, or Premium.
 // Retired, still recognised so older payments keep their unlock, never sold:
@@ -23,18 +20,18 @@ import { PREMIUM_AUD, premiumCheckoutSelection, premiumPublic } from "./premium.
 
 const PREMIUM_ITEMS = [
   "Everything in Basic (invoices, shifts, notes, kilometres, expenses and tax)",
-  "Two-device licence",
-  "Overdue invoice payment tracker",
+  "Two-device license",
+  "Payment tracker",
 ];
 
 export const TRACKER_PRODUCTS = Object.freeze({
   // Sold.
-  tracker: { env: "STRIPE_PRICE_TRACKER", label: "Overdue invoice payment tracker", aud: 29, devices: 1 },
-  tracker_full: { env: "STRIPE_PRICE_99", label: "Full", aud: PREMIUM_AUD, devices: 2, items: PREMIUM_ITEMS },
+  tracker: { env: "STRIPE_PRICE_TRACKER", label: "Payment tracker", aud: 29, devices: 1 },
+  tracker_full: { env: "STRIPE_PRICE_TRACKER_FULL", label: "Premium", aud: PREMIUM_AUD, devices: 2, items: PREMIUM_ITEMS },
   tracker_sms: { env: "STRIPE_PRICE_TRACKER_SMS", label: "SMS alerts, 50 texts a month", aud: 4.99, recurring: "month", requires: "tracker", retired: true }, // shelved: not sold
   // Retired. Kept so a paid row still unlocks. Checkout refuses them.
-  tracker_base: { env: "STRIPE_PRICE_TRACKER_BASE", label: "Overdue invoice payment tracker, one computer", devices: 1, retired: true },
-  tracker_two: { env: "STRIPE_PRICE_TRACKER_TWO", label: "Overdue invoice payment tracker, two computers", devices: 2, retired: true },
+  tracker_base: { env: "STRIPE_PRICE_TRACKER_BASE", label: "Payment tracker, one computer", devices: 1, retired: true },
+  tracker_two: { env: "STRIPE_PRICE_TRACKER_TWO", label: "Payment tracker, two computers", devices: 2, retired: true },
   tracker_addon: { env: "STRIPE_PRICE_TRACKER_ADDON", label: "Upgrade: add a second computer", devices: 2, requires: "tracker_base", retired: true },
 });
 export const RETIRED_TRACKER_PRODUCTS = Object.freeze(["tracker_base", "tracker_two", "tracker_addon"]);
@@ -84,12 +81,7 @@ export async function trackerUnlock(sub) {
   if (has("tracker_two")) return { product: "tracker_two", devices: 2, full: false, addon: false };
   const cap = async (base) => Math.max(base, await licenceDeviceCap(sub));
   if (has("tracker")) return { product: "tracker", devices: await cap(1), full: false, addon: false };
-  if (!has("tracker_base")) {
-    // Paid Basic (plan 1) and Premium (plan 2) keep Full, which is the old Premium set.
-    const row = (await supa(`licences?google_sub=eq.${q(sub)}&select=plan,status`))?.[0];
-    if (row?.status === "active" && Number(row.plan) >= 1) return { product: "licence", devices: 2, full: true, addon: false };
-    return null; // a retired second-computer row alone unlocks nothing
-  }
+  if (!has("tracker_base")) return null; // a retired second-computer row alone unlocks nothing
   const addon = has("tracker_addon");
   return { product: "tracker_base", devices: await cap(addon ? 2 : 1), full: false, addon };
 }
@@ -172,7 +164,7 @@ export function localNow(state = "SA") {
 export async function resendSend({ to, subject, text, replyTo, fromName, headers = {}, idempotencyKey }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("RESEND_API_KEY missing");
-  const fromAddr = process.env.TRACKER_EMAIL_FROM || "invoices@supportflow.work";
+  const fromAddr = process.env.TRACKER_EMAIL_FROM || "invoices@send.supportflow.work";
   const safeName = String(fromName || "SupportFlow").replace(/["<>\r\n]/g, "").slice(0, 60);
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",

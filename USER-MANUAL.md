@@ -23,16 +23,6 @@ backups matter, see [Backing up](#17-backing-up-important).
 
 > **This manual is also inside the app.** Tap **?** in the fixed top header, then **Manual & Help**. The in-app version is written to tap through on a phone and follows the same order as this one.
 
-<a id="video-1-getting-started"></a>
-
-**1. Getting Started** (1:56), on the NDIS SupportFlow channel.
-
-<a href="https://www.youtube.com/watch?v=sXZew6yrAcg" target="_blank" rel="noopener noreferrer"><strong>Watch the video (2 min)</strong></a>
-
-Or read this topic:
-
-- [Five free invoice credits and the Lifetime licence](#19-licence)
-
 ### How this manual is laid out
 
 It follows the order you'll actually meet things in the app:
@@ -41,7 +31,7 @@ It follows the order you'll actually meet things in the app:
 |---|---|
 | **Getting started** | Installing · The first time you open it · First-time setup (five steps) · Finding your way around |
 | **Work** tab | Shifts · Travel · Shift notes |
-| **Money** tab | Invoices · Private clients · Overdue invoice payment tracker · Expenses · Tax · GST |
+| **Money** tab | Invoices · Private clients · Payment tracker · Expenses · Tax · GST |
 | **People** tab | Participants and plan managers · Service agreements · Incidents |
 | **Your data and security** | Backing up · App lock · Licence · Settings |
 | **Help** | If something looks wrong · Words you'll see · Sending feedback · Checking things yourself · Where the numbers come from |
@@ -49,22 +39,6 @@ It follows the order you'll actually meet things in the app:
 ---
 
 ## 1. Installing SupportFlow
-
-<a id="video-2-install"></a>
-
-**2. Install on Android, iPhone, Windows & Mac + Your Details** (1:47)
-
-<a href="https://www.youtube.com/watch?v=oBTxFKBki7M" target="_blank" rel="noopener noreferrer"><strong>Watch the video (2 min)</strong></a>
-
-Or read these topics:
-
-- [Install on Android](#android-phone-or-tablet)
-- [Install on iPhone or iPad](#iphone-or-ipad)
-- [Install on a Windows PC](#windows-pc)
-- [Install on a Mac](#mac)
-- [Name, ABN and bank details](#step-3-your-details)
-
-SupportFlow is a Progressive Web App## 1. Installing SupportFlow
 
 SupportFlow is a Progressive Web App (PWA). You can use it in a browser, or install it so it opens like an app from your phone, tablet or computer. Installing it does not create a SupportFlow cloud account or move your working records to a SupportFlow server. Your records remain on that browser/app installation, with encrypted backups stored in the Google Drive account you connect.
 
@@ -122,7 +96,7 @@ Guided setup is **five numbered steps, in this order**: PIN, Backup, Details, Ma
 
 - A banner across the top says **Demo mode — sample data** and has a **Start setup for real** button.
 - Nothing in demo mode is real, and none of it is kept once you start your own setup: starting setup replaces the demo records.
-- Sample data lets you try every feature, including NDIS compliance notes. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Sample data is labelled and is replaced when you start setup for real.
+- Features that use the AI assistant (Tidy this up, the deduction checker and similar) are switched off in demo mode and say so. Invoices raised in demo mode don't use any of your free invoice credits.
 
 ---
 
@@ -144,8 +118,6 @@ Your records live on this device only, so this step is your safety net. Three th
 
 See [Backing up](#17-backing-up-important) for how the password, the recovery code and restoring work.
 
-<a id="step-3-your-details"></a>
-
 ### Step 3 – Your details
 
 Name and **ABN** are required. They print on every invoice, and an invoice without an ABN isn't valid, whoever pays you may have to withhold 47%.
@@ -154,8 +126,6 @@ Add your bank details so they appear on invoices for payment.
 
 > No ABN? Apply free at **abr.gov.au**. Never pay a website that offers to get
 > one for you.
-
-<a id="step-4-plan-managers"></a>
 
 ### Step 4 – Plan managers
 
@@ -171,8 +141,6 @@ none, use **"I don't deal with any"**.
 
 Email addresses and phone numbers are checked as you type. A phone number must be a valid Australian mobile or landline, a 13/1300/1800 number, or an international number starting with **+**. If something doesn't look right, a message appears under the field and **Save** stays greyed out until it's fixed. The same checks apply when you add or edit a plan manager or a participant later.
 
-<a id="step-5-participants"></a>
-
 ### Step 5 – Participants
 
 - Name and **NDIS number**, or tick **"Not an NDIS participant, private
@@ -181,7 +149,7 @@ Email addresses and phone numbers are checked as you type. A phone number must b
  - **Plan managed** → their plan manager is billed. Link them from the list.
  - **Self managed** → they pay you. Enter their payment terms.
  - **NDIA managed** → claimed through myplace. Enter their terms.
-- **The item you usually bill them for**: new invoices open on this code. The rate beside an NDIS item is the published price; change it if yours differs. For
+- **The item you usually bill them for**: new invoices open on this code. For
  a private client this is a free-text description and your own rate instead
 - **Their area**: sets your travel time cap (30 minutes metro and regional
  centres, 60 regional, none remote)
@@ -200,7 +168,7 @@ SupportFlow has four fixed navigation areas at the bottom of every main screen:
 |---|---|
 | **Home** | Your start page: totals at a glance (gross income for the year and the month, next shift, uninvoiced work, expenses, outstanding, tax estimate). Only **Next shift** and **Outstanding** open anything when tapped |
 | **Work** | Opens the Work shortcut page: Shifts · Travel · Notes |
-| **Money** | Opens the Money shortcut page: Invoices · Overdue invoice payment tracker · Expenses · Tax · BAS (when GST registered). Overdue payment reminders, tax and expense reports are part of Full (A$99 once). See [Overdue invoice payment tracker](#10-overdue-invoice-payment-tracker-optional-add-on) |
+| **Money** | Opens the Money shortcut page: Invoices · Payment tracker · Expenses · Tax · BAS (when GST registered). The Payment tracker is an add-on: A$29 once on top of Basic, or included in Premium (A$129). See [Payment tracker](#10-payment-tracker-optional-add-on) |
 | **People** | Opens the People shortcut page: Participants · Add participant · Plan managers · Service agreements · Incidents |
 
 The **top header is fixed** as well. The **Light mode / Dark mode** pill, immediately left of **?**, switches the app between light and dark. Use **?** for Manual & Help, and use your profile initial at the top right for Settings and other account/device options. Until you use that pill, the app follows your phone's light or dark setting.
@@ -209,7 +177,7 @@ The **top header is fixed** as well. The **Light mode / Dark mode** pill, immedi
 
 Home shows your numbers at a glance: gross income for the financial year (the large card) and for this month, your next shift, uninvoiced work, expenses this financial year, what's outstanding and your tax estimate.
 
-Only two tiles are tappable: **Next shift** opens your shifts, and **Outstanding** opens the overdue invoice payment tracker's view of who owes you. Every other tile is display only, so you can't open something by accident while scrolling. To do anything else, use **Work**, **Money** or **People** in the bottom bar.
+Only two tiles are tappable: **Next shift** opens your shifts, and **Outstanding** opens the Payment tracker's view of who owes you. Every other tile is display only, so you can't open something by accident while scrolling. To do anything else, use **Work**, **Money** or **People** in the bottom bar.
 
 The **eye icon** on the income card hides every dollar amount on Home (they show as dots) for when someone is looking over your shoulder. Tap it again to show them. The choice is remembered on that device.
 
@@ -226,21 +194,6 @@ Only the middle content scrolls; the main top header and bottom navigation remai
 
 ## 5. Shifts: the calendar
 
-<a id="video-5-shifts"></a>
-
-**5. Adding a Shift, NDIS Line Items & Price Limits** (1:26)
-
-<a href="https://www.youtube.com/watch?v=LalRGuYEhNU" target="_blank" rel="noopener noreferrer"><strong>Watch the video (1 min)</strong></a>
-
-Or read these topics:
-
-- [Evening, night, midnight and public holidays](#the-time-of-day-rules)
-- [Scheduled and completed](#scheduled-completed-cancelled)
-
-There is no break field. Enter the start and finish of the support. SupportFlow works out the hours from those two times.
-
-**Work → Shifts.**## 5. Shifts: the calendar
-
 **Work → Shifts.** A month calendar. Use it for work you've done *and* work
 coming up.
 
@@ -250,8 +203,6 @@ NDIS support item applies and shows you why before you save:
 > **Self-Care, saturday**
 > 01_013_0107_1_1 · $103.54/hr
 > *Delivered on a Saturday.*
-
-<a id="scheduled-completed-cancelled"></a>
 
 ### Scheduled, completed, cancelled
 
@@ -316,19 +267,6 @@ participant, so it belongs in your service agreement.
 
 ## 6. Travel
 
-<a id="video-6-travel-and-notes"></a>
-
-**6. Logging Travel Kilometres & Writing Shift Notes** (1:38)
-
-<a href="https://www.youtube.com/watch?v=AgoKAyv3gDM" target="_blank" rel="noopener noreferrer"><strong>Watch the video (2 min)</strong></a>
-
-Or read these topics:
-
-- [Write a shift note](#7-shift-notes)
-- [Send a note](#sending-a-note)
-
-**Work → Travel.**## 6. Travel
-
 **Work → Travel.** Date, participant, and the distance, either typed directly
 as kilometres or worked out from an odometer start and finish reading. Tick
 **billable** if it should go on their invoice.
@@ -349,18 +287,19 @@ automatically once the trip is ticked for an invoice.
 required structure to think about while you're writing it, just talk about
 what happened.
 
-### NDIS compliance notes
+### Tidy this up
 
-Once you've written something, tap **Make NDIS compliance notes**. This only appears if the
-AI assist feature is switched on for your copy of the app. Without it, save
-straight from the one box works exactly the same otherwise. It organises what you
-wrote into the five NDIS compliance sections below. It does not guarantee compliance.
+Once you've written something, tap **Tidy this up**. This only appears if the
+AI assist feature is switched on for your copy of the app — without it, save
+straight from the one box, untidied, works exactly the same otherwise. It
+sorts what you said into the five sections NDIS's own record-keeping guidance
+points to for a support worker's case notes:
 
-- **Support provided:** what you actually did
-- **Participant involvement:** what they did, said or chose, not just "supported participant"
-- **Progress toward goals:** how the session connects to what they're working toward
-- **Observations:** factual, relevant, nothing beyond what you saw
-- **Follow-up:** anything that needs to happen next time
+- **Support provided** — what you actually did
+- **Participant involvement** — what they did, said or chose, not just "supported participant"
+- **Progress toward goals** — how the session connects to what they're working toward
+- **Observations** — factual, relevant, nothing beyond what you saw
+- **Follow-up** — anything that needs to happen next time
 
 **Whichever of the five your words actually covered gets filled in.** If you
 didn't say anything that fits one of them, that section is left blank and
@@ -369,13 +308,13 @@ labelled **missing** in orange, rather than invented or silently dropped.
 **What you do with a missing section is entirely your call.** Tap into it and
 add a line yourself, or leave it and save the note exactly as it is. Nothing
 about saving is blocked by a gap. The five-section structure is what NDIA's
-guidance points to as best practice, not a rule this app enforces. You decide,
+guidance points to as best practice, not a rule this app enforces — you decide,
 note by note, whether a gap needs filling or whether what you've already said
 is enough.
 
-**You can save without using NDIS compliance notes at all.** A note saved straight from the
-one box is saved as plain text exactly as written. NDIS compliance notes organise
-it into the sections below. They are not a required step, and they do not guarantee compliance.
+**You can save without ever tidying at all.** A note saved straight from the
+one box, untidied, is saved as plain text exactly as written. Tidying is there
+to help sort it into the stronger structure, not a required step.
 
 **Why the five-section structure matters, if you do use it.** The NDIS
 Commission's own guidance is that case notes should describe what happened,
@@ -403,9 +342,9 @@ isn't.
 > The note itself only needs to cover what actually happened, the identifying
 > details are already being kept correctly elsewhere in the app.
 
-**Editing an older note** opens exactly the same way a new note does. The
-whole thing is back in the one box. Make NDIS compliance notes again from there or save it
-as it is.
+**Editing an older note** opens exactly the same way a new note does — the
+whole thing back in the one box, untidied. Tidy it again from there or save it
+as it is, no special handling needed either way.
 
 Mark the finished note:
 
@@ -461,20 +400,6 @@ passed on.
 ---
 
 ## 8. Invoices
-
-<a id="video-7-invoices"></a>
-
-**7. Creating an NDIS Invoice, PDF Preview & Payment Tracking** (1:39)
-
-<a href="https://www.youtube.com/watch?v=pamrCvBMwX0" target="_blank" rel="noopener noreferrer"><strong>Watch the video (2 min)</strong></a>
-
-Or read these topics:
-
-- [Create an invoice from unbilled shifts and travel](#where-it-starts)
-- [Preview the PDF, and Sent, Overdue and Paid](#sending)
-- [Invoiced shifts and trips lock](#two-safety-nets)
-
-Invoices are built by **ticking work**## 8. Invoices
 
 Invoices are built by **ticking work**, not typed up on their own.
 
@@ -573,47 +498,49 @@ switches them between the two modes at any time, from **Participants → Partici
 
 ---
 
-## 10. Overdue invoice payment tracker (optional add-on)
+## 10. Payment tracker (optional add-on)
 
-The overdue invoice payment tracker lives at **Money → Overdue invoice payment tracker**. It shows who owes you, flags overdue invoices, and, if you switch it on, sends polite reminder emails to the payer at business day 7 and 12. At day 20 (day 15 for NDIA-managed) it prepares a complaint draft for you to review. Nothing is ever filed for you.
+The Payment tracker lives at **Money → Payment tracker**. It shows who owes you, flags overdue invoices, and, if you switch it on, sends polite reminder emails to the payer at business day 7 and 12. At day 20 (day 15 for NDIA-managed) it prepares a complaint draft for you to review. Nothing is ever filed for you.
 
 **What you see depends on your licence.**
 
-- **Free version:** a short note that overdue payment reminders are part of Full, with a button labelled **Unlock everything for A$99**.
-- **Full** (including people who already paid for Basic or Premium): the overdue invoice payment tracker page itself. It opens on the invoices that need action (it opens on **All** if nothing does). A panel shows whether reminders are **On** or **Off**, with a **Set up** button to change that. If there are no unpaid invoices it says so rather than showing an empty page. The **Patterns**, **Report** and **Settings** tabs each start with a short line saying what they're for.
+- **Basic without the tracker:** a short card explaining what it does, with a single **Add Payment tracker · A$29 once** button. Signed out, it asks you to sign in first.
+- **Premium, or Basic with the tracker:** the tracker page itself. It opens on the invoices that need action (it opens on **All** if nothing does). A panel shows whether reminders are **On** or **Off**, with a **Set up** button to change that. If there are no unpaid invoices it says so rather than showing an empty page. The **Patterns**, **Report** and **Settings** tabs each start with a short line saying what they're for.
 
 ### Pricing
 
-- **Full, A$99 once:** Overdue payment reminders and two devices are included. No subscription.
+- **A$29 once:** the Payment tracker, on top of Basic. It does not add a second device.
+- **A$29 once:** a second device. This is a separate add-on from the tracker. Buy it from the upgrade screen or Settings → Licence & devices.
+- **Premium, A$129 once:** everything in Basic (invoices, shifts, notes, kilometres, expenses and tax), a two-device licence and the Payment tracker. No subscription.
 
 ### How you're alerted
 
 When a reminder goes out, you're told in two free ways:
 
 - **Push notifications** to each device where you turned them on (see below).
-- **An email to you**, at the address you entered under **Overdue invoice payment tracker → Settings**, if **Also email me when a reminder goes out** is ticked. The payer never receives this one.
+- **An email to you**, at the address you entered under **Payment tracker → Settings**, if **Also email me when a reminder goes out** is ticked. The payer never receives this one.
 
 SupportFlow does not send text messages.
 
 ### Setting up push notifications
 
-Notifications are turned on **separately on each device**, from **Overdue invoice payment tracker → Settings → Turn on phone notifications**. Tap the button yourself, then choose **Allow** when asked.
+Notifications are turned on **separately on each device**, from **Payment tracker → Settings → Turn on phone notifications**. Tap the button yourself, then choose **Allow** when asked.
 
 **Android (Chrome):**
 1. Open supportflow.work/app in Chrome. Use Chrome's menu → **Install app** (or **Add to Home screen**).
-2. Open SupportFlow from its icon and sign in to the overdue invoice payment tracker.
-3. Go to Overdue invoice payment tracker → Settings → **Turn on phone notifications**, then choose **Allow**.
+2. Open SupportFlow from its icon and sign in to the tracker.
+3. Go to Payment tracker → Settings → **Turn on phone notifications**, then choose **Allow**.
 
 **Windows or Mac (Chrome or Edge):**
 1. Open supportflow.work/app and click the **install** icon in the address bar (or menu → Install SupportFlow / Apps → Install).
-2. Open the installed app and sign in to the overdue invoice payment tracker.
-3. Go to Overdue invoice payment tracker → Settings → **Turn on phone notifications**, then choose **Allow**.
+2. Open the installed app and sign in to the tracker.
+3. Go to Payment tracker → Settings → **Turn on phone notifications**, then choose **Allow**.
 
 **iPhone or iPad (iOS / iPadOS 16.4 or later):**
 1. Open supportflow.work/app in **Safari**. Tap **Share → Add to Home Screen**, then **Add**.
 2. Open SupportFlow **from the Home Screen icon**, not from Safari.
-3. **Sign in again.** The Home Screen app is kept separate from Safari, so you need to sign in to the overdue invoice payment tracker there too.
-4. Go to Overdue invoice payment tracker → Settings → **Turn on phone notifications**, then choose **Allow**.
+3. **Sign in again.** The Home Screen app is kept separate from Safari, so you need to sign in to the tracker there too.
+4. Go to Payment tracker → Settings → **Turn on phone notifications**, then choose **Allow**.
 
 ### Checking or turning notifications back on
 
@@ -623,11 +550,11 @@ If you chose "Don't allow" or notifications stopped arriving:
 - **Mac:** System Settings → Notifications → Google Chrome / Microsoft Edge / SupportFlow → Allow notifications. Also check Focus.
 - **iPhone/iPad:** Settings → Notifications → SupportFlow → Allow Notifications. Also check Focus.
 
-Then open the overdue invoice payment tracker and tap **Turn on phone notifications** again.
+Then open the tracker and tap **Turn on phone notifications** again.
 
 ### Limits
 
-- Push delivery **isn't guaranteed**. Battery saving, Do Not Disturb or Focus, being offline, or the phone or browser clearing old subscriptions can delay or drop a notification. Check the overdue invoice payment tracker regularly as well.
+- Push delivery **isn't guaranteed**. Battery saving, Do Not Disturb or Focus, being offline, or the phone or browser clearing old subscriptions can delay or drop a notification. Check the tracker regularly as well.
 - On iPhone and iPad, notifications **don't work in a normal Safari tab**. They only work in the Home Screen app on iOS 16.4 or later.
 - Turning notifications on applies to one device only. Turn them on on every device you want alerts on.
 - If you remove the app or clear its data, turn notifications on again.
@@ -635,23 +562,6 @@ Then open the overdue invoice payment tracker and tap **Turn on phone notificati
 ---
 
 ## 11. Expenses
-
-<a id="video-8-expenses-tax-gst"></a>
-
-**8. Logging Expenses, Tax Set-Aside, ATO Claim Check & GST** (2:36)
-
-<a href="https://www.youtube.com/watch?v=J_risqpSUxk" target="_blank" rel="noopener noreferrer"><strong>Watch the video (3 min)</strong></a>
-
-Or read these topics:
-
-- [Tax set-aside](#12-tax)
-- [Cents per kilometre](#vehicle)
-- [ATO claim check](#the-deduction-checker)
-- [Accountant pack](#accountant-pack)
-- [Starting point for this year](#starting-point-for-this-year)
-- [The $75,000 GST threshold and the quarterly BAS worksheet](#13-gst)
-
-**Money → Expenses → Add an expense.**## 11. Expenses
 
 **Money → Expenses → Add an expense.** Enter the date, category, what it was and the amount.
 
@@ -796,31 +706,7 @@ lodgement itself, the app doesn't submit anything to the ATO.
 
 ## 14. Participants and plan managers
 
-<a id="video-3-plan-managers"></a>
-
-**3. Adding a Plan Manager & Setting Payment Terms** (1:03)
-
-<a href="https://www.youtube.com/watch?v=FDNGIsgXMqk" target="_blank" rel="noopener noreferrer"><strong>Watch the video (1 min)</strong></a>
-
-Or read these topics:
-
-- [Add a plan manager](#step-4-plan-managers)
-
-<a id="video-4-participants"></a>
-
-**4. Adding a Participant, Funding Type & Default Rates** (1:13)
-
-<a href="https://www.youtube.com/watch?v=jW-OcpEeY2A" target="_blank" rel="noopener noreferrer"><strong>Watch the video (1 min)</strong></a>
-
-Or read these topics:
-
-- [Add a participant, funding type, usual support item and service agreement](#step-5-participants)
-
-Invoices use one travel rate for every participant, under **Settings → Support item rates**. It is not stored separately on each person. The hourly figure on a participant is the rate for the support item you usually bill them for.
-
-**People → Participants**## 14. Participants and plan managers
-
-**People → Participants** lists everyone you support. **Add participant** opens the same form used in setup, and tapping a person opens their record to edit. **People → Plan managers** is the same for plan management companies, including their payment terms, which set the due date on every invoice. Tap a plan manager to edit the company, accounts email, phone or payment terms. The list shows how many participants are linked to each one. Emails and phone numbers are checked as you type.
+**People → Participants** lists everyone you support. **Add participant** opens the same form used in setup, and tapping a person opens their record to edit. **People → Plan managers** is the same for plan management companies, including their payment terms, which set the due date on every invoice. Emails and phone numbers are checked as you type.
 
 - **The due date is blank on an invoice:** the payer has no payment terms. Add them on their record.
 - **An invoice says "No billing email":** the plan manager or participant has no email on file. Add it on their record.
@@ -829,20 +715,6 @@ Invoices use one travel rate for every participant, under **Settings → Support
 ---
 
 ## 15. Service agreements
-
-<a id="video-9-agreements-incidents"></a>
-
-**9. NDIS Service Agreements & Incident Register Walkthrough** (3:11)
-
-<a href="https://www.youtube.com/watch?v=---bKNiLHbw" target="_blank" rel="noopener noreferrer"><strong>Watch the video (3 min)</strong></a>
-
-Or read these topics:
-
-- [Generate a service agreement PDF](#two-buttons-per-person)
-- [Signed date, where it is kept, and the 30-day review](#dates-and-details)
-- [Record an incident, registered-provider prompts and the register PDF](#16-incidents)
-
-A written agreement## 15. Service agreements
 
 A written agreement is one of **four conditions** keeping your supports
 GST-free. Miss one and a support may become taxable, you could owe 10% you
@@ -889,33 +761,13 @@ signing.
 
 Use **People → Incidents** to keep an incident register. Record the affected person, date/time, when you became aware, location, factual description, harm/impact, immediate actions, people involved or witnesses, participant support, follow-up and corrective/preventative actions.
 
-Under **Settings → Business & invoice details**, set whether you are a registered NDIS provider. Registered-provider mode adds reportable-incident prompts using the current NDIS Commission categories and common notification timeframes. Most listed reportable incidents show a 24-hour timeframe; unauthorised restrictive practice shows five business days, with a 24-hour warning when harm is recorded. SupportFlow does not decide legal reportability and does not submit a report for you. If you have made that notification, record it on the incident and keep the Commission reference. Use the official Commission guidance/portal. If anyone is in immediate danger, call 000.
+Under **Settings → Business & invoice details**, set whether you are a registered NDIS provider. Registered-provider mode adds reportable-incident prompts using the current NDIS Commission categories and common notification timeframes. Most listed reportable incidents show a 24-hour timeframe; unauthorised restrictive practice shows five business days, with a 24-hour warning when harm is recorded. SupportFlow does not decide legal reportability and does not submit a report for you. Use the official Commission guidance/portal. If anyone is in immediate danger, call 000.
 
 **Export register PDF** creates a local PDF summary. Incident records are stored locally with other SupportFlow records and are included in encrypted backups.
 
 ---
 
 ## 17. Backing up (important)
-
-<a id="video-10-backups-pin-security"></a>
-
-**10. Backups, PIN Lock & Data Security** (3:06)
-
-<a href="https://www.youtube.com/watch?v=2Qkbfx3qRMs" target="_blank" rel="noopener noreferrer"><strong>Watch the video (3 min)</strong></a>
-
-Or read these topics:
-
-- [Encrypted backups and Back up now](#automatic-backups)
-- [The backup password](#every-backup-is-encrypted)
-- [The recovery code](#your-recovery-code-if-you-forget-the-password)
-- [Restore a backup](#restoring)
-- [Move to a new device](#moving-to-a-new-phone-or-pc)
-- [Restore your licence](#restoring-on-a-new-device)
-- [PIN, fingerprint or face unlock](#18-app-lock)
-- [Lock now](#locking-it-yourself)
-- [Privacy and security](#privacy-and-security)
-
-**Everything is on this device only.**## 17. Backing up (important)
 
 **Everything is on this device only.** Clear your browser data, lose the phone
 or delete the app, and the records go.
@@ -925,8 +777,6 @@ or delete the app, and the records go.
 During onboarding you create **one backup password** and confirm it. That password protects every new SupportFlow backup until you deliberately change it. You do **not** need to type it again for each new backup on the same device.
 
 SupportFlow does not keep the readable password and cannot recover or reset it. The device retains the derived encryption credential required to create later encrypted backups. Backup files are encrypted on the device with AES-256 before they are uploaded to the connected Google Drive.
-
-<a id="your-recovery-code-if-you-forget-the-password"></a>
 
 ### Your recovery code (if you forget the password)
 
@@ -1039,37 +889,52 @@ That's the whole reason [regular backups](#17-backing-up-important) matter.
 
 ## 19. Licence
 
-A new account includes every feature for the first 30 days. After that, the free
-version stays free with 1 participant, 1 plan manager, and 4 invoices each
-calendar month. Overdue payment reminders, encrypted backups, tax and expense
-reports, and NDIS compliance notes lock unless you unlock Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Your records stay. You can try every feature
-first with sample data. Sample data is labelled and is replaced when you start
-setup for real.
+The app is free to try, with full access and nothing held back. Once the
+free period ends, adding new invoices, shifts, trips, expenses, participants
+and plan managers needs a paid SupportFlow licence. Everything you've
+already entered stays visible, and you can still view, edit, back up and
+export it either way.
 
-Buy Full from the prompt that appears at a free limit, or from the pricing page.
+Buy the licence from the prompt that appears when the free period ends, or
+earlier from the profile menu.
 
 ### Plans and licenses
 
 The pricing cards on the SupportFlow home page (supportflow.work, **Plans**)
-show Free and Full. There is no subscription.
+show two one-off plans. There is no subscription on either plan.
 
-- **Free, A$0:** the first 30 days include every feature. After that, 1 participant, 1 plan manager, and 4 invoices each calendar month. Reminders, backups, tax and expense reports, and NDIS compliance notes then lock.
-- **Full, A$99:** Unlimited
-  participants, plan managers and invoices, two devices, overdue payment reminders,
-  encrypted backups, tax and expense reports, and NDIS compliance notes, paid once.
+- **Basic, A$79:** invoices, shifts, notes, kilometres, expenses and tax, on
+  one device.
+- **Second device, A$29:** a separate add-on if you want two devices. It is
+  not included in Basic.
+- **Premium, A$129:** everything in Basic, a two-device
+  licence and the Payment tracker, paid once.
 
 Your current plan and how many devices it covers are shown in the app under
 **Settings → Licence & devices**.
 
-### Buying Full
+### Upgrading from Basic
 
-The button is labelled **Unlock everything for A$99**. It opens checkout for
-Full. If this device isn't signed in yet, sign in with Google first so the
-licence stays on that account. Stripe Checkout takes the payment. When payment
-finishes you come back to the app.
+Next to **One license** on the Basic card there's an **Upgrade** button. It
+opens SupportFlow in a **new tab** (supportflow.work/app?buy=upgrade):
 
-Tap **Not now** to close the prompt without buying. People who already paid
-for Basic or Premium already have Full.
+1. If this device isn't signed in yet, sign in with the Google account you
+   bought Basic with.
+2. An **Upgrade SupportFlow** box appears. Choose the option you want:
+   - **Add a second device, A$29:** your Basic licence then covers two
+     devices. Only available on a one-device (Basic) licence. This is separate
+     from the Payment tracker.
+   - **Add Payment tracker, A$29:** adds the tracker to your Basic licence.
+     It does not add a second device.
+
+   Premium (A$129) is offered to people buying for the first time, not here:
+   if you already own Basic you add the second device and the tracker
+   separately, A$29 each.
+3. You're taken to **Stripe Checkout** to pay. When payment finishes you come
+   back to the app and the upgrade is applied automatically.
+
+Tap **Not now** to close the box without buying anything. Basic owners can
+also add a second device from **Settings → Licence & devices**.
 
 ### Restoring on a new device
 
@@ -1105,8 +970,6 @@ scroll of settings.
 
 GST status and turnover live inside **Business & invoice details**, rather
 than their own panel.
-
-<a id="privacy-and-security"></a>
 
 **Privacy & security** is also available from Settings. It explains where your data is stored, cloud backups, information shared with other services, and links to the full public Privacy Policy and Terms of Use.
 

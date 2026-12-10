@@ -36,14 +36,39 @@ export default async (req) => {
   const { SUPABASE_URL, SUPABASE_SERVICE_KEY } = process.env;
   if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return json({ error: "Billing not configured" }, 503);
 
-  // Device licence holders invoice without credits.
+  // Device licence holders (One device / Phone and computer) invoice without
+  // credits. Checked server-side against the licence + active device list.
   if (req.headers.get("x-sf-licence")) {
     const lic = await checkRequestLicence(req, body).catch(() => null);
     if (lic?.ok) return json({ charged: false, reason: "licensed" });
   }
 
-  // The free tier is not a credit balance and does not expire. The monthly
-  // cap is applied in the app (freemium-rules.js). Do not write a credit
-  // charge and do not answer 402 for that cap.
-  return json({ charged: false, reason: "free_tier" });
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/charge_invoice_credit`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_SERVICE_KEY,
+        Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ p_account_id: clientReferenceId, p_invoice_number: invoiceNumber }),
+    });
+    if (!resp.ok) throw new Error(`Supabase ${resp.status}`);
+    const result = await resp.json();
+
+    if (result?.charged === true) {
+      return json({ charged: true, creditsRemaining: Number(result.credits_remaining) || 0 });
+    }
+    if (result?.reason === "already_charged") {
+      return json({ charged: false, reason: "already_charged" });
+    }
+    if (result?.reason === "no_credits") {
+      return json({ error: "No credits remaining. Purchase a credit pack to continue invoicing.", creditsRemaining: 0 }, 402);
+    }
+    throw new Error("Unexpected RPC result");
+  } catch (err) {
+    console.error("charge-invoice failed:", err.message);
+    // Fail closed: don't hand out a new invoice number we couldn't charge for.
+    return json({ error: "Couldn't confirm credits. Please try again." }, 500);
+  }
 };

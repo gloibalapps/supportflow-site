@@ -1,14 +1,12 @@
 # Device licensing (owner guide)
 
-Current sale is **Full, A$99 once** (the old Premium set, which was A$129). Basic A$79 and Premium A$129 are no longer sold. An active Basic or Premium row is treated as Full. **TODO:** create an A$99 Stripe Price in test mode and set `STRIPE_PRICE_99`. Do not change Netlify env vars from the pricing change, and do not charge the old A$129 Price for new Full checkouts.
-
 SupportFlow can sell a one-off licence that belongs to a **Google account**:
 
 | Plan | Price (AUD, once) | Devices signed in at the same time |
 |---|---|---|
 | Basic (one device) | A$79 | 1 |
 | Second device add-on | A$29 | 2 |
-| Premium | A$129 | 2, and includes the overdue invoice payment tracker |
+| Premium | A$129 | 2, and includes the Payment tracker |
 
 Basic checkout still uses `STRIPE_PRICE_79` (the old name `STRIPE_PRICE_49` still works as a fallback).
 
@@ -29,7 +27,7 @@ the existing credit packs / Lifetime flow keep working.
    copy each Price ID (`price_...`):
    * "SupportFlow: Basic" A$79 → `STRIPE_PRICE_79` (formerly `STRIPE_PRICE_49`, still read)
    * "SupportFlow: Second device" A$29 → `STRIPE_PRICE_UPGRADE`
-   * Premium is not one of these licence Prices. It is the overdue invoice payment tracker Premium checkout in [`PAYMENT-TRACKER.md`](PAYMENT-TRACKER.md): A$129.
+   * Premium is not one of these licence Prices. It is the Payment tracker Premium checkout in [`PAYMENT-TRACKER.md`](PAYMENT-TRACKER.md): A$129.
 3. **Stripe webhook**: on the existing endpoint
    `https://<your-site>/.netlify/functions/stripe-webhook`, make sure these
    events are selected (the first two are already there):

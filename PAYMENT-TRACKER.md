@@ -13,7 +13,7 @@ Supersedes these decisions in payment-tracker-brief.md: D1 (price) and D2 (one-t
 |---|---|---|---|
 | `tracker` | A$29 one-off | `STRIPE_PRICE_TRACKER` | Payment tracker, on top of Basic. Does not include a second device. |
 | (licence `upgrade`) | A$29 one-off | `STRIPE_PRICE_UPGRADE` | Second device. Separate from the tracker. Not a tracker SKU. |
-| `tracker_full` | A$99 one-off (was A$129) | `STRIPE_PRICE_99` (TODO: create this Price; do not charge `STRIPE_PRICE_TRACKER_FULL`) | Full: old Premium set. Everything in Basic, two-device licence, Payment tracker. SMS is not included. |
+| `tracker_full` | A$129 one-off | `STRIPE_PRICE_TRACKER_FULL` | Premium: everything in Basic, two-device licence, Payment tracker. SMS is not included. |
 | `tracker_sms` | **A$4.99 / month** | `STRIPE_PRICE_TRACKER_SMS` | Optional SMS, 50 texts, only after the tracker is unlocked. Not included in any package, including Premium. |
 
 Retired and refused at checkout (older paid rows still unlock): `tracker_base`, `tracker_two`, `tracker_addon`.
@@ -59,7 +59,7 @@ The entitlement is per Google account, recorded in `licence_payments` (the same 
 3. RLS is enabled on every new table with no policies, so only the service key used by the functions can access them. This is the same model as the licensing tables. The app has no Supabase auth: workers are identified by the server-signed Google session.
 
 ## Sending identity
-Mail goes `From: "Jane Smith via SupportFlow" <invoices@supportflow.work>`, `Reply-To: <worker's email>`. **Sending as the worker's own address isn't feasible.** Resend only sends from domains SupportFlow has verified with SPF/DKIM. Putting a worker's gmail.com/outlook.com address in From fails DMARC (Gmail and Yahoo reject or spam it). The alternative, Gmail/Microsoft send-on-behalf OAuth, needs the restricted `gmail.send` scope, which means a Google CASA security assessment, plus a Microsoft publisher verification. That is weeks of work and an annual cost, so it isn't worth it for v1. Replies still go straight to the worker.
+Mail goes `From: "Jane Smith via SupportFlow" <invoices@send.supportflow.work>`, `Reply-To: <worker's email>`. **Sending as the worker's own address isn't feasible.** Resend only sends from domains SupportFlow has verified with SPF/DKIM. Putting a worker's gmail.com/outlook.com address in From fails DMARC (Gmail and Yahoo reject or spam it). The alternative, Gmail/Microsoft send-on-behalf OAuth, needs the restricted `gmail.send` scope, which means a Google CASA security assessment, plus a Microsoft publisher verification. That is weeks of work and an annual cost, so it isn't worth it for v1. Replies still go straight to the worker.
 
 ## Stripe setup
 1. One-off Price **A$29.00 AUD** for the Payment tracker → `STRIPE_PRICE_TRACKER`. Do not reuse any retired Price.
@@ -96,7 +96,7 @@ Push works only on iOS/iPadOS 16.4+, only after the user adds SupportFlow to the
 
 ## Launch blockers
 1. **Legal/privacy:** this is the first time invoice and participant-related data leaves the device. PRIVACY-POLICY.md, privacy.html, DATA-SECURITY.md ("no central developer database") and the Terms need updating: what is stored, the purpose, encryption, 30-day deletion, the US-hosted Resend (an APP 8 cross-border disclosure) and Supabase region, and the worker's responsibility for participant consent (NDIS number off by default). Get a privacy-lawyer review.
-2. **Resend domain:** `supportflow.work` is verified in Resend (done 9 Nov 2026) (SPF, DKIM, DMARC with p=none→quarantine), warm it up, and monitor bounces and complaints. Use a separate subdomain so tracker mail can't hurt licence and tester mail.
+2. **Resend domain:** verify `send.supportflow.work` (SPF, DKIM, DMARC with p=none→quarantine), warm it up, and monitor bounces and complaints. Use a separate subdomain so tracker mail can't hurt licence and tester mail.
 3. **Pricing:** Payment tracker A$29 once on top of Basic; second device a separate A$29 add-on; Premium A$129 once; SMS A$4.99 a month for 50 texts after the tracker is unlocked, not included in any package. Netlify still needs `STRIPE_PRICE_TRACKER` (A$29), `STRIPE_PRICE_TRACKER_FULL` (the A$129 Premium Price), plus `STRIPE_PRICE_TRACKER_SMS`, before those checkouts can charge.
 4. **iOS push limits** (above). **Public holiday table:** the computed rules need checking against data.gov.au. WA's King's Birthday is approximated as the last Monday in September; part-day/regional holidays are ignored.
 5. **Testing:** Stripe test-mode purchase/refund/second device; a dry-run sender week with `TRACKER_AUTOSEND_DRY_RUN=true`; real devices (Android Chrome, iPhone Home Screen); a deliverability check (mail-tester, Gmail/Outlook inboxes); the migration on a Supabase branch first.

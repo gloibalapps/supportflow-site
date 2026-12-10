@@ -4,9 +4,7 @@
 //
 // Model (see LICENSING.md):
 //   * The licence belongs to a Google account (ID-token `sub`), never a key.
-//   * plan 1 = paid Basic (A$79, no longer sold). plan 2 = Premium / Full.
-//   * Full is A$99 and is the old Premium set. Any active plan >= 1 is Full:
-//     two devices, overdue reminders, backups and tax reports. See freemium-rules.js.
+//   * plan 1 = Basic, one device (A$79). plan 2 = two devices (A$29 add-on, or Premium).
 //   * A device is an active signed-in install: { deviceId, label, firstSeen,
 //     lastSeen }. It stops counting after 21 days without a check-in.
 //   * Paid status is written only by the Stripe webhook.
@@ -34,7 +32,6 @@ export const PRODUCTS = Object.freeze({
   // First set env var wins. STRIPE_PRICE_79 (was _49) / _69 / _UPGRADE are the names
   // configured in Netlify; the older names are kept as fallbacks.
   one: { plan: 1, amount: 79, env: ["STRIPE_PRICE_79", "STRIPE_PRICE_49", "STRIPE_PRICE_LICENCE_ONE", "STRIPE_PRICE_LIFETIME"] },
-  // New sales use the tracker_full checkout (A$99). This row stays so older Basic payments still recompute.
   two: { plan: 2, amount: 69, env: ["STRIPE_PRICE_69", "STRIPE_PRICE_LICENCE_TWO"] },
   upgrade: { plan: 2, amount: 29, env: ["STRIPE_PRICE_UPGRADE", "STRIPE_PRICE_LICENCE_UPGRADE"] },
 });
@@ -345,8 +342,7 @@ export async function evaluate({ sub, email, emailVerified, deviceId, label, leg
   if (!lic || lic.status !== "active" || lic.plan < 1) {
     return { state: "unpaid", revoked: !!lic && lic.status === "revoked" && (!!lic.purchased_at) };
   }
-  // Full is the old Premium set, so a paid Basic licence (stored plan 1) gets two devices.
-  const plan = lic.plan >= 1 ? Math.max(2, lic.plan) : lic.plan;
+  const plan = lic.plan;
   const now = Date.now();
   const devices = await listDevices(sub);
   const active = devices.filter((d) => isActiveDevice(d, now));

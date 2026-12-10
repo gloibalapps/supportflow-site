@@ -31,17 +31,14 @@ for (const f of ["app.html", "app.jsx"]) {
   });
   test(`${f}: new device - Google button only inside the signed_out gate branch; PIN prompt after linking`, () => {
     const uses = [...s.matchAll(/<LicenceGoogleButton/g)].length;
-    // Sign-in gate, buy chooser, restore, and buy-before-pay. The free version does not add another.
-    assert.equal(uses, 4);
+    assert.equal(uses, 1);
     const at = s.indexOf("<LicenceGoogleButton");
     assert.ok(s.lastIndexOf('if (state === "signed_out")', at) > s.lastIndexOf("function LicenceGate", at));
     assert.match(s, /out\?\.state === "active"\) \{ try \{ if \(!readLock\(\)\) localStorage\.setItem\(ASK_PIN_FLAG, "1"\)/);
     assert.match(s, /<PinSetupPrompt/);
   });
-  test(`${f}: new device with no licence gets the free version (gate not forced), with an opt-in Already a member button`, () => {
-    assert.match(s, /Already a member\?/);
-    assert.match(s, /Unlock everything for A\$99/);
-    assert.doesNotMatch(s.slice(s.indexOf("function OfferOrUpgradeBanner"), s.indexOf("function OfferOrUpgradeBanner") + 1800), /<a [^>]*>Already a member\?/);
+  test(`${f}: new device with no licence gets the trial (gate not forced), with an opt-in 'Already a member?' link`, () => {
+    assert.match(s, /href=\{BUY_URL\}[^>]*>Already a member\?<\/a>/);
   });
 }
 
