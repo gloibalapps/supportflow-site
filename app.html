@@ -1254,6 +1254,14 @@ const UNREG_JAN_2027_CUT = (x) => {
   if (x.group === "Community participation") return 0.20;
   return 0;
 };
+// Unregistered providers: from 1 Jan 2027 a shift is billed no higher than the
+// lower limit. Never raises a rate; a rate already below the limit stays.
+const janCap = (rate, item, profile, date) => {
+  const r = Number(rate) || 0;
+  if (!profile || profile.registeredProvider || !item || !date || String(date) < "2027-01-01") return r;
+  const cut = UNREG_JAN_2027_CUT(item);
+  return cut > 0 ? Math.min(r, Math.round(item.rate * (1 - cut) * 100) / 100) : r;
+};
 const ratesAge = () => Math.floor((new Date(today()) - new Date(PRICE_SOURCE.verified)) / 86400000);
 const ratesStale = () => ratesAge() > 330;
 
@@ -3873,7 +3881,7 @@ function HomeDashboard({ data, m, go }) {
     if (pt && pt.nonNdis) return shiftHours(sh) * (Number(pt.defaultRate) || 0);
     const c = classifyShift(sh);
     if (!c || !c.item) return 0;
-    const rate = (pt && pt.defaultCode === c.item.code && pt.defaultRate) ? Number(pt.defaultRate) : c.item.rate;
+    const rate = janCap((pt && pt.defaultCode === c.item.code && pt.defaultRate) ? Number(pt.defaultRate) : c.item.rate, c.item, data.profile, sh.date);
     return c.hours * rate;
   };
   const unbilled = data.shifts.filter((x) => isBillable(x) && !shiftInvoice(x, data.invoices));
@@ -4459,7 +4467,7 @@ function App() {
         }
         const c = classifyShift(x);
         if (!c || !c.item) return;
-        const rate = (pt && pt.defaultCode === c.item.code && pt.defaultRate) ? Number(pt.defaultRate) : c.item.rate;
+        const rate = janCap((pt && pt.defaultCode === c.item.code && pt.defaultRate) ? Number(pt.defaultRate) : c.item.rate, c.item, data.profile, x.date);
         lines.push({ id: "auto-shift-" + x.id, code: c.item.code,
           desc: cancelled
             ? `${c.item.name} · short notice cancellation, ${fmtDate(x.date)}`
@@ -6120,7 +6128,7 @@ function InvoiceList({ data, m, fy, save, newInvoice, open, go, billTick, setBil
     if (pt && pt.nonNdis) return n + shiftHours(s) * (Number(pt.defaultRate) || 0);
     const c = classifyShift(s);
     if (!c || !c.item) return n;
-    const rate = (pt && pt.defaultCode === c.item.code && pt.defaultRate) ? Number(pt.defaultRate) : c.item.rate;
+    const rate = janCap((pt && pt.defaultCode === c.item.code && pt.defaultRate) ? Number(pt.defaultRate) : c.item.rate, c.item, data.profile, s.date);
     return n + c.hours * rate;
   }, 0) + tickedTrips.reduce((n, t) => n + tripValue(t, data.participants, m.kmRate), 0);
 
@@ -9951,7 +9959,7 @@ const MANUAL = [
       ],
       [
         "Registered provider setting",
-        "Settings → Business & invoice details asks whether you are a registered NDIS provider. Turn this on only if you are registered. It changes the incident-reporting prompts; it does not decide whether you are required to register."
+        "Settings → Business & invoice details asks whether you are a registered NDIS provider. Choose Yes only if you are registered with the NDIS Commission, then enter your registration number (digits only). It is printed on your invoices. This setting also decides your price limits from 1 January 2027: providers who are not registered have 6% lower limits for assistance with daily living and 20% lower for individual social, economic and civic participation supports (therapy, nursing, SIL, home and yard maintenance and group supports are not affected). If you are not registered, SupportFlow bills your shifts on or after 1 January 2027 at the lower limit automatically, and never raises a rate you have set lower. Settings → Support item rates shows the lower limits. The official January schedule was not published when this was written, so check it against that table. The setting also changes the incident-reporting prompts. It does not decide whether you are required to register."
       ],
       [
         "Reportable incident prompts",
@@ -12147,7 +12155,7 @@ function Settings({ data, save, wipeAll, rerun, startPane, helpInitialView }) {
           </div>
         ) : (
           <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.65, marginBottom: 12 }}>
-            <b>Not registered: lower limits from 1 January 2027.</b> The NDIS has announced that providers not registered with the NDIS Commission must charge 6% less for assistance with daily living and 20% less for individual social, economic and civic participation supports. Therapy, nursing, SIL, home and yard maintenance and group supports are not affected. Below is what your limits work out to. The official January schedule has not been published, so check it when it is, and edit your rates from 1 January. The app does not change your rates by itself.
+            <b>Not registered: lower limits from 1 January 2027.</b> The NDIS has announced that providers not registered with the NDIS Commission must charge 6% less for assistance with daily living and 20% less for individual social, economic and civic participation supports. Therapy, nursing, SIL, home and yard maintenance and group supports are not affected. Below is what your limits work out to. From 1 January 2027 the app bills your shifts at these lower limits automatically (a rate you set lower stays lower), and uses them in the invoice lines. Once the official January schedule is published, check it against this table.
             <details style={{ marginTop: 8 }}>
               <summary style={{ cursor: "pointer", color: "var(--tx-2)", fontWeight: 600 }}>Indicative limits from 1 January 2027</summary>
               <table style={{ width: "100%", fontSize: 11.5, marginTop: 8, borderCollapse: "collapse" }}>
