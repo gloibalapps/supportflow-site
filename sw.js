@@ -1,6 +1,6 @@
 /* SupportFlow™ — service worker
    Bump CACHE when you deploy, or testers will keep the old build. */
-const CACHE = 'supportflow-v79-home-trial';
+const CACHE = 'supportflow-v80-agreement-details';
 
 // Everything needed to open the app with no network at all.
 const CORE = [

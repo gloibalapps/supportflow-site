@@ -8169,6 +8169,29 @@ function AgreementRateEditor({ pt, onPatch }) {
   );
 }
 
+function AgreementDetailsEditor({ pt, onPatch }) {
+  const f = (label, key, type, ph) => (
+    <label className="f" style={{ marginBottom: 8 }}>
+      <span style={{ fontSize: 12 }}>{label}</span>
+      <input type={type || "text"} value={pt[key] || ""} placeholder={ph || ""} inputMode={type === "number" ? "decimal" : undefined}
+        onChange={(e) => onPatch({ [key]: e.target.value })} />
+    </label>
+  );
+  return (
+    <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--line)" }}>
+      <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>Agreement details</div>
+      <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, marginBottom: 8 }}>Fill these in and they appear in the agreement. Anything you leave empty stays a blank line to write on.</div>
+      <div className="two">{f("Agreement starts", "agreementStart", "date")}{f("Agreement ends", "agreementEnd", "date")}</div>
+      <div className="two">{f("NDIS plan starts", "planStart", "date")}{f("NDIS plan ends", "planEnd", "date")}</div>
+      {f("What each visit includes", "agreementIncludes", "text", "e.g. personal care, meals, community access")}
+      {f("Where supports are delivered", "agreementLocation", "text", "e.g. at the participant's home")}
+      {f("Days", "agreementDays", "text", "e.g. Monday and Thursday")}
+      <div className="two">{f("Start and finish times", "agreementTimes", "text", "e.g. 9am to 1pm")}{f("Hours per week", "agreementHours", "text", "e.g. 8")}</div>
+      {f("Invoice every (weeks)", "agreementInvoiceEvery", "number", "e.g. 2")}
+    </div>
+  );
+}
+
 function AgreementRatesField({ pt, onPatch }) {
   return (
     <>
@@ -8317,6 +8340,7 @@ function Agreements({ data, save, open }) {
               storedNote="Signatures are stored with this agreement on this device, and they are included when you download the PDF."
             />
 
+            <AgreementDetailsEditor pt={pt} onPatch={(patch) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) })} />
             <div style={{ marginTop: 14 }}><AgreementRatesField pt={pt} onPatch={(patch) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) })} /></div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
               <button className="btn tiny" onClick={() => setReading(reading.includes(pt.id) ? reading.filter((i) => i !== pt.id) : [...reading, pt.id])}>
@@ -10651,16 +10675,18 @@ function agreementLoadingRows(pt) {
 
 function agreementClauses(pt, profile, r) {
   const who = profile.name || "the support worker";
+  const blank = (v, line) => (String(v || "").trim() ? String(v).trim() : line);
+  const dt = (v) => (v ? new Date(v + "T00:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" }) : "____ / ____ / ________");
   return [
-    ["The supports", `${who} will provide the supports listed above to ${pt.name}. They are funded under ${pt.name}'s NDIS plan and both parties agree they are reasonable and necessary supports under that plan. The support item, its NDIS support item number and the hourly rate are in the table above. What each visit includes (for example personal care, meal preparation, community access or household tasks) is: ______________________________________________. Supports are delivered at: ______________________________________________.`],
-    ["When this agreement applies", `This agreement starts on ____ / ____ / ________ and runs until ____ / ____ / ________, or until ${pt.name}'s current NDIS plan ends, whichever is first. ${pt.name}'s plan runs from ____ / ____ / ________ to ____ / ____ / ________ and is ${pt.planType === "self" ? "self-managed" : pt.planType === "agency" ? "NDIA-managed" : "plan-managed"}. The parties will review this agreement together before it ends, and whenever ${pt.name}'s plan or needs change.`],
-    ["Rates and invoicing", `Supports are charged at the rates set out above, which do not exceed the price limits in the NDIS Pricing Arrangements and Price Limits in force on the day the support is delivered. Time is charged for the time actually spent delivering the support, in hours to two decimal places. Invoices are issued ${r.billToName ? `to ${r.billToName}` : "to the payer named above"} after each support, or at least every ____ weeks, and each invoice shows the date, start and finish time, hours, support item number, rate, any kilometres and the total. Invoices are payable within ${r.terms || "____"} days of the invoice date by bank transfer to the account shown on the invoice. ${who} will not claim a support that was not delivered, and will not claim the same support twice.`],
+    ["The supports", `${who} will provide the supports listed above to ${pt.name}. They are funded under ${pt.name}'s NDIS plan and both parties agree they are reasonable and necessary supports under that plan. The support item, its NDIS support item number and the hourly rate are in the table above. What each visit includes (for example personal care, meal preparation, community access or household tasks) is: ${blank(pt.agreementIncludes, "______________________________________________")}. Supports are delivered at: ${blank(pt.agreementLocation, "______________________________________________")}.`],
+    ["When this agreement applies", `This agreement starts on ${dt(pt.agreementStart)} and runs until ${dt(pt.agreementEnd)}, or until ${pt.name}'s current NDIS plan ends, whichever is first. ${pt.name}'s plan runs from ${dt(pt.planStart)} to ${dt(pt.planEnd)} and is ${pt.planType === "self" ? "self-managed" : pt.planType === "agency" ? "NDIA-managed" : "plan-managed"}. The parties will review this agreement together before it ends, and whenever ${pt.name}'s plan or needs change.`],
+    ["Rates and invoicing", `Supports are charged at the rates set out above, which do not exceed the price limits in the NDIS Pricing Arrangements and Price Limits in force on the day the support is delivered. Time is charged for the time actually spent delivering the support, in hours to two decimal places. Invoices are issued ${r.billToName ? `to ${r.billToName}` : "to the payer named above"} after each support, or at least every ${pt.agreementInvoiceEvery ? pt.agreementInvoiceEvery : "____"} weeks, and each invoice shows the date, start and finish time, hours, support item number, rate, any kilometres and the total. Invoices are payable within ${r.terms || "____"} days of the invoice date by bank transfer to the account shown on the invoice. ${who} will not claim a support that was not delivered, and will not claim the same support twice.`],
     ...(pt.agreementLoadings && agreementLoadingRows(pt).length ? [
       ["Rates by time of day", `The weekday daytime rate is shown above. Supports delivered at other times are charged at the rates in the "Other rates" table, which do not exceed the NDIS price limit for that time. The rate that applies depends on when the support is actually delivered, not when it was booked. Any time outside weekday daytime hours will be agreed with ${pt.name} in advance, and ${pt.name} may ask for a different time.`],
       ["Evenings, nights, weekends and public holidays", `A support delivered after 8pm on a weekday is charged at the weekday evening rate, and between midnight and 6am at the weekday night rate. If a shift crosses 8pm, the evening rate applies to the whole shift, provided the same worker delivers all of it, and ${who} will discuss this with ${pt.name} before it happens. Supports on a Saturday or Sunday are charged at the Saturday or Sunday rate. Supports on a public holiday are charged at the public holiday rate, which applies instead of the weekend rate. A short notice cancellation may be charged at the rate that would have applied to that shift, in line with the cancellation terms below.`],
       ["Changes to rates", `If the NDIS price limits change, the rates in this agreement change to match, and ${who} will tell ${pt.name} in writing. Any other change to a rate must be agreed in writing by both parties before it applies.`],
     ] : []),
-    ["Agreed schedule", `Days: ______________________   Start and finish times: ______________________   Hours per week: ________. Changes to the schedule are agreed with ${who} in advance.`],
+    ["Agreed schedule", `Days: ${blank(pt.agreementDays, "______________________")}   Start and finish times: ${blank(pt.agreementTimes, "______________________")}   Hours per week: ${blank(pt.agreementHours, "________")}. Changes to the schedule are agreed with ${who} in advance.`],
     ["Travel", `Travel is only charged where it is agreed with ${pt.name} before the support. Kilometres in ${who}'s vehicle are charged at ${money(Number(profile.kmRate || TRAVEL_ITEM.rate))} per kilometre (${TRAVEL_ITEM.code}), measured from the start point to the support location and back where that is agreed. Travel time to reach ${pt.name}, where the NDIS allows it, is charged at the hourly rate above and is capped at the NDIS travel limit for the area. Tolls and parking are charged at cost only if agreed beforehand. Travel is a separate line on each invoice.`],
     ["Changes and cancellations", `Either party may change or cancel a booked support. ${pt.name} should give ${who} at least ${CANCEL_NOTICE_DAYS} days' notice, by phone or message. A cancellation with less than ${CANCEL_NOTICE_DAYS} days' notice (a short notice cancellation) may be charged at up to 100% of the agreed fee for the booked time, only where ${who} could not find other paid work for that time, and only for supports where the NDIS allows it. Each short notice charge is shown on the invoice with the date of the booking and the date notice was given. If ${pt.name} is not at home or does not answer when ${who} arrives, ${who} will wait 15 minutes and try to make contact before treating the support as cancelled. A cancellation with ${CANCEL_NOTICE_DAYS} days' notice or more is not charged.`],
     ["If the worker cannot attend", `If ${who} is unwell or otherwise unable to attend a booked support, ${who} will tell ${pt.name} as early as possible and, where reasonably practical, offer another time or arrange cover that ${pt.name} agrees to. ${pt.name} will not be charged for a support that is not delivered because ${who} could not attend.`],
