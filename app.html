@@ -8485,14 +8485,7 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
     };
     const f = (k) => ({ value: r[k] || "", onChange: (e) => set({ [k]: e.target.value }) });
 
-    return (
-      <>
-        <div className="bandhead" style={{ marginBottom: 16 }}>
-          <div className="disp" style={{ fontSize: 27 }}>{r.id ? r.name || "Edit" : isP ? "New participant" : "New plan manager"}</div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button className="btn ghost" onClick={() => setEdit(null)}>Cancel</button>
-            <button className="btn"
-              onClick={() => {
+    const doSave = () => {
                 if (!r.id && !canCreate) { onBlocked(); return; }
                 const buf = agreementPartiesRef.current;
                 const base = isP
@@ -8502,10 +8495,18 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
                   ? withAgreementParties(base, buf.parties)
                   : base;
                 put(edit._k, rec);
-              }}
-              disabled={!r.name || (isP && (r.nonNdis ? (!(r.defaultDescription || "").trim() || !r.defaultRate) : !r.defaultCode)) || (isP && (r.planType === "plan" ? !r.managerId : !r.terms)) ||
+    };
+    const cantSave = !r.name || (isP && (r.nonNdis ? (!(r.defaultDescription || "").trim() || !r.defaultRate) : !r.defaultCode)) || (isP && (r.planType === "plan" ? !r.managerId : !r.terms)) ||
                 (isP && !r.nonNdis && !isValidNdisNumber(r.ndisNumber)) ||
-                (!isP && (!r.terms || !r.contact?.trim() || !isValidEmail(r.email) || !isValidPhone(r.phone) || !isValidAbn(r.abn)))}>Save</button>
+                (!isP && (!r.terms || !r.contact?.trim() || !isValidEmail(r.email) || !isValidPhone(r.phone) || !isValidAbn(r.abn)));
+
+    return (
+      <>
+        <div className="bandhead" style={{ marginBottom: 16 }}>
+          <div className="disp" style={{ fontSize: 27 }}>{r.id ? r.name || "Edit" : isP ? "New participant" : "New plan manager"}</div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button className="btn ghost" onClick={() => setEdit(null)}>Cancel</button>
+            <button className="btn" onClick={doSave} disabled={cantSave}>Save</button>
           </div>
         </div>
 
@@ -8763,6 +8764,11 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
               </div>
             </>
           )}
+        </div>
+
+        <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
+          <button className="btn ghost" style={{ flex: 1, minHeight: 48 }} onClick={() => setEdit(null)}>Cancel</button>
+          <button className="btn" style={{ flex: 1, minHeight: 48 }} onClick={doSave} disabled={cantSave}>Save</button>
         </div>
 
         {r.id && (
@@ -9153,6 +9159,7 @@ function Incidents({ data, save }) {
           <label className="f" style={{ marginTop: 16 }}><span>Status</span><select value={r.status || "open"} onChange={(e) => set({ status: e.target.value })}><option value="open">Open</option><option value="followup">Follow-up</option><option value="closed">Closed</option></select></label>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 16 }}>
             <button className="btn" disabled={!affectedOK || !r.date || !r.awareAt || !(r.description || "").trim() || !(r.immediateActions || "").trim()} onClick={() => put(r)}>Save incident</button>
+            <button className="btn ghost" onClick={() => setEdit(null)}>Cancel</button>
             {r.id && <button className="btn ghost" style={{ color: "var(--req)" }} onClick={() => drop(r.id)}>Delete</button>}
           </div>
         </div>
