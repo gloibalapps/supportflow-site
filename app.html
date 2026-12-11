@@ -7376,6 +7376,7 @@ function Claimable({ data, save, seed }) {
 // Lets the provider change any of the time-of-day rates before the agreement is
 // printed or signed. A rate can be lowered but never set above the NDIS price limit.
 function AgreementRateEditor({ pt, data, save }) {
+  const [manual, setManual] = useState(() => Object.keys(pt.agreementRates || {}));
   const rows = agreementLoadingRows(pt).filter((x) => !x.isBase);
   if (!rows.length) return <div style={{ fontSize: 11.5, color: "var(--tx-3)", marginTop: 8 }}>Choose this participant's usual support item first (Participants), so the rates can be listed.</div>;
   const setRate = (code, limit, raw) => {
@@ -7385,22 +7386,36 @@ function AgreementRateEditor({ pt, data, save }) {
     save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, agreementRates: rates } : x)) });
   };
   const custom = Object.keys(pt.agreementRates || {}).length > 0;
+  const isManual = (code) => manual.includes(code);
+  const tick = (x, standard) => {
+    if (standard) { setManual(manual.filter((c) => c !== x.code)); setRate(x.code, x.limit, 0); }
+    else setManual([...manual, x.code]);
+  };
+  const allStandard = () => { setManual([]); save({ ...data, participants: data.participants.map((y) => (y.id === pt.id ? { ...y, agreementRates: {} } : y)) }); };
   return (
     <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--line)" }}>
       <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, marginBottom: 8 }}>
-        These rates go in the agreement. Change one to charge less than the NDIS limit; it can't go above it.
+        For each time, tick Standard to charge the NDIS price limit, or untick it and type a lower rate. A rate can't go above the limit.
         {pt.agreement ? " This agreement is already marked as signed: if you change a rate, sign a fresh copy." : ""}
       </div>
       {rows.map((x) => (
-        <div key={x.code + x.rate} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, fontSize: 12.5 }}>
-          <span style={{ flex: 1 }}>{x.label}</span>
-          <span style={{ color: "var(--tx-3)", fontSize: 11 }}>limit {money(x.limit)}</span>
-          <span>$</span>
-          <input type="number" inputMode="decimal" step="0.01" min="0" max={x.limit} defaultValue={x.rate.toFixed(2)} aria-label={x.label + " rate per hour"}
-            style={{ width: 84 }} onBlur={(e) => { const n = Number(e.target.value); e.target.value = (Number.isFinite(n) && n > 0 ? Math.min(n, x.limit) : x.limit).toFixed(2); setRate(x.code, x.limit, n); }} />
+        <div key={x.code + x.limit} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, fontSize: 12.5, flexWrap: "wrap" }}>
+          <span style={{ flex: "1 1 130px" }}>{x.label}</span>
+          <label style={{ display: "flex", alignItems: "center", gap: 5, cursor: "pointer", fontSize: 12 }}>
+            <input type="checkbox" checked={!isManual(x.code)} onChange={(e) => tick(x, e.target.checked)} aria-label={x.label + " standard rate"} />
+            Standard {money(x.limit)}
+          </label>
+          {isManual(x.code) && (
+            <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              <span>$</span>
+              <input type="number" inputMode="decimal" step="0.01" min="0" max={x.limit} placeholder="lower rate"
+                defaultValue={(pt.agreementRates || {})[x.code] ? Number(pt.agreementRates[x.code]).toFixed(2) : ""} aria-label={x.label + " lower rate per hour"}
+                style={{ width: 96 }} onBlur={(e) => { const n = Number(e.target.value); if (!(n > 0) || n >= x.limit) { e.target.value = ""; tick(x, true); } else setRate(x.code, x.limit, n); }} />
+            </span>
+          )}
         </div>
       ))}
-      {custom && <button className="btn ghost tiny" onClick={() => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, agreementRates: {} } : x)) })}>Reset to NDIS rates</button>}
+      {(custom || manual.length > 0) && <button className="btn ghost tiny" onClick={allStandard}>Tick all as standard</button>}
     </div>
   );
 }
