@@ -7,6 +7,7 @@ const CORE = [
   './',
   './index.html',
   './index.css',
+  './index.js',
   './app.html',
   './manifest.webmanifest',
   './icon-192.png',
