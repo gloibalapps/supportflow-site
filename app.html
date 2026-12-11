@@ -8156,7 +8156,53 @@ function AgreementRatesField({ pt, onPatch }) {
   );
 }
 
+function AgreementPreview({ pt, profile, r }) {
+  const item = SUPPORT_ITEMS.find((x) => x.code === pt.defaultCode);
+  const rows = pt.agreementLoadings ? agreementLoadingRows(pt).filter((x) => !x.isBase) : [];
+  const lab = { fontSize: 10.5, letterSpacing: ".08em", color: "var(--tx-3)", textTransform: "uppercase", marginBottom: 4 };
+  const line = { display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13, padding: "3px 0" };
+  return (
+    <div style={{ marginTop: 12, padding: 14, border: "1px solid var(--line)", borderRadius: 10, background: "var(--bg)" }}>
+      <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 2 }}>Service agreement</div>
+      <div style={{ fontSize: 12, color: "var(--tx-3)", marginBottom: 12 }}>NDIS supports provided by a sole trader</div>
+      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 12 }}>
+        <div style={{ flex: "1 1 160px" }}>
+          <div style={lab}>Support worker</div>
+          <div style={{ fontSize: 13 }}>{profile.name || "—"}</div>
+          {[profile.abn ? `ABN ${profile.abn}` : "", profile.phone, profile.email].filter(Boolean).map((t) => <div key={t} style={{ fontSize: 12, color: "var(--tx-3)" }}>{t}</div>)}
+        </div>
+        <div style={{ flex: "1 1 160px" }}>
+          <div style={lab}>Participant</div>
+          <div style={{ fontSize: 13 }}>{pt.name || "—"}</div>
+          {[pt.ndisNumber ? `NDIS ${pt.ndisNumber}` : "", planLabel(pt.planType), pt.phone, pt.address].filter(Boolean).map((t) => <div key={t} style={{ fontSize: 12, color: "var(--tx-3)" }}>{t}</div>)}
+        </div>
+      </div>
+      {!r.selfManaged && r.mgr && (
+        <div style={{ fontSize: 12.5, color: "var(--tx-2)", marginBottom: 12 }}>Invoices are sent to {[r.mgr.name, r.mgr.email, r.terms ? `${r.terms} day payment terms` : ""].filter(Boolean).join(" · ")}</div>
+      )}
+      <div style={lab}>Agreed supports and rates</div>
+      {item ? (
+        <>
+          <div style={line}><span>{item.name}<span style={{ color: "var(--tx-3)", fontSize: 11 }}> · {item.code}</span></span><span>{money(pt.defaultRate || item.rate)} per {item.unit === "each" ? "night" : "hour"}</span></div>
+        </>
+      ) : <div style={{ fontSize: 13, color: "var(--tx-3)" }}>To be agreed</div>}
+      {rows.map((x) => (
+        <div key={x.code} style={line}><span>{x.label}<span style={{ color: "var(--tx-3)", fontSize: 11 }}> · {x.code}</span></span><span>{money(x.rate)} per hour</span></div>
+      ))}
+      <div style={line}><span>Travel<span style={{ color: "var(--tx-3)", fontSize: 11 }}> · {TRAVEL_ITEM.code}</span></span><span>{money(Number(profile.kmRate || TRAVEL_ITEM.rate))} per km</span></div>
+      <div style={{ borderTop: "1px solid var(--line)", margin: "12px 0" }} />
+      {agreementClauses(pt, profile, r).map(([h, body], i) => (
+        <div key={h} style={{ marginBottom: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 3 }}>{i + 1}. {h}</div>
+          <div style={{ fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.65 }}>{body}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Agreements({ data, save, open }) {
+  const [reading, setReading] = useState(() => (data.participants.length === 1 ? [data.participants[0].id] : []));
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [hint, setHint] = useState("");
@@ -8239,13 +8285,17 @@ function Agreements({ data, save, open }) {
 
             <div style={{ marginTop: 14 }}><AgreementRatesField pt={pt} onPatch={(patch) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) })} /></div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-              <button className="btn tiny" onClick={() => make(pt)} disabled={busy === pt.id}>
+              <button className="btn tiny" onClick={() => setReading(reading.includes(pt.id) ? reading.filter((i) => i !== pt.id) : [...reading, pt.id])}>
+                {reading.includes(pt.id) ? "Hide agreement" : "Read in full"}
+              </button>
+              <button className="btn ghost tiny" onClick={() => make(pt)} disabled={busy === pt.id}>
                 {busy === pt.id ? "Downloading…" : "Download"}
               </button>
               {!pt.agreement
                 ? <button className="btn ghost tiny" onClick={() => mark(pt, true)}>Mark as signed</button>
                 : <button className="btn ghost tiny" onClick={() => open(pt)}>Dates and details</button>}
             </div>
+            {reading.includes(pt.id) && <AgreementPreview pt={pt} profile={data.profile} r={resolve({ participantId: pt.id }, data)} />}
           </div>
         );
       })}
