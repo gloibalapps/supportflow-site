@@ -7443,6 +7443,7 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
                         onChange={(e) => setPf({ ...pf, defaultRate: e.target.value })} />
                     </label>
                   )}
+                  {pf.defaultCode && <AgreementRatesField pt={pf} onPatch={(patch) => setPf({ ...pf, ...patch })} />}
                 </>
               )}
               <label className="check" style={{ marginBottom: 14 }}>
@@ -8035,7 +8036,7 @@ function AgreementSigners({ participant, profile, managers, parties, onChange, s
 // where nobody found them. They carry GST-free status, so they get their own place.
 // Lets the provider change any of the time-of-day rates before the agreement is
 // printed or signed. A rate can be lowered but never set above the NDIS price limit.
-function AgreementRateEditor({ pt, data, save }) {
+function AgreementRateEditor({ pt, onPatch }) {
   const [manual, setManual] = useState(() => Object.keys(pt.agreementRates || {}));
   const rows = agreementLoadingRows(pt).filter((x) => !x.isBase);
   if (!rows.length) return <div style={{ fontSize: 11.5, color: "var(--tx-3)", marginTop: 8 }}>Choose this participant's usual support item first (Participants), so the rates can be listed.</div>;
@@ -8043,7 +8044,7 @@ function AgreementRateEditor({ pt, data, save }) {
     const v = Math.round(Number(raw) * 100) / 100;
     const rates = { ...(pt.agreementRates || {}) };
     if (!Number.isFinite(v) || v <= 0 || v >= limit) delete rates[code]; else rates[code] = v;
-    save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, agreementRates: rates } : x)) });
+    onPatch({ agreementRates: rates });
   };
   const custom = Object.keys(pt.agreementRates || {}).length > 0;
   const isManual = (code) => manual.includes(code);
@@ -8051,7 +8052,7 @@ function AgreementRateEditor({ pt, data, save }) {
     if (standard) { setManual(manual.filter((c) => c !== x.code)); setRate(x.code, x.limit, 0); }
     else setManual([...manual, x.code]);
   };
-  const allStandard = () => { setManual([]); save({ ...data, participants: data.participants.map((y) => (y.id === pt.id ? { ...y, agreementRates: {} } : y)) }); };
+  const allStandard = () => { setManual([]); onPatch({ agreementRates: {} }); };
   return (
     <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--line)" }}>
       <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, marginBottom: 8 }}>
@@ -8077,6 +8078,18 @@ function AgreementRateEditor({ pt, data, save }) {
       ))}
       {(custom || manual.length > 0) && <button className="btn ghost tiny" onClick={allStandard}>Tick all as standard</button>}
     </div>
+  );
+}
+
+function AgreementRatesField({ pt, onPatch }) {
+  return (
+    <>
+      <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 4, marginBottom: 10, fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.55, cursor: "pointer" }}>
+        <input type="checkbox" style={{ marginTop: 3 }} checked={!!pt.agreementLoadings} onChange={(e) => onPatch({ agreementLoadings: e.target.checked })} />
+        <span>Include the Saturday, Sunday, after 8pm and public holiday rates in the agreement</span>
+      </label>
+      {pt.agreementLoadings && <AgreementRateEditor key={(pt.defaultCode || "") + "|" + (pt.defaultRate || "")} pt={pt} onPatch={onPatch} />}
+    </>
   );
 }
 
@@ -8161,12 +8174,7 @@ function Agreements({ data, save, open }) {
               <div style={{ fontSize: 12, color: "var(--tx-3)", marginBottom: 12 }}>Kept: {pt.agreementWhere}</div>
             )}
 
-            <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 14, fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.55, cursor: "pointer" }}>
-              <input type="checkbox" style={{ marginTop: 3 }} checked={!!pt.agreementLoadings}
-                onChange={(e) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, agreementLoadings: e.target.checked } : x)) })} />
-              <span>Include the Saturday, Sunday, after 8pm and public holiday rates in the agreement</span>
-            </label>
-            {pt.agreementLoadings && <AgreementRateEditor pt={pt} data={data} save={save} />}
+            <div style={{ marginTop: 14 }}><AgreementRatesField pt={pt} onPatch={(patch) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) })} /></div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
               <button className="btn tiny" onClick={() => make(pt)} disabled={busy === pt.id}>
                 {busy === pt.id ? "Downloading…" : "Download"}
@@ -8437,6 +8445,7 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
                       <input type="number" step="0.01" value={r.defaultRate || ""} onChange={(e) => set({ defaultRate: e.target.value })} />
                     </label>
                   )}
+                  {r.defaultCode && <AgreementRatesField pt={r} onPatch={(patch) => set(patch)} />}
                 </>
               )}
               <div className="two">
