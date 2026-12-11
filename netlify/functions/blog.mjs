@@ -25,6 +25,13 @@ export async function handler(event) {
         title: "NDIS Support Worker Blog | SupportFlow",
         description: "Practical guides for independent Australian NDIS support workers covering admin, records, invoicing, notes, kilometres and running your support-work business.",
         canonical: `${SITE}/blog`,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "CollectionPage", "@id": `${SITE}/blog#page`, url: `${SITE}/blog`, name: "NDIS Support Worker Blog", inLanguage: "en-AU", isPartOf: { "@type": "WebSite", name: "SupportFlow", url: SITE } },
+            { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` }, { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE}/blog` }] },
+          ],
+        },
         body: `<main class="wrap hero"><div class="eyebrow">SupportFlow resources</div><h1>Support worker guides</h1><div class="grid">${cards}</div></main>`,
       });
     }
@@ -44,7 +51,17 @@ export async function handler(event) {
           ogImage: a.image_url || undefined,
           publishedTime: a.published_at ? new Date(a.published_at + (String(a.published_at).endsWith("Z") ? "" : "Z")).toISOString() : undefined,
           modifiedTime: a.updated_at ? new Date(a.updated_at + (String(a.updated_at).endsWith("Z") ? "" : "Z")).toISOString() : undefined,
-          jsonLd: ld || undefined,
+          jsonLd: ld || {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: a.title,
+            description: a.meta_description || a.subtitle || undefined,
+            image: a.image_url || undefined,
+            datePublished: a.published_at ? new Date(a.published_at + (String(a.published_at).endsWith("Z") ? "" : "Z")).toISOString() : undefined,
+            author: { "@type": "Person", name: a.author_name || "SupportFlow" },
+            publisher: { "@type": "Organization", name: "SupportFlow", url: SITE },
+            mainEntityOfPage: canonical,
+          },
           body: `<main class="wrap post"><a class="back" href="/blog">← All articles</a><article>${a.category ? `<div class="eyebrow">${esc(a.category)}</div>` : ""}<h1>${esc(a.title)}</h1>${a.subtitle ? `<p class="lede">${esc(a.subtitle)}</p>` : ""}<div class="meta">${meta}</div><div class="content">${a.content_html || ""}</div></article></main>`,
         });
       }

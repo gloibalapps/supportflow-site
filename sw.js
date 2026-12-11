@@ -6,6 +6,7 @@ const CACHE = 'supportflow-v82-price-99';
 const CORE = [
   './',
   './index.html',
+  './index.css',
   './app.html',
   './manifest.webmanifest',
   './icon-192.png',
