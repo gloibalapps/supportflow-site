@@ -7,6 +7,7 @@
 - [Home](https://supportflow.work/): From shift to invoice — NDIS invoicing for independent support workers
 - [Pricing](https://supportflow.work/pricing): 7 day free trial with every feature. After that SupportFlow is read-only until Full is unlocked (A$99 once). No subscription.
 - [Invoice template](https://supportflow.work/ndis-support-worker-invoice-template): NDIS support worker invoice checklist and example
+- [Best apps for NDIS kilometres and invoices](https://supportflow.work/best-apps-ndis-kilometres-invoices-sole-traders): Which apps suit an independent support worker who needs kilometre tracking and compliant invoices, what to look for, and how the options compare
 - [Progress notes](https://supportflow.work/ndis-support-worker-progress-notes): NDIS progress notes guide and example
 - [How to invoice the NDIS](https://supportflow.work/ndis-invoicing-sole-trader): How independent support workers invoice self-managed and plan-managed participants, ABN, service agreements, the 90-day claiming rule
 - [Travel and kilometres](https://supportflow.work/ndis-provider-travel-support-workers): Billing NDIS provider travel and claiming business kilometres (ATO 91c/km for 2026-27)
