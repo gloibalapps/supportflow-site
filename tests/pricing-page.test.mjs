@@ -6,20 +6,16 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../pricing.html", import.meta.url), "utf8");
 
-test("pricing page states the free tier and the A$99 full licence", () => {
+test("pricing page states the 7 day trial and the A$129 full licence", () => {
   assert.match(html, /<h1>SupportFlow pricing<\/h1>/);
-  assert.match(html, /<title>SupportFlow pricing: Free, or Full A\$99<\/title>/);
-  assert.match(html, /Full is A\$99, paid once/);
+  assert.match(html, /<title>SupportFlow pricing: 7 day free trial, then A\$129 once<\/title>/);
+  assert.match(html, /Full is A\$129, paid once/);
   assert.match(html, /NDIS compliance notes/);
-  assert.doesNotMatch(html, /A\$129|A\$79|was A\$|Tidy up|Basic|Premium/);
-  assert.match(html, /Free forever/);
-  assert.match(html, /1 participant/);
-  assert.match(html, /1 plan manager/);
-  assert.match(html, /4 invoices each calendar month/);
-  assert.match(html, /Locked until Full/);
+  assert.doesNotMatch(html, /A\$99|A\$79|was A\$|Tidy up|Basic|Premium/);
+  assert.match(html, /7 day free trial/);
   assert.doesNotMatch(html, /5 invoice credits|for 30 days|Get Basic|Get Premium/);
-  assert.match(html, /Unlock everything for A\$99/);
-  assert.match(html, /Start free/);
+  assert.match(html, /Unlock everything for A\$129/);
+  assert.match(html, /Start free trial/);
   assert.match(html, /href="\/app\?buy=1"/);
   assert.doesNotMatch(html, /&mdash;|&ndash;|—|–/);
 });
@@ -27,8 +23,8 @@ test("pricing page states the free tier and the A$99 full licence", () => {
 test("pricing cards match and GST is shown once beside the full price", () => {
   assert.match(html, /class="plan-grid"/);
   assert.equal((html.match(/class="p plan-card/g) || []).length, 2);
-  assert.match(html, /A\$0 <small class="inc">forever<\/small>/);
-  assert.match(html, /A\$99 <small class="inc">inc GST<\/small>/);
+  assert.match(html, /A\$0 <small class="inc">for 7 days<\/small>/);
+  assert.match(html, /A\$129 <small class="inc">inc GST<\/small>/);
   assert.equal((html.match(/All prices include GST/g) || []).length, 1);
   assert.match(html, /"valueAddedTaxIncluded": true/);
   const cards = [...html.matchAll(/<section class="p plan-card[\s\S]*?<\/section>/g)].map((m) => m[0]);

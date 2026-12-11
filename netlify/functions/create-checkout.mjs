@@ -66,8 +66,8 @@ export default async (req) => {
   if (!pack) {
     return json({ error: "Unknown product. Please choose the Lifetime licence." }, 400);
   }
-  // Full (the old lifetime pack) is A$99. Test mode uses an inline price.
-  // TODO: set STRIPE_PRICE_99 to a real A$99 Price. Live keys are refused until then.
+  // Full (the old lifetime pack) is A$129, the existing STRIPE_PRICE_TRACKER_FULL Price.
+  // Test mode with no Price set uses an inline price.
   const fullSelection = packName === "lifetime" ? premiumCheckoutSelection() : null;
   if (fullSelection?.error) return json({ error: fullSelection.error }, 503);
   const price = fullSelection

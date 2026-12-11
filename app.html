@@ -987,7 +987,7 @@ function LicenceGoogleButton({ clientId, onCredential }) {
   </div>;
 }
 
-const PREMIUM_AUD = 99;
+const PREMIUM_AUD = 129;
 const FreemiumContext = React.createContext({ full: true, ask: () => {}, unlock: () => {} });
 function premiumQuoteFrom(cfg) {
   const server = cfg && cfg.premium;
@@ -1012,13 +1012,14 @@ function UpgradeOffer({ onUnlock, busy, err }) {
     {FULL_INCLUDES.map((t) => <div key={t} style={{ display: "flex", gap: 8, fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.5, marginTop: 5 }}>
       <span style={{ color: "var(--good)", fontWeight: 700, flexShrink: 0 }}>{"\u2713"}</span><span>{t}</span></div>)}
     <button className="btn" style={{ marginTop: 14, width: "100%", minHeight: 48 }} disabled={!!busy} onClick={onUnlock}>
-      {busy ? "Opening checkout..." : "Unlock everything for A$99"}
+      {busy ? "Opening checkout..." : "Unlock everything for A$129"}
     </button>
     {err ? <div style={{ fontSize: 12.5, color: "var(--warn)", marginTop: 8 }}>{err}</div> : null}
   </div>;
 }
 function UpgradePrompt({ reason, onClose, onUnlock, busy, err }) {
   const lead = {
+    trialEnded: "Your 7 day free trial has ended. Your records are still here to view and export. Unlock Full to add participants, plan managers and invoices again.",
     participants: "The free version includes 1 participant.",
     managers: "The free version includes 1 plan manager.",
     invoices: "The free version includes 4 invoices each calendar month. Next month starts again at 4.",
@@ -1042,24 +1043,28 @@ function FirstMonthNotice({ info, paid, onUnlock }) {
     const days = info.daysLeft === 1 ? "1 day" : `${info.daysLeft} days`;
     return (
       <div className="panel" role="status" style={{ borderColor: "var(--brass)", marginBottom: 14 }}>
-        <div className="eyebrow" style={{ color: "var(--brass)" }}>First month</div>
+        <div className="eyebrow" style={{ color: "var(--brass)" }}>{info.newModel ? "Free trial" : "First month"}</div>
         <div style={{ fontSize: 16, fontWeight: 700, margin: "4px 0 8px" }}>Full access for {days} more.</div>
         <div style={{ fontSize: 13.5, lineHeight: 1.55, color: "var(--tx-2)", marginBottom: 12 }}>
-          Every feature is included right now. When this month ends, the free version keeps 1 participant, 1 plan manager, and 4 invoices a month. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes lock. Your records stay. NDIS compliance notes organise notes into NDIS compliance sections. They do not guarantee compliance.
+          {info.newModel
+            ? "Every feature is included during your 7 day free trial. When it ends, SupportFlow becomes read-only: you can still open and export your records, but you cannot add participants, plan managers or invoices until you unlock Full. NDIS compliance notes organise notes into NDIS compliance sections. They do not guarantee compliance."
+            : "Every feature is included right now. When this month ends, the free version keeps 1 participant, 1 plan manager, and 4 invoices a month. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes lock. Your records stay. NDIS compliance notes organise notes into NDIS compliance sections. They do not guarantee compliance."}
         </div>
-        <button className="btn" type="button" style={{ width: "100%", minHeight: 48 }} onClick={onUnlock}>Unlock everything for A$99</button>
+        <button className="btn" type="button" style={{ width: "100%", minHeight: 48 }} onClick={onUnlock}>Unlock everything for A$129</button>
       </div>
     );
   }
   if (info.expired && !hidden) {
     return (
       <div className="panel" role="status" style={{ borderColor: "var(--brass)", marginBottom: 14 }}>
-        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Your free month has ended.</div>
+        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>{info.newModel ? "Your 7 day free trial has ended." : "Your free month has ended."}</div>
         <div style={{ fontSize: 13.5, lineHeight: 1.55, color: "var(--tx-2)", marginBottom: 12 }}>
-          SupportFlow is now on the free version: 1 participant, 1 plan manager, and 4 invoices a month. Your records stay. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes are locked until you unlock Full.
+          {info.newModel
+            ? "SupportFlow is now read-only. Your records stay, and you can still open and export them. Unlock Full to add participants, plan managers and invoices again."
+            : "SupportFlow is now on the free version: 1 participant, 1 plan manager, and 4 invoices a month. Your records stay. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes are locked until you unlock Full."}
         </div>
-        <button className="btn" type="button" style={{ width: "100%", minHeight: 48 }} onClick={onUnlock}>Unlock everything for A$99</button>
-        <button className="btn ghost" type="button" style={{ width: "100%", marginTop: 8, minHeight: 44 }} onClick={() => setHidden(true)}>Not now</button>
+        <button className="btn" type="button" style={{ width: "100%", minHeight: 48 }} onClick={onUnlock}>Unlock everything for A$129</button>
+        {!info.newModel && <button className="btn ghost" type="button" style={{ width: "100%", marginTop: 8, minHeight: 44 }} onClick={() => setHidden(true)}>Not now</button>}
       </div>
     );
   }
@@ -1166,7 +1171,7 @@ function LicenceGate({ licence, theme }) {
   if (state === "signed_out") {
     body = <>
       <div style={{ fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.65, marginBottom: 20, maxWidth: 360 }}>
-        Sign in with Google to link your purchase, or to find your licence and add this device. You don't need Google to use the free version.
+        Sign in with Google to link your purchase, or to find your licence and add this device. You don't need Google to use the free trial.
       </div>
       <LicenceGoogleButton clientId={licence.clientId} onCredential={signIn} />
       <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.6, marginTop: 16, maxWidth: 340 }}>Signing in links your purchase to your Google account. Already a member on a new device? Sign in to find your licence and add this device. You will then set a PIN and won’t need Google again here.</div>
@@ -1989,29 +1994,35 @@ const planLabel = (v) => (PLAN_TYPES.find((p) => p[0] === v) || PLAN_TYPES[0])[1
 /* ---------------- Freemium limits ----------------
    Copied from freemium-rules.js by build-app.mjs. Edit that file. */
 /* @@FREEMIUM_RULES_START */
-// Free forever, plus one Full licence.
+// New accounts: a 7 day free trial with every feature, then read-only until
+// Full is bought (A$129, once). Accounts created before this model keep what
+// they had (30 day first month, then the free limits below).
 // Full is the old Premium feature set: everything in Basic, two devices,
-// and the overdue invoice payment tracker. Price is A$99 (was A$129).
+// and the overdue invoice payment tracker.
 // Existing paid Basic (plan 1) and Premium (plan 2) stay on Full.
 const FREE_PARTICIPANT_CAP = 1;
 const FREE_MANAGER_CAP = 1;
 // Before this model, new accounts received 5 invoice credits for 30 days.
 // The free version now keeps 4 invoices each calendar month.
 const FREE_INVOICES_PER_MONTH = 4;
-const FULL_PRICE_AUD = 99;
+const FULL_PRICE_AUD = 129;
 const PREVIOUS_PREMIUM_AUD = 129;
-const TRIAL_DAYS = 30;
+const TRIAL_DAYS = 7;
+const LEGACY_TRIAL_DAYS = 30;
 
 function grantTrial(now = new Date()) {
   const started = now instanceof Date ? now : new Date(now);
-  return { startedAt: started.toISOString(), ineligible: false };
+  return { startedAt: started.toISOString(), ineligible: false, days: TRIAL_DAYS, readOnlyAfter: true };
 }
 
 // A saved real account with no trial start is an existing account.
 // Do not start a first month for it.
 function existingTrialRecord(trial) {
   if (trial && typeof trial.startedAt === "string" && trial.startedAt) {
-    return { startedAt: trial.startedAt, ineligible: false };
+    const kept = { startedAt: trial.startedAt, ineligible: false };
+    if (trial.days) kept.days = trial.days;
+    if (trial.readOnlyAfter) kept.readOnlyAfter = true;
+    return kept;
   }
   return { startedAt: null, ineligible: true };
 }
@@ -2020,17 +2031,20 @@ function trialStatus(trial, now = new Date()) {
   const nowMs = (now instanceof Date ? now : new Date(now)).getTime();
   const started = trial && trial.startedAt ? new Date(trial.startedAt) : null;
   if (!started || Number.isNaN(started.getTime())) {
-    return { active: false, expired: false, ineligible: !!(trial && trial.ineligible), daysLeft: 0, endsAt: null };
+    return { active: false, expired: false, ineligible: !!(trial && trial.ineligible), readOnly: false, newModel: false, daysLeft: 0, endsAt: null };
   }
-  const endsMs = started.getTime() + TRIAL_DAYS * 86400000;
+  const days = Number(trial.days) > 0 ? Number(trial.days) : LEGACY_TRIAL_DAYS;
+  const endsMs = started.getTime() + days * 86400000;
   const leftMs = endsMs - nowMs;
   if (leftMs <= 0) {
-    return { active: false, expired: true, ineligible: true, daysLeft: 0, endsAt: new Date(endsMs).toISOString() };
+    return { active: false, expired: true, ineligible: true, readOnly: !!trial.readOnlyAfter, newModel: !!trial.readOnlyAfter, daysLeft: 0, endsAt: new Date(endsMs).toISOString() };
   }
   return {
     active: true,
     expired: false,
     ineligible: false,
+    readOnly: false,
+    newModel: !!trial.readOnlyAfter,
     daysLeft: Math.max(1, Math.ceil(leftMs / 86400000)),
     endsAt: new Date(endsMs).toISOString(),
   };
@@ -2081,8 +2095,17 @@ function invoiceMonth(inv) {
   return String((inv && (inv.date || inv.createdAt)) || "").slice(0, 7);
 }
 
+// New-model accounts whose 7 day trial ended and who have not bought Full are
+// read-only: they can still open, export and back up their records, but cannot
+// add participants, plan managers or invoices.
+function isReadOnly(account) {
+  if (!account || isFullAccess(account)) return false;
+  return !!(account.trial && trialStatus(account.trial, account.now || new Date()).readOnly);
+}
+
 function participantGate(participants, account) {
   const full = isFullAccess(account);
+  if (isReadOnly(account)) return { allowed: false, full: false, count: Array.isArray(participants) ? participants.length : 0, cap: 0, reason: "trialEnded" };
   const count = Array.isArray(participants) ? participants.length : 0;
   if (full) return { allowed: true, full: true, count, cap: null, reason: null };
   const allowed = count < FREE_PARTICIPANT_CAP;
@@ -2091,6 +2114,7 @@ function participantGate(participants, account) {
 
 function managerGate(managers, account) {
   const full = isFullAccess(account);
+  if (isReadOnly(account)) return { allowed: false, full: false, count: Array.isArray(managers) ? managers.length : 0, cap: 0, reason: "trialEnded" };
   const count = Array.isArray(managers) ? managers.length : 0;
   if (full) return { allowed: true, full: true, count, cap: null, reason: null };
   const allowed = count < FREE_MANAGER_CAP;
@@ -2100,6 +2124,7 @@ function managerGate(managers, account) {
 function invoiceGate(invoices, now, account) {
   const full = isFullAccess(account);
   const month = calendarMonthKey(now);
+  if (isReadOnly(account)) return { allowed: false, full: false, used: 0, cap: 0, month, reason: "trialEnded" };
   const used = (Array.isArray(invoices) ? invoices : []).filter((inv) => invoiceMonth(inv) === month).length;
   if (full) return { allowed: true, full: true, used, cap: null, month, reason: null };
   const allowed = used < FREE_INVOICES_PER_MONTH;
@@ -3834,7 +3859,7 @@ function OfferOrUpgradeBanner({ paid, known }) {
   return <div role="status" style={box}>
     <div style={{ flex: 1 }}><b style={{ color: "#E8C171" }}>Free version</b><br />
       After the first month: 1 participant, 1 plan manager, and 4 invoices a month.</div>
-    <button className="btn" style={{ whiteSpace: "nowrap", minHeight: 44 }} onClick={() => { location.href = BUY_URL; }}>Unlock everything for A$99</button>
+    <button className="btn" style={{ whiteSpace: "nowrap", minHeight: 44 }} onClick={() => { location.href = BUY_URL; }}>Unlock everything for A$129</button>
     <button style={btn} onClick={() => { location.href = BUY_URL; }}>Already a member?</button>
     <button style={btn} onClick={hide} aria-label="Hide free offer banner">Hide</button>
   </div>;
@@ -4059,7 +4084,7 @@ function TrialEndingBanner({ daysLeft, onSubscribe }) {
         <b>You are on the free version.</b>{" "}
         After the first month it keeps 1 participant, 1 plan manager, and 4 invoices a month.
         <div style={{ marginTop: 10 }}>
-          <button className="btn tiny" onClick={onSubscribe}>Unlock everything for A$99</button>
+          <button className="btn tiny" onClick={onSubscribe}>Unlock everything for A$129</button>
         </div>
       </div>
     </div>
@@ -4766,7 +4791,7 @@ function App() {
   const [invoiceError, setInvoiceError] = useState(null);
   const newInvoice = guardCreate((arg) => {
    try {
-    if (!fullAccess && !invoiceGate(data.invoices, new Date(), freemiumAccount).allowed) { askUpgrade("invoices"); return; }
+    if (!fullAccess && !invoiceGate(data.invoices, new Date(), freemiumAccount).allowed) { askUpgrade(isReadOnly(freemiumAccount) ? "trialEnded" : "invoices"); return; }
     const opts = (arg && typeof arg === "object") ? arg : { participantId: arg };
     const participantId = opts.participantId;
     const shiftIds = opts.shiftIds || [];
@@ -4888,7 +4913,7 @@ function App() {
     clean.tripIds = inv.tripIds || [];
     clean.shiftIds = inv.shiftIds || [];
     const exists = data.invoices.some((i) => i.id === inv.id);
-    if (!exists && !fullAccess && !invoiceGate(data.invoices, new Date(), freemiumAccount).allowed) { askUpgrade("invoices"); return; }
+    if (!exists && !fullAccess && !invoiceGate(data.invoices, new Date(), freemiumAccount).allowed) { askUpgrade(isReadOnly(freemiumAccount) ? "trialEnded" : "invoices"); return; }
     const invoices = exists ? data.invoices.map((i) => (i.id === inv.id ? clean : i)) : [...data.invoices, clean];
     const profile = inv._new ? { ...data.profile, nextInv: Number(inv.number) + 1 } : data.profile;
     save({ ...data, invoices, profile });
@@ -4944,7 +4969,7 @@ function App() {
 
   return (
     <LicenceContext.Provider value={licence}>
-    <FreemiumContext.Provider value={{ full: fullAccess, ask: askUpgrade, unlock: startFullPurchase }}>
+    <FreemiumContext.Provider value={{ full: fullAccess, ask: askUpgrade, unlock: startFullPurchase, account: freemiumAccount, readOnly: isReadOnly(freemiumAccount) }}>
     <UpgradeChooser licence={licence} theme={theme} />
     {licence.notice && (
       <div className="checkout-toast" data-type={licence.notice.type === "cancelled" ? "cancelled" : "success"} role="status" aria-live="polite">
@@ -5045,7 +5070,7 @@ function App() {
                   ) : firstMonth.active ? (
                     <button className="buycredits" onClick={() => { setMenuOpen(false); startFullPurchase(); }} aria-label="First month of full access">
                       <span>
-                        <span style={{ fontSize: 16, fontWeight: 700, color: "var(--brass-lift)", lineHeight: 1.2, display: "block" }}>First month</span>
+                        <span style={{ fontSize: 16, fontWeight: 700, color: "var(--brass-lift)", lineHeight: 1.2, display: "block" }}>{firstMonth.newModel ? "Free trial" : "First month"}</span>
                         <span style={{ fontSize: 11, color: "var(--tx-3)" }}>{firstMonth.daysLeft === 1 ? "1 day" : `${firstMonth.daysLeft} days`} of full access left</span>
                       </span>
                     </button>
@@ -5054,10 +5079,10 @@ function App() {
                       <span style={{ fontSize: 16, fontWeight: 700, color: "var(--brass-lift)", lineHeight: 1.2 }}>Full</span>
                     </div>
                   ) : (
-                    <button className="buycredits" onClick={() => { setMenuOpen(false); askUpgrade("invoices"); }}>
+                    <button className="buycredits" onClick={() => { setMenuOpen(false); askUpgrade(firstMonth.readOnly ? "trialEnded" : "invoices"); }}>
                       <span>
-                        <span style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", lineHeight: 1.2, display: "block" }}>Free version</span>
-                        <span style={{ fontSize: 11, color: "var(--tx-3)" }}>1 participant, 1 plan manager, 4 invoices a month</span>
+                        <span style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", lineHeight: 1.2, display: "block" }}>{firstMonth.readOnly ? "Trial ended" : "Free version"}</span>
+                        <span style={{ fontSize: 11, color: "var(--tx-3)" }}>{firstMonth.readOnly ? "Read-only. Unlock Full for A$129" : "1 participant, 1 plan manager, 4 invoices a month"}</span>
                       </span>
                     </button>
                   )}
@@ -6104,7 +6129,7 @@ function TrackerUpsell({ access, owed, count, go }) {
       )}
       {needsBasic && (
         <a className="btn" style={{ width: "100%", marginTop: 12, minHeight: 48, display: "flex", alignItems: "center", justifyContent: "center" }} href={BUY_URL}>
-          Overdue payment reminders are part of Full. Unlock everything for A$99
+          Overdue payment reminders are part of Full. Unlock everything for A$129
         </a>
       )}
       {canBuy && !tracker && !needsBasic && <div style={{ fontSize: 12.5, color: "var(--tx-3)", marginTop: 12 }}>The overdue invoice payment tracker isn't available to buy yet.</div>}
@@ -6874,7 +6899,7 @@ async function chargeInvoiceCredit(invoiceNumber) {
 function CreditNotice({ kind, onUpgrade }) {
   if (kind === "no_credits") return <div className="creditnotice">
     <div style={{ marginBottom: 8 }}>You've used the free invoices for this month.</div>
-    <button className="btn" type="button" onClick={onUpgrade || (() => { location.href = BUY_URL; })}>Unlock everything for A$99</button>
+    <button className="btn" type="button" onClick={onUpgrade || (() => { location.href = BUY_URL; })}>Unlock everything for A$129</button>
   </div>;
   if (kind === "error") return <div className="creditnotice">
     Couldn't check your invoice credits. Check your connection and try again.
@@ -7070,7 +7095,7 @@ function Welcome({ onSetup, onDemo }) {
         </div>
       </div>
       <div className="panel">
-        {["Secure the app with your PIN","Add your business and invoice details","Add your first participant. Your first 30 days include every feature"].map((x,i)=>(
+        {["Secure the app with your PIN","Add your business and invoice details","Add your first participant. Your 7 day free trial includes every feature"].map((x,i)=>(
           <div key={x} style={{display:"flex",gap:10,padding:"8px 0",alignItems:"flex-start"}}>
             <span style={{color:"var(--brass)",fontWeight:800}}>{i+1}</span>
             <div style={{fontSize:13.5,lineHeight:1.55}}>{x}</div>
@@ -7080,7 +7105,7 @@ function Welcome({ onSetup, onDemo }) {
       <button className="btn" style={{width:"100%",marginTop:16}} onClick={onSetup}>Start guided setup</button>
       <button className="btn ghost" style={{width:"100%",marginTop:10}} onClick={onDemo}>Try with demo data first</button>
       <div style={{ fontSize: 11.5, color: "var(--tx-3)", textAlign: "center", marginTop: 8, lineHeight: 1.5 }}>
-        Your first 30 days of real records include every feature. After that, the free version keeps 1 participant, 1 plan manager, and 4 invoices a month. Demo loads sample data so you can explore every screen. Nothing is real. Start setup when you are ready and the sample set is replaced.
+        Your 7 day free trial of real records includes every feature. After that, SupportFlow is read-only until you unlock Full for A$129, once. Demo loads sample data so you can explore every screen. Nothing is real. Start setup when you are ready and the sample set is replaced.
       </div>
     </>
   );
@@ -7149,12 +7174,12 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
 
   const saveProfile = () => save({ ...data, profile: { ...p, name: toProperName(p.name), abn: formatAbn(p.abn) } });
   const addMgr = () => {
-    if (fm && fm.full === false && !managerGate(data.managers, {}).allowed) { fm.ask("managers"); return; }
+    if (fm && fm.full === false && !managerGate(data.managers, fm.account).allowed) { fm.ask(fm.readOnly ? "trialEnded" : "managers"); return; }
     save({ ...data, managers: [...data.managers, { ...mf, abn: formatAbn(mf.abn), id: uid() }] }); setMf(null); setMgrDecided(true);
   };
   const fm = React.useContext(FreemiumContext);
   const addPart = () => {
-    if (fm && fm.full === false && !participantGate(data.participants, {}).allowed) { fm.ask("participants"); return; }
+    if (fm && fm.full === false && !participantGate(data.participants, fm.account).allowed) { fm.ask(fm.readOnly ? "trialEnded" : "participants"); return; }
     save({ ...data, participants: [...data.participants, { ...pf, name: toProperName(pf.name), ndisNumber: ndisDigits(pf.ndisNumber), id: uid() }] }); setPf(null);
   };
   const finish = () => { save({ ...data, profile: p, onboarded: true }); close(); };
@@ -8259,12 +8284,12 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
   const blankM = { id: "", name: "", contact: "", email: "", phone: "", address: "", abn: "", terms: "14", notes: "" };
 
   const put = (key, rec) => {
-    if (key === "participants" && !rec.id && fm && fm.full === false && !participantGate(data.participants, {}).allowed) {
-      fm.ask("participants");
+    if (key === "participants" && !rec.id && fm && fm.full === false && !participantGate(data.participants, fm.account).allowed) {
+      fm.ask(fm.readOnly ? "trialEnded" : "participants");
       return;
     }
-    if (key === "managers" && !rec.id && fm && fm.full === false && !managerGate(data.managers, {}).allowed) {
-      fm.ask("managers");
+    if (key === "managers" && !rec.id && fm && fm.full === false && !managerGate(data.managers, fm.account).allowed) {
+      fm.ask(fm.readOnly ? "trialEnded" : "managers");
       return;
     }
     const list = data[key];
@@ -8595,8 +8620,8 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
           {list.length} {view === "participants" ? (list.length === 1 ? "participant" : "participants") : (list.length === 1 ? "manager" : "managers")}
         </div>
         <button className="btn tiny" onClick={() => {
-          if (view === "participants" && fm && fm.full === false && !participantGate(data.participants, {}).allowed) { fm.ask("participants"); return; }
-          if (view === "managers" && fm && fm.full === false && !managerGate(data.managers, {}).allowed) { fm.ask("managers"); return; }
+          if (view === "participants" && fm && fm.full === false && !participantGate(data.participants, fm.account).allowed) { fm.ask(fm.readOnly ? "trialEnded" : "participants"); return; }
+          if (view === "managers" && fm && fm.full === false && !managerGate(data.managers, fm.account).allowed) { fm.ask(fm.readOnly ? "trialEnded" : "managers"); return; }
           setEdit({ _k: view, rec: view === "participants" ? blankP : blankM });
         }}>
           Add {view === "participants" ? "participant" : "manager"}
@@ -10844,7 +10869,7 @@ const MANUAL = [
       ],
       [
         "What SupportFlow costs",
-        "New real accounts include every feature for the first 30 days. After that, SupportFlow stays free for 1 participant, 1 plan manager, and 4 invoices each calendar month. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes lock unless you unlock Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Full is A$99 once. Sample data lets you try every feature first and is replaced when you start setup for real. People who already paid keep full access. Pay once. There is no subscription."
+        "New real accounts include every feature for a 7 day free trial. When it ends, SupportFlow becomes read-only: you can still open and export your records, but you cannot add participants, plan managers or invoices until you unlock Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Full is A$129 once. Sample data lets you try every feature first and is replaced when you start setup for real. People who already paid, and accounts created before the 7 day trial, keep what they had. Pay once. There is no subscription."
       ],
       [
         "Installing on Android",
@@ -10990,7 +11015,7 @@ const MANUAL = [
     "q": [
       [
         "What the overdue invoice payment tracker costs",
-        "Overdue payment reminders are part of Full (A$99 once). On the free version, Money, then Overdue invoice payment tracker, shows a lock and how to unlock them. With Full, the page opens on the invoices that need action and shows whether reminders are On or Off. SMS alerts are not included."
+        "Overdue payment reminders are part of Full (A$129 once). On the free version, Money, then Overdue invoice payment tracker, shows a lock and how to unlock them. With Full, the page opens on the invoices that need action and shows whether reminders are On or Off. SMS alerts are not included."
       ],
       [
         "How you are alerted",
@@ -11160,7 +11185,7 @@ const MANUAL = [
       ],
       [
         "Your licence: plans, upgrades and restoring",
-        "Full is A$99 once. It includes unlimited participants, plan managers and invoices, two devices, overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. People who already paid keep full access. There is no subscription. Settings, then Licence and devices, shows your plan. On a new device, tap Already have a licence on another device? and enter your checkout email, so you are never asked to pay twice. Your records are never part of the licence: they stay on your device."
+        "Full is A$129 once. It includes unlimited participants, plan managers and invoices, two devices, overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. People who already paid keep full access. There is no subscription. Settings, then Licence and devices, shows your plan. On a new device, tap Already have a licence on another device? and enter your checkout email, so you are never asked to pay twice. Your records are never part of the licence: they stay on your device."
       ],
       [
         "Where things are in Settings",

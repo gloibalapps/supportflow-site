@@ -1,17 +1,17 @@
 # SupportFlow pricing
 
-**Free forever, or one Full licence. No subscription.**
+**7 day free trial, then one Full licence. No subscription.**
 
 | Option | Price (AUD) | What you get |
 |---|---:|---|
-| Free | A$0 | The first 30 days include every feature. After that: 1 participant, 1 plan manager, 4 invoices each calendar month. Locked after the first month: overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. |
-| Full | A$99 once | Keeps everything after the first month: unlimited participants, plan managers and invoices, two devices, reminders, backups, reports, and NDIS compliance notes. |
+| Free trial | A$0 for 7 days | Every feature for 7 days. After that SupportFlow is read-only: records can be opened and exported, but participants, plan managers and invoices cannot be added until Full is unlocked. |
+| Full | A$129 once | Unlimited participants, plan managers and invoices, two devices, reminders, backups, reports, and NDIS compliance notes. |
 
-People who already paid keep full access. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance.
+Accounts created before the 7 day trial keep their earlier terms (first 30 days with every feature, then 1 participant, 1 plan manager and 4 invoices a month). People who already paid keep full access. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance.
 
-There is no 30-day trial. SMS alerts are not included.
+SMS alerts are not included.
 
-**TODO:** create a Stripe Price for A$99.00 AUD (test mode first) and set `STRIPE_PRICE_99`. Do not charge `STRIPE_PRICE_TRACKER_FULL`. This change does not set Netlify env vars. On a test-mode secret key, checkout uses an inline price of 9900 cents. A live key is refused until `STRIPE_PRICE_99` exists.
+Full is sold at checkout using the existing A$129 Stripe Price (`STRIPE_PRICE_TRACKER_FULL`). In Stripe test mode with no Price set, checkout uses an inline A$129 price.
 
 ---
 

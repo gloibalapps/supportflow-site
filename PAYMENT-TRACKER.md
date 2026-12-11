@@ -13,7 +13,7 @@ Supersedes these decisions in payment-tracker-brief.md: D1 (price) and D2 (one-t
 |---|---|---|---|
 | `tracker` | A$29 one-off | `STRIPE_PRICE_TRACKER` | Payment tracker, on top of Basic. Does not include a second device. |
 | (licence `upgrade`) | A$29 one-off | `STRIPE_PRICE_UPGRADE` | Second device. Separate from the tracker. Not a tracker SKU. |
-| `tracker_full` | A$99 one-off (was A$129) | `STRIPE_PRICE_99` (TODO: create this Price; do not charge `STRIPE_PRICE_TRACKER_FULL`) | Full: old Premium set. Everything in Basic, two-device licence, Payment tracker. SMS is not included. |
+| `tracker_full` | A$129 one-off | `STRIPE_PRICE_TRACKER_FULL` | Full: everything, two-device licence, Payment tracker. SMS is not included. |
 | `tracker_sms` | **A$4.99 / month** | `STRIPE_PRICE_TRACKER_SMS` | Optional SMS, 50 texts, only after the tracker is unlocked. Not included in any package, including Premium. |
 
 Retired and refused at checkout (older paid rows still unlock): `tracker_base`, `tracker_two`, `tracker_addon`.

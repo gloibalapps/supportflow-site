@@ -1,4 +1,4 @@
-// Free tier limits and the A$99 full licence (old Premium feature set).
+// Free tier limits and the A$129 full licence (old Premium feature set).
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -9,6 +9,7 @@ import {
   PREVIOUS_PREMIUM_AUD,
   FULL_INCLUDES,
   isFullAccess,
+  isReadOnly,
   deviceCapForPlan,
   participantGate,
   managerGate,
@@ -97,7 +98,7 @@ test("tidy up is locked on free and unlocked for paid Basic and Premium", () => 
 });
 
 test("full licence unlocks every gated feature and both device slots", () => {
-  assert.equal(FULL_PRICE_AUD, 99);
+  assert.equal(FULL_PRICE_AUD, 129);
   assert.equal(PREVIOUS_PREMIUM_AUD, 129);
   const accounts = [
     { plan: 1, status: "active" },
@@ -118,9 +119,9 @@ test("full licence unlocks every gated feature and both device slots", () => {
   assert.equal(deviceCapForPlan(2), 2);
 });
 
-test("a first month is full access and ends after 30 days", () => {
+test("a legacy first month is full access and ends after 30 days", () => {
   const start = new Date("2026-11-01T00:00:00.000Z");
-  const trial = grantTrial(start);
+  const trial = { startedAt: start.toISOString(), ineligible: false };
   const during = new Date("2026-11-20T00:00:00.000Z");
   const status = trialStatus(trial, during);
   assert.equal(status.active, true);
@@ -159,4 +160,25 @@ test("a revoked or unpaid account is not full", () => {
   assert.equal(isFullAccess({ plan: 2, status: "revoked" }), false);
   assert.equal(isFullAccess({ plan: 0, status: "active" }), false);
   assert.equal(deviceCapForPlan(0), 0);
+});
+
+test("a new 7 day trial is full access, then read-only until Full", () => {
+  const start = new Date("2026-12-01T00:00:00.000Z");
+  const trial = grantTrial(start);
+  assert.equal(trial.days, 7);
+  assert.equal(trial.readOnlyAfter, true);
+  const during = new Date("2026-12-05T00:00:00.000Z");
+  assert.equal(trialStatus(trial, during).active, true);
+  assert.equal(trialStatus(trial, during).daysLeft, 3);
+  assert.equal(isFullAccess({ trial, now: during }), true);
+  const ended = new Date(start.getTime() + 7 * 86400000);
+  assert.equal(trialStatus(trial, ended).expired, true);
+  assert.equal(isFullAccess({ trial, now: ended }), false);
+  assert.equal(isReadOnly({ trial, now: ended }), true);
+  assert.equal(isReadOnly({ trial, now: during }), false);
+  assert.equal(participantGate([], { trial, now: ended }).allowed, false);
+  assert.equal(managerGate([], { trial, now: ended }).allowed, false);
+  assert.equal(invoiceGate([], ended, { trial, now: ended }).allowed, false);
+  assert.equal(isFullAccess({ trial, now: ended, plan: 1, status: "active" }), true);
+  assert.equal(isReadOnly({ trial, now: ended, plan: 1, status: "active" }), false);
 });

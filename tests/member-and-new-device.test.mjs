@@ -40,7 +40,7 @@ for (const f of ["app.html", "app.jsx"]) {
   });
   test(`${f}: new device with no licence gets the free version (gate not forced), with an opt-in Already a member button`, () => {
     assert.match(s, /Already a member\?/);
-    assert.match(s, /Unlock everything for A\$99/);
+    assert.match(s, /Unlock everything for A\$129/);
     assert.doesNotMatch(s.slice(s.indexOf("function OfferOrUpgradeBanner"), s.indexOf("function OfferOrUpgradeBanner") + 1800), /<a [^>]*>Already a member\?/);
   });
 }

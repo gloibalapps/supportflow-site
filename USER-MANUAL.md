@@ -579,12 +579,12 @@ The overdue invoice payment tracker lives at **Money → Overdue invoice payment
 
 **What you see depends on your licence.**
 
-- **Free version:** a short note that overdue payment reminders are part of Full, with a button labelled **Unlock everything for A$99**.
+- **Free version:** a short note that overdue payment reminders are part of Full, with a button labelled **Unlock everything for A$129**.
 - **Full** (including people who already paid for Basic or Premium): the overdue invoice payment tracker page itself. It opens on the invoices that need action (it opens on **All** if nothing does). A panel shows whether reminders are **On** or **Off**, with a **Set up** button to change that. If there are no unpaid invoices it says so rather than showing an empty page. The **Patterns**, **Report** and **Settings** tabs each start with a short line saying what they're for.
 
 ### Pricing
 
-- **Full, A$99 once:** Overdue payment reminders and two devices are included. No subscription.
+- **Full, A$129 once:** Overdue payment reminders and two devices are included. No subscription.
 
 ### How you're alerted
 
@@ -1037,22 +1037,23 @@ That's the whole reason [regular backups](#17-backing-up-important) matter.
 
 ## 19. Licence
 
-A new account includes every feature for the first 30 days. After that, the free
-version stays free with 1 participant, 1 plan manager, and 4 invoices each
-calendar month. Overdue payment reminders, encrypted backups, tax and expense
-reports, and NDIS compliance notes lock unless you unlock Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Your records stay. You can try every feature
+A new account includes every feature for a 7 day free trial. After that,
+SupportFlow is read-only: you can still open and export your records, but you
+cannot add participants, plan managers or invoices until you unlock Full.
+Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS
+compliance notes also lock. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Your records stay. Accounts created before the 7 day trial keep their earlier terms. You can try every feature
 first with sample data. Sample data is labelled and is replaced when you start
 setup for real.
 
-Buy Full from the prompt that appears at a free limit, or from the pricing page.
+Buy Full from the prompt that appears when the trial ends, or from the pricing page.
 
 ### Plans and licenses
 
 The pricing cards on the SupportFlow home page (supportflow.work, **Plans**)
-show Free and Full. There is no subscription.
+show the free trial and Full. There is no subscription.
 
-- **Free, A$0:** the first 30 days include every feature. After that, 1 participant, 1 plan manager, and 4 invoices each calendar month. Reminders, backups, tax and expense reports, and NDIS compliance notes then lock.
-- **Full, A$99:** Unlimited
+- **Free trial, A$0:** every feature for 7 days. After that SupportFlow is read-only until you unlock Full.
+- **Full, A$129:** Unlimited
   participants, plan managers and invoices, two devices, overdue payment reminders,
   encrypted backups, tax and expense reports, and NDIS compliance notes, paid once.
 
@@ -1061,7 +1062,7 @@ Your current plan and how many devices it covers are shown in the app under
 
 ### Buying Full
 
-The button is labelled **Unlock everything for A$99**. It opens checkout for
+The button is labelled **Unlock everything for A$129**. It opens checkout for
 Full. If this device isn't signed in yet, sign in with Google first so the
 licence stays on that account. Stripe Checkout takes the payment. When payment
 finishes you come back to the app.
