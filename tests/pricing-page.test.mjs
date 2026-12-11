@@ -11,7 +11,7 @@ test("pricing page states the 7 day trial and the A$99 full licence", () => {
   assert.match(html, /<title>SupportFlow pricing: 7 day free trial, then A\$99 once<\/title>/);
   assert.match(html, /Full is A\$99, paid once/);
   assert.match(html, /NDIS compliance notes/);
-  assert.doesNotMatch(html, /A\$99|A\$79|was A\$|Tidy up|Basic|Premium/);
+  assert.doesNotMatch(html, /A\$129|A\$79|was A\$|Tidy up|Basic|Premium/);
   assert.match(html, /7 day free trial/);
   assert.doesNotMatch(html, /5 invoice credits|for 30 days|Get Basic|Get Premium/);
   assert.match(html, /Unlock everything for A\$99/);
