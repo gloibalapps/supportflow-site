@@ -13,7 +13,7 @@ Supersedes these decisions in payment-tracker-brief.md: D1 (price) and D2 (one-t
 |---|---|---|---|
 | `tracker` | A$29 one-off | `STRIPE_PRICE_TRACKER` | Payment tracker, on top of Basic. Does not include a second device. |
 | (licence `upgrade`) | A$29 one-off | `STRIPE_PRICE_UPGRADE` | Second device. Separate from the tracker. Not a tracker SKU. |
-| `tracker_full` | A$129 one-off | `STRIPE_PRICE_TRACKER_FULL` | Full: everything, two-device licence, Payment tracker. SMS is not included. |
+| `tracker_full` | A$99 one-off | `STRIPE_PRICE_99` (or inline A$99) | Full: everything, two-device licence, Payment tracker. SMS is not included. |
 | `tracker_sms` | **A$4.99 / month** | `STRIPE_PRICE_TRACKER_SMS` | Optional SMS, 50 texts, only after the tracker is unlocked. Not included in any package, including Premium. |
 
 Retired and refused at checkout (older paid rows still unlock): `tracker_base`, `tracker_two`, `tracker_addon`.
@@ -63,7 +63,7 @@ Mail goes `From: "Jane Smith via SupportFlow" <invoices@supportflow.work>`, `Rep
 
 ## Stripe setup
 1. One-off Price **A$29.00 AUD** for the Payment tracker → `STRIPE_PRICE_TRACKER`. Do not reuse any retired Price.
-2. One-off Price **A$129.00 AUD** for Premium → `STRIPE_PRICE_TRACKER_FULL`. No coupon, discount or second Price is used.
+2. Full is A$99 once. Set `STRIPE_PRICE_99` to a one-off A$99.00 AUD Price, or leave it unset and Checkout uses an inline A$99 price. No coupon, discount or second Price is used.
 4. Basic stays the existing A$79 one-off (`STRIPE_PRICE_79`). Do not change it. The second device stays the existing A$29 licence upgrade (`STRIPE_PRICE_UPGRADE`).
 4. Webhook: reuse the existing `/.netlify/functions/stripe-webhook` endpoint and `STRIPE_WEBHOOK_SECRET`. Make sure it listens for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created` and `charge.dispute.closed` (the same events as licences). Checkout sessions carry `metadata.kind=tracker`, `product`, `google_sub` and `device_id`. The `?tracker=success` return never unlocks anything: the app polls `status` until the webhook lands.
 4b. **SMS pack:** Product "Payment tracker SMS alerts", **recurring monthly Price A$4.99 AUD** → `STRIPE_PRICE_TRACKER_SMS` (live: `price_1UYEAyKJKDCaYKVvPWR5MQ3R`; `TRACKER_SMS_LABEL` / `TRACKER_SMS_AUD` for display). Checkout uses `mode=subscription`, with metadata on both the session and `subscription_data`. **Add these webhook events:** `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted` (in addition to `charge.refunded` and `charge.dispute.created`, which already cover SMS refunds and disputes). Configure the **Customer portal** (Settings → Billing → Customer portal: allow cancel). Test: subscribe → `invoice.paid` → 50 credits; test-clock renewal → reset to 50; cancel → 0; refund → 0.

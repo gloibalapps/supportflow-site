@@ -8,7 +8,7 @@
 //   STRIPE_PRICE_TRACKER         A$29 one-off Payment tracker, on top of Basic.
 //                                A second device is NOT part of this price. It is
 //                                the separate licence add-on (STRIPE_PRICE_UPGRADE, A$29).
-//   STRIPE_PRICE_TRACKER_FULL    A$129 one-off Full (the Premium set). Used for all
+//   STRIPE_PRICE_99    A$99 one-off Full (the Premium set). Used for all
 //                                Full checkouts. SMS is not included.
 //   STRIPE_PRICE_TRACKER_SMS     A$4.99 / month, 50 texts, only after the tracker is unlocked.
 //                                Not included in Basic, the tracker, or Premium.
@@ -27,7 +27,7 @@ const PREMIUM_ITEMS = [
 export const TRACKER_PRODUCTS = Object.freeze({
   // Sold.
   tracker: { env: "STRIPE_PRICE_TRACKER", label: "Overdue invoice payment tracker", aud: 29, devices: 1 },
-  tracker_full: { env: "STRIPE_PRICE_TRACKER_FULL", label: "Full", aud: PREMIUM_AUD, devices: 2, items: PREMIUM_ITEMS },
+  tracker_full: { env: "STRIPE_PRICE_99", label: "Full", aud: PREMIUM_AUD, devices: 2, items: PREMIUM_ITEMS },
   tracker_sms: { env: "STRIPE_PRICE_TRACKER_SMS", label: "SMS alerts, 50 texts a month", aud: 4.99, recurring: "month", requires: "tracker", retired: true }, // shelved: not sold
   // Retired. Kept so a paid row still unlocks. Checkout refuses them.
   tracker_base: { env: "STRIPE_PRICE_TRACKER_BASE", label: "Overdue invoice payment tracker, one computer", devices: 1, retired: true },

@@ -5,13 +5,13 @@
 | Option | Price (AUD) | What you get |
 |---|---:|---|
 | Free trial | A$0 for 7 days | Every feature for 7 days. After that SupportFlow is read-only: records can be opened and exported, but participants, plan managers and invoices cannot be added until Full is unlocked. |
-| Full | A$129 once | Unlimited participants, plan managers and invoices, two devices, reminders, backups, reports, and NDIS compliance notes. |
+| Full | A$99 once | Unlimited participants, plan managers and invoices, two devices, reminders, backups, reports, and NDIS compliance notes. |
 
 Accounts created before the 7 day trial keep their earlier terms (first 30 days with every feature, then 1 participant, 1 plan manager and 4 invoices a month). People who already paid keep full access. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance.
 
 SMS alerts are not included.
 
-Full is sold at checkout using the existing A$129 Stripe Price (`STRIPE_PRICE_TRACKER_FULL`). In Stripe test mode with no Price set, checkout uses an inline A$129 price.
+Full is sold at checkout using the existing A$99 Stripe Price (`STRIPE_PRICE_99`). In Stripe test mode with no Price set, checkout uses an inline A$99 price.
 
 ---
 

@@ -1,5 +1,5 @@
 // New accounts: a 7 day free trial with every feature, then read-only until
-// Full is bought (A$129, once). Accounts created before this model keep what
+// Full is bought (A$99, once). Accounts created before this model keep what
 // they had (30 day first month, then the free limits below).
 // Full is the old Premium feature set: everything in Basic, two devices,
 // and the overdue invoice payment tracker.
@@ -9,7 +9,7 @@ export const FREE_MANAGER_CAP = 1;
 // Before this model, new accounts received 5 invoice credits for 30 days.
 // The free version now keeps 4 invoices each calendar month.
 export const FREE_INVOICES_PER_MONTH = 4;
-export const FULL_PRICE_AUD = 129;
+export const FULL_PRICE_AUD = 99;
 export const PREVIOUS_PREMIUM_AUD = 129;
 export const TRIAL_DAYS = 7;
 export const LEGACY_TRIAL_DAYS = 30;

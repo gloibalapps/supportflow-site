@@ -1,4 +1,4 @@
-// Free tier limits and the A$129 full licence (old Premium feature set).
+// Free tier limits and the A$99 full licence (old Premium feature set).
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -98,7 +98,7 @@ test("tidy up is locked on free and unlocked for paid Basic and Premium", () => 
 });
 
 test("full licence unlocks every gated feature and both device slots", () => {
-  assert.equal(FULL_PRICE_AUD, 129);
+  assert.equal(FULL_PRICE_AUD, 99);
   assert.equal(PREVIOUS_PREMIUM_AUD, 129);
   const accounts = [
     { plan: 1, status: "active" },

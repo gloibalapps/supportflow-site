@@ -76,7 +76,7 @@ async function checkout(session, deviceId, body) {
     cancel_url: `${site}/app?tracker=cancelled`,
   };
   if (inlineAudCents) {
-    // Test mode only: used when STRIPE_PRICE_TRACKER_FULL is not set.
+    // Test mode only: used when STRIPE_PRICE_99 is not set.
     params["line_items[0][price_data][currency]"] = "aud";
     params["line_items[0][price_data][unit_amount]"] = String(inlineAudCents);
     params["line_items[0][price_data][tax_behavior]"] = "inclusive";

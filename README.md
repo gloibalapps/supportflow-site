@@ -159,8 +159,8 @@ SupportFlow is an independent software product and is not affiliated with, endor
 
 ## Device licensing (off by default)
 
-A new account includes every feature for a 7 day free trial. After that SupportFlow is read-only until Full (A$129 once). Accounts created before the trial keep their earlier terms. Sample data shows every feature and is not mixed with real records.
+A new account includes every feature for a 7 day free trial. After that SupportFlow is read-only until Full (A$99 once). Accounts created before the trial keep their earlier terms. Sample data shows every feature and is not mixed with real records.
 Full includes two devices and overdue payment reminders.
-People who already paid keep full access. There is no 30-day trial.
+People who already paid keep full access. New accounts get a 7 day free trial.
 Device licensing stays behind an owner switch. Setup is in
 [`LICENSING.md`](LICENSING.md).

@@ -899,7 +899,7 @@ function LicenceGoogleButton({ clientId, onCredential }) {
   </div>;
 }
 
-const PREMIUM_AUD = 129;
+const PREMIUM_AUD = 99;
 const FreemiumContext = React.createContext({ full: true, ask: () => {}, unlock: () => {} });
 function premiumQuoteFrom(cfg) {
   const server = cfg && cfg.premium;
@@ -924,7 +924,7 @@ function UpgradeOffer({ onUnlock, busy, err }) {
     {FULL_INCLUDES.map((t) => <div key={t} style={{ display: "flex", gap: 8, fontSize: 13.5, color: "var(--tx-2)", lineHeight: 1.5, marginTop: 5 }}>
       <span style={{ color: "var(--good)", fontWeight: 700, flexShrink: 0 }}>{"\u2713"}</span><span>{t}</span></div>)}
     <button className="btn" style={{ marginTop: 14, width: "100%", minHeight: 48 }} disabled={!!busy} onClick={onUnlock}>
-      {busy ? "Opening checkout..." : "Unlock everything for A$129"}
+      {busy ? "Opening checkout..." : "Unlock everything for A$99"}
     </button>
     {err ? <div style={{ fontSize: 12.5, color: "var(--warn)", marginTop: 8 }}>{err}</div> : null}
   </div>;
@@ -962,7 +962,7 @@ function FirstMonthNotice({ info, paid, onUnlock }) {
             ? "Every feature is included during your 7 day free trial. When it ends, SupportFlow becomes read-only: you can still open and export your records, but you cannot add participants, plan managers or invoices until you unlock Full. NDIS compliance notes organise notes into NDIS compliance sections. They do not guarantee compliance."
             : "Every feature is included right now. When this month ends, the free version keeps 1 participant, 1 plan manager, and 4 invoices a month. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes lock. Your records stay. NDIS compliance notes organise notes into NDIS compliance sections. They do not guarantee compliance."}
         </div>
-        <button className="btn" type="button" style={{ width: "100%", minHeight: 48 }} onClick={onUnlock}>Unlock everything for A$129</button>
+        <button className="btn" type="button" style={{ width: "100%", minHeight: 48 }} onClick={onUnlock}>Unlock everything for A$99</button>
       </div>
     );
   }
@@ -975,7 +975,7 @@ function FirstMonthNotice({ info, paid, onUnlock }) {
             ? "SupportFlow is now read-only. Your records stay, and you can still open and export them. Unlock Full to add participants, plan managers and invoices again."
             : "SupportFlow is now on the free version: 1 participant, 1 plan manager, and 4 invoices a month. Your records stay. Overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes are locked until you unlock Full."}
         </div>
-        <button className="btn" type="button" style={{ width: "100%", minHeight: 48 }} onClick={onUnlock}>Unlock everything for A$129</button>
+        <button className="btn" type="button" style={{ width: "100%", minHeight: 48 }} onClick={onUnlock}>Unlock everything for A$99</button>
         {!info.newModel && <button className="btn ghost" type="button" style={{ width: "100%", marginTop: 8, minHeight: 44 }} onClick={() => setHidden(true)}>Not now</button>}
       </div>
     );
@@ -1927,7 +1927,7 @@ const planLabel = (v) => (PLAN_TYPES.find((p) => p[0] === v) || PLAN_TYPES[0])[1
    Copied from freemium-rules.js by build-app.mjs. Edit that file. */
 /* @@FREEMIUM_RULES_START */
 // New accounts: a 7 day free trial with every feature, then read-only until
-// Full is bought (A$129, once). Accounts created before this model keep what
+// Full is bought (A$99, once). Accounts created before this model keep what
 // they had (30 day first month, then the free limits below).
 // Full is the old Premium feature set: everything in Basic, two devices,
 // and the overdue invoice payment tracker.
@@ -1937,7 +1937,7 @@ const FREE_MANAGER_CAP = 1;
 // Before this model, new accounts received 5 invoice credits for 30 days.
 // The free version now keeps 4 invoices each calendar month.
 const FREE_INVOICES_PER_MONTH = 4;
-const FULL_PRICE_AUD = 129;
+const FULL_PRICE_AUD = 99;
 const PREVIOUS_PREMIUM_AUD = 129;
 const TRIAL_DAYS = 7;
 const LEGACY_TRIAL_DAYS = 30;
@@ -3796,7 +3796,7 @@ function OfferOrUpgradeBanner({ paid, known }) {
   return <div role="status" style={box}>
     <div style={{ flex: 1 }}><b style={{ color: "#E8C171" }}>Free version</b><br />
       After the first month: 1 participant, 1 plan manager, and 4 invoices a month.</div>
-    <button className="btn" style={{ whiteSpace: "nowrap", minHeight: 44 }} onClick={() => { location.href = BUY_URL; }}>Unlock everything for A$129</button>
+    <button className="btn" style={{ whiteSpace: "nowrap", minHeight: 44 }} onClick={() => { location.href = BUY_URL; }}>Unlock everything for A$99</button>
     <button style={btn} onClick={() => { location.href = BUY_URL; }}>Already a member?</button>
     <button style={btn} onClick={hide} aria-label="Hide free offer banner">Hide</button>
   </div>;
@@ -4021,7 +4021,7 @@ function TrialEndingBanner({ daysLeft, onSubscribe }) {
         <b>You are on the free version.</b>{" "}
         After the first month it keeps 1 participant, 1 plan manager, and 4 invoices a month.
         <div style={{ marginTop: 10 }}>
-          <button className="btn tiny" onClick={onSubscribe}>Unlock everything for A$129</button>
+          <button className="btn tiny" onClick={onSubscribe}>Unlock everything for A$99</button>
         </div>
       </div>
     </div>
@@ -5019,7 +5019,7 @@ function App() {
                     <button className="buycredits" onClick={() => { setMenuOpen(false); askUpgrade(firstMonth.readOnly ? "trialEnded" : "invoices"); }}>
                       <span>
                         <span style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", lineHeight: 1.2, display: "block" }}>{firstMonth.readOnly ? "Trial ended" : "Free version"}</span>
-                        <span style={{ fontSize: 11, color: "var(--tx-3)" }}>{firstMonth.readOnly ? "Read-only. Unlock Full for A$129" : "1 participant, 1 plan manager, 4 invoices a month"}</span>
+                        <span style={{ fontSize: 11, color: "var(--tx-3)" }}>{firstMonth.readOnly ? "Read-only. Unlock Full for A$99" : "1 participant, 1 plan manager, 4 invoices a month"}</span>
                       </span>
                     </button>
                   )}
@@ -6066,7 +6066,7 @@ function TrackerUpsell({ access, owed, count, go }) {
       )}
       {needsBasic && (
         <a className="btn" style={{ width: "100%", marginTop: 12, minHeight: 48, display: "flex", alignItems: "center", justifyContent: "center" }} href={BUY_URL}>
-          Overdue payment reminders are part of Full. Unlock everything for A$129
+          Overdue payment reminders are part of Full. Unlock everything for A$99
         </a>
       )}
       {canBuy && !tracker && !needsBasic && <div style={{ fontSize: 12.5, color: "var(--tx-3)", marginTop: 12 }}>The overdue invoice payment tracker isn't available to buy yet.</div>}
@@ -6836,7 +6836,7 @@ async function chargeInvoiceCredit(invoiceNumber) {
 function CreditNotice({ kind, onUpgrade }) {
   if (kind === "no_credits") return <div className="creditnotice">
     <div style={{ marginBottom: 8 }}>You've used the free invoices for this month.</div>
-    <button className="btn" type="button" onClick={onUpgrade || (() => { location.href = BUY_URL; })}>Unlock everything for A$129</button>
+    <button className="btn" type="button" onClick={onUpgrade || (() => { location.href = BUY_URL; })}>Unlock everything for A$99</button>
   </div>;
   if (kind === "error") return <div className="creditnotice">
     Couldn't check your invoice credits. Check your connection and try again.
@@ -7042,7 +7042,7 @@ function Welcome({ onSetup, onDemo }) {
       <button className="btn" style={{width:"100%",marginTop:16}} onClick={onSetup}>Start guided setup</button>
       <button className="btn ghost" style={{width:"100%",marginTop:10}} onClick={onDemo}>Try with demo data first</button>
       <div style={{ fontSize: 11.5, color: "var(--tx-3)", textAlign: "center", marginTop: 8, lineHeight: 1.5 }}>
-        Your 7 day free trial of real records includes every feature. After that, SupportFlow is read-only until you unlock Full for A$129, once. Demo loads sample data so you can explore every screen. Nothing is real. Start setup when you are ready and the sample set is replaced.
+        Your 7 day free trial of real records includes every feature. After that, SupportFlow is read-only until you unlock Full for A$99, once. Demo loads sample data so you can explore every screen. Nothing is real. Start setup when you are ready and the sample set is replaced.
       </div>
     </>
   );
@@ -11005,7 +11005,7 @@ const MANUAL = [
       ],
       [
         "What SupportFlow costs",
-        "New real accounts include every feature for a 7 day free trial. When it ends, SupportFlow becomes read-only: you can still open and export your records, but you cannot add participants, plan managers or invoices until you unlock Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Full is A$129 once. Sample data lets you try every feature first and is replaced when you start setup for real. People who already paid, and accounts created before the 7 day trial, keep what they had. Pay once. There is no subscription."
+        "New real accounts include every feature for a 7 day free trial. When it ends, SupportFlow becomes read-only: you can still open and export your records, but you cannot add participants, plan managers or invoices until you unlock Full. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. Full is A$99 once. Sample data lets you try every feature first and is replaced when you start setup for real. People who already paid, and accounts created before the 7 day trial, keep what they had. Pay once. There is no subscription."
       ],
       [
         "Installing on Android",
@@ -11151,7 +11151,7 @@ const MANUAL = [
     "q": [
       [
         "What the overdue invoice payment tracker costs",
-        "Overdue payment reminders are part of Full (A$129 once). On the free version, Money, then Overdue invoice payment tracker, shows a lock and how to unlock them. With Full, the page opens on the invoices that need action and shows whether reminders are On or Off. SMS alerts are not included."
+        "Overdue payment reminders are part of Full (A$99 once). On the free version, Money, then Overdue invoice payment tracker, shows a lock and how to unlock them. With Full, the page opens on the invoices that need action and shows whether reminders are On or Off. SMS alerts are not included."
       ],
       [
         "How you are alerted",
@@ -11321,7 +11321,7 @@ const MANUAL = [
       ],
       [
         "Your licence: plans, upgrades and restoring",
-        "Full is A$129 once. It includes unlimited participants, plan managers and invoices, two devices, overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. People who already paid keep full access. There is no subscription. Settings, then Licence and devices, shows your plan. On a new device, tap Already have a licence on another device? and enter your checkout email, so you are never asked to pay twice. Your records are never part of the licence: they stay on your device."
+        "Full is A$99 once. It includes unlimited participants, plan managers and invoices, two devices, overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes. People who already paid keep full access. There is no subscription. Settings, then Licence and devices, shows your plan. On a new device, tap Already have a licence on another device? and enter your checkout email, so you are never asked to pay twice. Your records are never part of the licence: they stay on your device."
       ],
       [
         "Where things are in Settings",

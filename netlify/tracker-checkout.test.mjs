@@ -1,4 +1,4 @@
-// Tracker pricing: A$29 tracker (legacy add-on), Full A$129 (old Premium set), SMS.
+// Tracker pricing: A$29 tracker (legacy add-on), Full A$99 (old Premium set), SMS.
 // Retired SKUs are refused. Mocked Supabase/Stripe, no network.
 // Run from the repo root: node netlify/tracker-checkout.test.mjs
 import assert from "node:assert";
@@ -6,7 +6,7 @@ Object.assign(process.env, {
   LICENCE_SECRET: "s".repeat(40), SUPABASE_URL: "https://supa.test", SUPABASE_SERVICE_KEY: "k",
   STRIPE_SECRET_KEY: "sk_test_x", SITE_URL: "https://sf.test",
   STRIPE_PRICE_TRACKER: "p_tracker",
-  STRIPE_PRICE_TRACKER_FULL: "p_full",
+  STRIPE_PRICE_99: "p_full",
   STRIPE_PRICE_TRACKER_SMS: "p_sms",
 });
 let rows = [], calls = [];
@@ -35,9 +35,9 @@ const buy = async (product) => {
   };
 };
 const prices = Object.fromEntries(T.trackerOffer().map((o) => [o.id, o.priceAud]));
-assert.deepEqual(prices, { tracker: 29, tracker_full: 129, tracker_sms: 4.99 });
+assert.deepEqual(prices, { tracker: 29, tracker_full: 99, tracker_sms: 4.99 });
 const full = T.trackerOffer().find((o) => o.id === "tracker_full");
-assert.equal(full.priceAud, 129);
+assert.equal(full.priceAud, 99);
 assert.deepEqual(Object.keys(full).filter((k) => /list|saving|window|coupon|timezone/i.test(k)), []);
 assert.deepEqual(full.items, [
   "Everything in Basic (invoices, shifts, notes, kilometres, expenses and tax)",
@@ -56,6 +56,7 @@ as("tracker_full"); const f = await T.trackerUnlock("u1"); assert.equal(f.device
 // checkout: client cannot pick the amount
 as(); assert.deepEqual(await buy("tracker"), { status: 200, price: "p_tracker", unitAmount: null, discounts: false, mode: "payment" });
 as(); assert.deepEqual(await buy("tracker_full"), { status: 200, price: "p_full", unitAmount: null, discounts: false, mode: "payment" });
+as(); delete process.env.STRIPE_PRICE_99; assert.deepEqual(await buy("tracker_full"), { status: 200, price: null, unitAmount: "9900", discounts: false, mode: "payment" }); process.env.STRIPE_PRICE_99 = "p_full";
 as(); assert.equal((await buy("tracker_base")).status, 410);
 as(); assert.equal((await buy("tracker_two")).status, 410);
 as(); assert.equal((await buy("tracker_addon")).status, 410);
@@ -64,11 +65,11 @@ as("tracker"); assert.equal((await buy("tracker_full")).status, 409);
 as("tracker_base"); assert.equal((await buy("tracker_addon")).status, 410);
 as("tracker"); assert.deepEqual(await buy("tracker_sms"), { status: 200, price: "p_sms", unitAmount: null, discounts: false, mode: "subscription" });
 as(); assert.equal((await buy("tracker_sms")).status, 409);
-// Live key with no A$129 Price: refuse.
+// Live key with no A$99 Price: checkout uses the inline A$99 price, never the old A$129 Price.
 process.env.STRIPE_SECRET_KEY = "sk_live_x";
-delete process.env.STRIPE_PRICE_TRACKER_FULL;
-as(); assert.equal((await buy("tracker_full")).status, 503);
+delete process.env.STRIPE_PRICE_99;
+as(); assert.equal((await buy("tracker_full")).unitAmount, "9900");
 process.env.STRIPE_SECRET_KEY = "sk_test_x";
-process.env.STRIPE_PRICE_TRACKER_FULL = "p_full";
+process.env.STRIPE_PRICE_99 = "p_full";
 as(); assert.equal((await buy("tracker_full")).price, "p_full");
-console.log("tracker checkout/entitlement tests pass (A$29 tracker, Full A$129, SMS A$4.99)");
+console.log("tracker checkout/entitlement tests pass (A$29 tracker, Full A$99, SMS A$4.99)");

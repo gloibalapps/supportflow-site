@@ -43,7 +43,7 @@ async function config(req) {
     staleDays: 21,
     leaseDays: 7,
     plans: [
-      { id: "full", plan: 2, name: "Full", priceAud: 129 },
+      { id: "full", plan: 2, name: "Full", priceAud: 99 },
     ],
     upgradeAud: PRODUCTS.upgrade.amount,
   });

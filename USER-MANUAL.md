@@ -579,12 +579,12 @@ The overdue invoice payment tracker lives at **Money → Overdue invoice payment
 
 **What you see depends on your licence.**
 
-- **Free version:** a short note that overdue payment reminders are part of Full, with a button labelled **Unlock everything for A$129**.
+- **Free version:** a short note that overdue payment reminders are part of Full, with a button labelled **Unlock everything for A$99**.
 - **Full** (including people who already paid for Basic or Premium): the overdue invoice payment tracker page itself. It opens on the invoices that need action (it opens on **All** if nothing does). A panel shows whether reminders are **On** or **Off**, with a **Set up** button to change that. If there are no unpaid invoices it says so rather than showing an empty page. The **Patterns**, **Report** and **Settings** tabs each start with a short line saying what they're for.
 
 ### Pricing
 
-- **Full, A$129 once:** Overdue payment reminders and two devices are included. No subscription.
+- **Full, A$99 once:** Overdue payment reminders and two devices are included. No subscription.
 
 ### How you're alerted
 
@@ -1057,7 +1057,7 @@ The pricing cards on the SupportFlow home page (supportflow.work, **Plans**)
 show the free trial and Full. There is no subscription.
 
 - **Free trial, A$0:** every feature for 7 days. After that SupportFlow is read-only until you unlock Full.
-- **Full, A$129:** Unlimited
+- **Full, A$99:** Unlimited
   participants, plan managers and invoices, two devices, overdue payment reminders,
   encrypted backups, tax and expense reports, and NDIS compliance notes, paid once.
 
@@ -1066,7 +1066,7 @@ Your current plan and how many devices it covers are shown in the app under
 
 ### Buying Full
 
-The button is labelled **Unlock everything for A$129**. It opens checkout for
+The button is labelled **Unlock everything for A$99**. It opens checkout for
 Full. If this device isn't signed in yet, sign in with Google first so the
 licence stays on that account. Stripe Checkout takes the payment. When payment
 finishes you come back to the app.

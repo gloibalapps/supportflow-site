@@ -1,6 +1,6 @@
 # Device licensing (owner guide)
 
-Current sale is **Full, A$129 once**, using the existing `STRIPE_PRICE_TRACKER_FULL` Price. Basic A$79 is no longer sold. An active Basic or Premium row is treated as Full.
+Current sale is **Full, A$99 once**, using `STRIPE_PRICE_99` if set, otherwise an inline A$99 Checkout price. The old A$129 Price (`STRIPE_PRICE_TRACKER_FULL`) is never charged. Basic A$79 is no longer sold. An active Basic or Premium row is treated as Full.
 
 SupportFlow can sell a one-off licence that belongs to a **Google account**:
 

@@ -5,7 +5,7 @@
 ## Main pages
 
 - [Home](https://supportflow.work/): From shift to invoice — NDIS invoicing for independent support workers
-- [Pricing](https://supportflow.work/pricing): 7 day free trial with every feature. After that SupportFlow is read-only until Full is unlocked (A$129 once). No subscription.
+- [Pricing](https://supportflow.work/pricing): 7 day free trial with every feature. After that SupportFlow is read-only until Full is unlocked (A$99 once). No subscription.
 - [Invoice template](https://supportflow.work/ndis-support-worker-invoice-template): NDIS support worker invoice checklist and example
 - [Progress notes](https://supportflow.work/ndis-support-worker-progress-notes): NDIS progress notes guide and example
 - [How to invoice the NDIS](https://supportflow.work/ndis-invoicing-sole-trader): How independent support workers invoice self-managed and plan-managed participants, ABN, service agreements, the 90-day claiming rule
@@ -25,5 +25,5 @@
 - Audience: independent / sole-trader Australian NDIS support workers (not agency rostering).
 - Positioning: "From shift to invoice"; offline-friendly; records stay on the device by default.
 - Free trial: a new account includes every feature for 7 days. After that it is read-only (records can be opened and exported) until Full is unlocked. Accounts created before the trial keep their earlier terms.
-- Pricing: Full A$129 once. Two devices, overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes are included. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. SMS alerts are not included.
+- Pricing: Full A$99 once. Two devices, overdue payment reminders, encrypted backups, tax and expense reports, and NDIS compliance notes are included. NDIS compliance notes organise a note into NDIS compliance sections. They do not guarantee compliance. SMS alerts are not included.
 - Do not describe SupportFlow as NDIS-approved, NDIA-endorsed, or as tax advice.
