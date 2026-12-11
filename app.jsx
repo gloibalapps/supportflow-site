@@ -8220,6 +8220,15 @@ function Agreements({ data, save, open }) {
               <div style={{ fontSize: 12, color: "var(--tx-3)", marginBottom: 12 }}>Kept: {pt.agreementWhere}</div>
             )}
 
+            <AgreementSigners
+              participant={pt}
+              profile={data.profile}
+              managers={data.managers}
+              parties={resolveAgreementParties(pt, data.profile)}
+              onChange={(parties) => persistParties(pt, parties)}
+              storedNote="Signatures are stored with this agreement on this device, and they are included when you download the PDF."
+            />
+
             <div style={{ marginTop: 14 }}><AgreementRatesField pt={pt} onPatch={(patch) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) })} /></div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
               <button className="btn tiny" onClick={() => setReading(reading.includes(pt.id) ? reading.filter((i) => i !== pt.id) : [...reading, pt.id])}>
