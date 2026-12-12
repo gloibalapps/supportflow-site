@@ -553,17 +553,21 @@ async function askModel(prompt, opts) {
 // Verified against the NDIS Pricing Schedule 2026-27 (v1.2, 22 July 2026),
 // Schedule 1 — Disability Support Workers. National column; updated for the 1 December 2026 schedule (four household items).
 // https://www.ndis.gov.au/providers/pricing-arrangements
-const APP_VERSION = "25";
+const APP_VERSION = "26";
 // Shown once to existing users the first time they open a new version.
 // Newest first. Add an entry and bump APP_VERSION for each release worth telling people about.
 const APP_UPDATES = [
+  { v: "26", date: "12 Dec 2026", items: [
+    "Backups to Google Drive work again, including large backups with signatures. If one fails, the message says why.",
+    "Self-managed participants: add who pays the invoices, such as a family member. No ABN needed, and invoices go to them.",
+    "Shifts: the calendar is at the top. Tap a day to see only that day's shifts and fill in the activities.",
+    "Service agreements: hours per week adds up from the days and times, a green Saved tick shows your changes are kept, and Invoice every (weeks) is gone.",
+  ] },
   { v: "25", date: "12 Dec 2026", items: [
     "Shifts: the calendar is back at the top. Tap a day to see only that day's shifts and fill in the activities for each.",
     "Each shift now has an Activities box, shown next to the client's name.",
     "When adding shifts from a service agreement, you can type activities for each date.",
     "Service agreement details: the NDIS plan dates now come before the agreement dates, hours per week is worked out from the times, and the location box is gone.",
-    "Google Drive backup: signs you back in to Google when needed, finds the backup folder again if it was moved, and says exactly what went wrong if a backup fails.",
-    "Self-managed participants: add who pays the invoices (for example a family member). No ABN needed, and invoices go to them.",
     "Participant records now hold just the participant's details. Everything about the service agreement is on the Service agreements screen.",
   ] },
   { v: "23", date: "12 Dec 2026", items: [
