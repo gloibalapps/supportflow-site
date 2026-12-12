@@ -637,6 +637,7 @@ const APP_VERSION = "23";
 // Newest first. Add an entry and bump APP_VERSION for each release worth telling people about.
 const APP_UPDATES = [
   { v: "23", date: "12 Dec 2026", items: [
+    "Shifts: add what you're doing (fishing, cooking class, shopping) and it shows in your shift list, like a calendar.",
     "NDIS numbers no longer need to start with 43. Any 9-digit number is accepted.",
     "Service agreements: tick the days you work and set a start and finish time for each day.",
     "Shifts: a new Shifts from service agreements card adds the agreed days as scheduled shifts. Untick any you don't want.",
@@ -9631,8 +9632,8 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
             <input type="checkbox" checked={!!f.publicHoliday} onChange={(e) => setF({ ...f, publicHoliday: e.target.checked })} />
             <span>Public holiday where the support was delivered</span>
           </label>
-          <label className="f" style={{ marginBottom: 0 }}><span>Notes (optional)</span>
-            <input value={f.notes || ""} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder="Anything worth remembering about the shift" />
+          <label className="f" style={{ marginBottom: 0 }}><span>What you're doing (optional)</span>
+            <input value={f.notes || ""} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder="e.g. fishing, cooking class, shopping, appointment" />
           </label>
         </div>
 
@@ -9770,6 +9771,7 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
                     <div style={{ fontSize: 11.5, color: "var(--tx-3)", marginTop: 2 }}>
                       {x.start}–{x.end}{until ? ` · ${until}` : ""}
                     </div>
+                    {x.notes ? <div style={{ fontSize: 12, color: "var(--tx-2)", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.notes}</div> : null}
                   </div>
                 </div>
               );
@@ -9800,7 +9802,7 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
               <div className="row" key={x.id}>
                 <span className="dot" style={{ background: confirm ? "var(--warn)" : statusColour(st) }} />
                 <div style={{ flex: 1, minWidth: 0, cursor: "pointer" }} onClick={() => setF({ ...x })}>
-                  <div style={{ fontSize: 13.5, fontWeight: 500 }}>{nameOf(x.participantId)}</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 500 }}>{nameOf(x.participantId)}{x.notes ? <span style={{ fontWeight: 400, color: "var(--tx-2)" }}> · {x.notes}</span> : null}</div>
                   <div style={{ fontSize: 11, color: "var(--tx-3)", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {fmtDate(x.date)} · {x.start}–{x.end}
                     {st === "cancelled" ? <span style={{ color: "var(--warn)" }}> · cancelled</span>
@@ -9839,7 +9841,7 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
                   : billed ? (isFullyPaid(billed) ? "var(--good)" : overdue ? "var(--warn)" : "var(--brass)")
                   : isBillable(x) ? "var(--brass)" : statusColour(st) }} />
                 <div style={{ flex: 1, minWidth: 0, cursor: "pointer" }} onClick={() => setF({ ...x })}>
-                  <div style={{ fontSize: 13.5, fontWeight: 500 }}>{nameOf(x.participantId)}</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 500 }}>{nameOf(x.participantId)}{x.notes ? <span style={{ fontWeight: 400, color: "var(--tx-2)" }}> · {x.notes}</span> : null}</div>
                   <div style={{ fontSize: 11, color: "var(--tx-3)", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {fmtDate(x.date)} · {x.start}–{x.end}
                     {st === "cancelled" ? <span style={{ color: "var(--warn)" }}> · cancelled</span>
@@ -11369,7 +11371,7 @@ const MANUAL = [
     "q": [
       [
         "Adding a shift",
-        "Work → Shifts gives you a month calendar. Tap Add a shift and enter the participant, date, start and finish. That is all, the app works out which support item applies and shows you why before you save. Use it for work you have done and for work coming up."
+        "Work → Shifts gives you a month calendar. Tap Add a shift and enter the participant, date, start and finish. Add what you are doing in What you're doing, such as fishing, a cooking class or shopping, and it shows under the shift in your list. That is all, the app works out which support item applies and shows you why before you save. Use it for work you have done and for work coming up."
       ],
       [
         "Your shifts, at a glance",
