@@ -632,12 +632,17 @@ async function askModel(prompt, opts) {
 // Verified against the NDIS Pricing Schedule 2026-27 (v1.2, 22 July 2026),
 // Schedule 1 — Disability Support Workers. National column; updated for the 1 December 2026 schedule (four household items).
 // https://www.ndis.gov.au/providers/pricing-arrangements
-const APP_VERSION = "23";
+const APP_VERSION = "24";
 // Shown once to existing users the first time they open a new version.
 // Newest first. Add an entry and bump APP_VERSION for each release worth telling people about.
 const APP_UPDATES = [
-  { v: "23", date: "12 Dec 2026", items: [
+  { v: "24", date: "12 Dec 2026", items: [
     "Shifts: a Coming up view shows the next week or two day by day. Type the activities for each shift ahead of time, such as pool, movies or a cooking class.",
+    "Each shift now has an Activities box, shown next to the client's name.",
+    "When adding shifts from a service agreement, you can type activities for each date.",
+    "Service agreement details: the NDIS plan dates now come before the agreement dates.",
+  ] },
+  { v: "23", date: "12 Dec 2026", items: [
     "NDIS numbers no longer need to start with 43. Any 9-digit number is accepted.",
     "Service agreements: tick the days you work and set a start and finish time for each day.",
     "Shifts: a new Shifts from service agreements card adds the agreed days as scheduled shifts. Untick any you don't want.",
