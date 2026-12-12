@@ -1,6 +1,6 @@
 /* SupportFlow™ — service worker
    Bump CACHE when you deploy, or testers will keep the old build. */
-const CACHE = 'supportflow-v96-hours-calc';
+const CACHE = 'supportflow-v97-no-invoice-every';
 
 // Everything needed to open the app with no network at all.
 const CORE = [
