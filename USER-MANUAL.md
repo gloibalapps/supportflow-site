@@ -241,7 +241,7 @@ There is no break field. Enter the start and finish of the support. SupportFlow 
 
 
 
-**Work → Shifts.** A month calendar. Each shift has a **What you're doing** box (for example fishing, cooking class or shopping), shown under the shift in your list. The **Coming up** card at the top lists the next week (or 2 weeks) day by day, with an activity box under each shift so you can plan pool, movies or a cooking class ahead of time. If a service agreement has agreed days and times, the **Shifts from service agreements** card at the top adds them for you, see [Turning agreed days into shifts](#turning-agreed-days-into-shifts). Use it for work you've done *and* work
+**Work → Shifts.** A month calendar. Each shift has a **Activity for the day** box (for example fishing, cooking class or shopping), shown under the shift in your list. The **Coming up** card at the top lists the next week (or 2 weeks) day by day, with an Activity for the day box under each shift so you can plan pool, movies or a cooking class ahead of time. If a service agreement has agreed days and times, the **Shifts from service agreements** card at the top adds them for you, see [Turning agreed days into shifts](#turning-agreed-days-into-shifts). Use it for work you've done *and* work
 coming up.
 
 Tap **Add a shift**: participant, date, start, finish. The app works out which

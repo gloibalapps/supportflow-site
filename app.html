@@ -9394,7 +9394,7 @@ function UpcomingPlanner({ data, save, nameOf, onOpen }) {
                 <button className="linkish" onClick={() => onOpen(x)} style={{ textAlign: "left", background: "none", border: 0, padding: 0, cursor: "pointer", color: "var(--tx)", fontSize: 13.5 }}>
                   <b style={{ fontWeight: 600 }}>{nameOf(x.participantId)}</b> <span style={{ color: "var(--tx-3)", fontSize: 12 }}>{fmtClock(x.start)} to {fmtClock(x.end)}</span>
                 </button>
-                <input key={x.id + (x.notes || "")} defaultValue={x.notes || ""} placeholder="Activity, e.g. pool, movies, cooking class" aria-label={"Activity for " + nameOf(x.participantId) + " on " + fmtDate(d)}
+                <input key={x.id + (x.notes || "")} defaultValue={x.notes || ""} placeholder="Activity for the day, e.g. pool, movies, cooking class" aria-label={"Activity for " + nameOf(x.participantId) + " on " + fmtDate(d)}
                   style={{ fontSize: 13 }} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (x.notes || "")) setNote(x.id, v); }}
                   onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
               </div>
@@ -9471,7 +9471,7 @@ function AgreementShiftPlanner({ data, save, canCreate, onBlocked, conflict, nam
               {r.clash && <span style={{ fontSize: 11, color: "var(--warn)" }}>Overlaps a shift</span>}
             </label>
             {!r.exists && !r.clash && !off[r.key] && (
-              <input value={acts[r.key] || ""} onChange={(e) => setActs({ ...acts, [r.key]: e.target.value })} placeholder="Activity (optional), e.g. pool, movies"
+              <input value={acts[r.key] || ""} onChange={(e) => setActs({ ...acts, [r.key]: e.target.value })} placeholder="Activity for the day (optional), e.g. pool, movies"
                 aria-label={"Activity on " + fmtDate(r.cand.date)} style={{ fontSize: 12.5, margin: "0 0 8px 26px", width: "calc(100% - 26px)" }} />
             )}</React.Fragment>
           ))}
@@ -9683,7 +9683,7 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
             <input type="checkbox" checked={!!f.publicHoliday} onChange={(e) => setF({ ...f, publicHoliday: e.target.checked })} />
             <span>Public holiday where the support was delivered</span>
           </label>
-          <label className="f" style={{ marginBottom: 0 }}><span>What you're doing (optional)</span>
+          <label className="f" style={{ marginBottom: 0 }}><span>Activity for the day (optional)</span>
             <input value={f.notes || ""} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder="e.g. fishing, cooking class, shopping, appointment" />
           </label>
         </div>
@@ -11423,7 +11423,7 @@ const MANUAL = [
     "q": [
       [
         "Adding a shift",
-        "Work → Shifts gives you a month calendar. Tap Add a shift and enter the participant, date, start and finish. Add what you are doing in What you're doing, such as fishing, a cooking class or shopping, and it shows under the shift in your list. The Coming up card at the top of Shifts lists the next week or two day by day, so you can type each shift's activity ahead of time. That is all, the app works out which support item applies and shows you why before you save. Use it for work you have done and for work coming up."
+        "Work → Shifts gives you a month calendar. Tap Add a shift and enter the participant, date, start and finish. Add the Activity for the day, such as fishing, a cooking class or shopping, and it shows under the shift in your list. The Coming up card at the top of Shifts lists the next week or two day by day, so you can type each shift's activity ahead of time. That is all, the app works out which support item applies and shows you why before you save. Use it for work you have done and for work coming up."
       ],
       [
         "Your shifts, at a glance",
