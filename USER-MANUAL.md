@@ -241,7 +241,7 @@ There is no break field. Enter the start and finish of the support. SupportFlow 
 
 
 
-**Work → Shifts.** A month calendar. Each shift has a **Activity for the day** box (for example fishing, cooking class or shopping), shown under the shift in your list. The **Coming up** card at the top lists the next week (or 2 weeks) day by day, with an Activity for the day box under each shift so you can plan pool, movies or a cooking class ahead of time. If a service agreement has agreed days and times, the **Shifts from service agreements** card at the top adds them for you, see [Turning agreed days into shifts](#turning-agreed-days-into-shifts). Use it for work you've done *and* work
+**Work → Shifts.** A month calendar. Each shift has a **Activities** box (for example fishing, cooking class or shopping), shown under the shift in your list. The **Coming up** card at the top lists the next week (or 2 weeks) day by day, with an **Activities** box under each shift so you can plan pool, movies or a cooking class ahead of time. If a service agreement has agreed days and times, the **Shifts from service agreements** card at the top adds them for you, see [Turning agreed days into shifts](#turning-agreed-days-into-shifts). Use it for work you've done *and* work
 coming up.
 
 Tap **Add a shift**: participant, date, start, finish. The app works out which
@@ -880,7 +880,7 @@ For **Days**, tick each day you work with this person (Mon to Sun). A start and 
 
 ### Turning agreed days into shifts
 
-Once an agreement has days and times, **Work → Shifts** shows a **Shifts from service agreements** card. **Choose shifts** lists every agreed date for the next 1, 2 or 4 weeks, all ticked. Untick any you don't want, type an activity under any date if you like, and press **Add**. Dates already added show "Added", dates that overlap an existing shift can't be ticked, and nothing is listed outside the agreement's start and end dates. The shifts are added as Scheduled.
+Once an agreement has days and times, **Work → Shifts** shows a **Shifts from service agreements** card. **Choose shifts** lists every agreed date for the next 1, 2 or 4 weeks, all ticked. Untick any you don't want, type activities under any date if you like, and press **Add**. Dates already added show "Added", dates that overlap an existing shift can't be ticked, and nothing is listed outside the agreement's start and end dates. The shifts are added as Scheduled.
 
 **Mark as signed** records it without leaving the screen, and fills today's date
 if you haven't set one.
