@@ -8176,8 +8176,9 @@ function AgreementDayTimes({ pt, onPatch }) {
     const next = { ...times, [d]: { ...(times[d] || {}), [k]: v } };
     onPatch(dayTimesPatch(pt, pt.agreementDays, next));
   };
+  const source = picked.find((d) => (times[d] || {}).start || (times[d] || {}).end);
   const copyFirst = () => {
-    const first = times[picked[0]] || {};
+    const first = times[source] || {};
     const next = { ...times };
     picked.forEach((d) => { next[d] = { ...first }; });
     onPatch(dayTimesPatch(pt, pt.agreementDays, next));
@@ -8192,7 +8193,7 @@ function AgreementDayTimes({ pt, onPatch }) {
           <input type="time" style={{ minWidth: 0, width: "100%" }} aria-label={d + " finish"} value={(times[d] || {}).end || ""} onChange={(e) => set(d, "end", e.target.value)} />
         </div>
       ))}
-      {picked.length > 1 && <button className="btn ghost tiny" onClick={copyFirst}>Same times as {picked[0]} for all</button>}
+      {picked.length > 1 && source && <button className="btn ghost tiny" onClick={copyFirst}>Use {source}'s times for every day</button>}
     </div>
   );
 }
@@ -11524,7 +11525,7 @@ const MANUAL = [
       ],
       [
         "Filling in the agreement details",
-        "Under Agreement details, enter the agreement and NDIS plan start and end dates, what each visit includes, where supports are delivered, hours per week and how often you invoice. For Days, tick each day you work with this person, Mon to Sun. A start and finish time then appears under each ticked day; Same times as the first day for all copies one day's times to the rest. The agreement lists each day with its times, for example Monday 9am to 1pm. Anything you leave empty stays a blank line to write on."
+        "Under Agreement details, enter the agreement and NDIS plan start and end dates, what each visit includes, where supports are delivered, hours per week and how often you invoice. For Days, tick each day you work with this person, Mon to Sun. A start and finish time then appears under each ticked day; Once one day has times, Use that day's times for every day copies them to the rest. The agreement lists each day with its times, for example Monday 9am to 1pm. Anything you leave empty stays a blank line to write on."
       ],
       [
         "Rates for other days and times",

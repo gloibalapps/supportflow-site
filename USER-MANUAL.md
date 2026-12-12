@@ -876,7 +876,7 @@ Tick **Include the Saturday, Sunday, after 8pm and public holiday rates in the a
 
 Under **Agreement details**, enter the agreement and NDIS plan start and end dates, what each visit includes, where supports are delivered, hours per week and how often you invoice.
 
-For **Days**, tick each day you work with this person (Mon to Sun). A start and finish time then appears under each ticked day. **Same times as Monday for all** (or whichever day is first) copies one day's times to the rest. The agreement lists each day with its times, for example "Monday 9am to 1pm; Thursday 9am to 1pm". Anything left empty stays a blank line to write on.
+For **Days**, tick each day you work with this person (Mon to Sun). A start and finish time then appears under each ticked day. Once one day has times, **Use (that day)'s times for every day** copies them to the other ticked days. The agreement lists each day with its times, for example "Monday 9am to 1pm; Thursday 9am to 1pm". Anything left empty stays a blank line to write on.
 
 ### Turning agreed days into shifts
 
