@@ -6,9 +6,9 @@ SupportFlow can sell a one-off licence that belongs to a **Google account**:
 
 | Plan | Price (AUD, once) | Devices signed in at the same time |
 |---|---|---|
-| Basic (one device) | A$79 | 1 |
+| Full (current) | A$99 | 2, and includes the overdue invoice payment tracker |
+| Basic (no longer sold) | A$79 | 1 |
 | Second device add-on | A$29 | 2 |
-| Premium | A$129 | 2, and includes the overdue invoice payment tracker |
 
 Basic checkout still uses `STRIPE_PRICE_79` (the old name `STRIPE_PRICE_49` still works as a fallback).
 

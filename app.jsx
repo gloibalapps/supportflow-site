@@ -9980,7 +9980,7 @@ function Trips({ data, save, m, fy, canCreate, onBlocked, prefill, onSaved }) {
           <span>Billable, offer it when I next invoice them</span>
         </label>
         {f.billable && (
-          <label className="f"><span>Travel time, minutes, optional</span>
+          <label className="f" style={{ marginTop: 14 }}><span>Travel time, minutes, optional</span>
             <input type="number" value={f.travelMins || ""} onChange={(e) => setF({ ...f, travelMins: e.target.value })} placeholder="e.g. 25" />
             <em style={{ fontSize: 11.5, fontStyle: "normal", color: "var(--tx-3)", marginTop: 5, display: "block" }}>
               Separate from kilometres, claimed at the support rate, capped by the participant's area.

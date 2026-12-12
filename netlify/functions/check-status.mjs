@@ -8,7 +8,7 @@
 //
 // Responses:
 //   { status: "ok", lifetime: true, full: true }     paid lifetime / Full balance
-//   { status: "ok", freeTier: true, expired: false } free forever
+//   { status: "ok", freeTier: true, expired: false } trial or free tier
 //   { status: "none", freeTier: true }
 //   { status: "unconfigured" | "error", freeTier: true }
 
