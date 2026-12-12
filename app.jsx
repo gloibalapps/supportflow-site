@@ -544,7 +544,42 @@ async function askModel(prompt, opts) {
 // Verified against the NDIS Pricing Schedule 2026-27 (v1.2, 22 July 2026),
 // Schedule 1 — Disability Support Workers. National column; updated for the 1 December 2026 schedule (four household items).
 // https://www.ndis.gov.au/providers/pricing-arrangements
-const APP_VERSION = "22";
+const APP_VERSION = "23";
+// Shown once to existing users the first time they open a new version.
+// Newest first. Add an entry and bump APP_VERSION for each release worth telling people about.
+const APP_UPDATES = [
+  { v: "23", date: "12 Dec 2026", items: [
+    "Service agreements: tick the days you work and set a start and finish time for each day.",
+    "Shifts: a new Shifts from service agreements card adds the agreed days as scheduled shifts. Untick any you don't want.",
+    "Service agreements now read in full on screen, with more specific clauses and fill-in details.",
+    "Saturday, Sunday, after 8pm and public holiday rates: tick Standard or enter a lower rate.",
+    "Cancel and Save buttons are now at the bottom of long forms too.",
+    "The NDIS price limits from 1 December 2026 are included.",
+  ] },
+];
+const SEEN_VERSION_KEY = "sf:seenVersion";
+function WhatsNew({ fromVersion, theme, onClose }) {
+  const list = APP_UPDATES.filter((u) => Number(u.v) > Number(fromVersion || 0));
+  const shown = list.length ? list : APP_UPDATES.slice(0, 1);
+  return <div role="dialog" aria-modal="true" aria-label="SupportFlow has been updated" style={{ position: "fixed", inset: 0, zIndex: 88, background: "rgba(10,11,8,.72)", display: "grid", placeItems: "center", padding: 16 }}>
+    <div className="sl" data-theme={theme || "dark"} style={{ maxWidth: 440, width: "100%", maxHeight: "90vh", overflow: "auto", background: "transparent", borderRadius: 14, minHeight: 0, alignSelf: "center" }}>
+      <div className="panel">
+        <div className="eyebrow" style={{ marginBottom: 4 }}>Version {APP_VERSION}</div>
+        <div className="disp" style={{ fontSize: 21, marginBottom: 8 }}>SupportFlow has been updated</div>
+        <div style={{ fontSize: 13, color: "var(--tx-2)", lineHeight: 1.6, marginBottom: 10 }}>Your records are unchanged. Here's what's new:</div>
+        {shown.map((u) => (
+          <div key={u.v} style={{ marginBottom: 10 }}>
+            {shown.length > 1 && <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Version {u.v} · {u.date}</div>}
+            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "var(--tx-2)", lineHeight: 1.6 }}>
+              {u.items.map((t, i) => <li key={i} style={{ marginBottom: 4 }}>{t}</li>)}
+            </ul>
+          </div>
+        ))}
+        <button className="btn" style={{ width: "100%", marginTop: 6 }} onClick={onClose}>Got it</button>
+      </div>
+    </div>
+  </div>;
+}
 
 /* ---------------- device licensing ----------------
    One-off licences owned by a Google account. Basic is A$79 for one device.
@@ -4295,6 +4330,16 @@ function App() {
   // Stripe return state — set when app loads with ?checkout=success / ?checkout=cancelled
   const [checkoutResult, setCheckoutResult] = useState(null);
   const [checkoutToastOpen, setCheckoutToastOpen] = useState(false);
+  const [whatsNewFrom, setWhatsNewFrom] = useState(null);   // previous version string, when an update notice is due
+  const [updateReady, setUpdateReady] = useState(false);    // a new version arrived while the app was open
+  useEffect(() => {
+    const sw = navigator.serviceWorker; if (!sw) return;
+    const had = !!sw.controller;
+    const on = () => { if (had) setUpdateReady(true); };
+    sw.addEventListener("controllerchange", on);
+    return () => sw.removeEventListener("controllerchange", on);
+  }, []);
+  const closeWhatsNew = () => { try { localStorage.setItem(SEEN_VERSION_KEY, APP_VERSION); } catch (e) { } setWhatsNewFrom(null); };
 
   useEffect(() => {
     const onCredits = (e) => {
@@ -4517,6 +4562,11 @@ function App() {
           }
           setData(d);
           if (!d.onboarded) setTab(d.profile.welcomed ? "setup" : "welcome");
+          try {
+            const seen = localStorage.getItem(SEEN_VERSION_KEY);
+            if (d.onboarded && !d._demo && seen !== APP_VERSION) setWhatsNewFrom(seen || "0");
+            else if (!seen) localStorage.setItem(SEEN_VERSION_KEY, APP_VERSION);
+          } catch (e) { }
         } else {
           setTab("welcome"); // nothing stored at all, brand new
         }
@@ -4913,6 +4963,15 @@ function App() {
         <span className="ti">{licence.notice.type === "cancelled" ? "\u2715" : "\u2713"}</span>
         <span className="tm">{licence.notice.text}</span>
         <button className="tc" onClick={licence.dismissNotice} aria-label="Dismiss">{"\u00d7"}</button>
+      </div>
+    )}
+    {whatsNewFrom !== null && <WhatsNew fromVersion={whatsNewFrom} theme={theme} onClose={closeWhatsNew} />}
+    {updateReady && (
+      <div className="checkout-toast" data-type="success" role="status" aria-live="polite">
+        <span className="ti">{"\u2191"}</span>
+        <span className="tm">A new version of SupportFlow is ready. Refresh to get it.</span>
+        <button className="btn tiny" style={{ marginLeft: 8 }} onClick={() => window.location.reload()}>Refresh</button>
+        <button className="tc" onClick={() => setUpdateReady(false)} aria-label="Dismiss">{"\u00d7"}</button>
       </div>
     )}
     {checkoutToastOpen && checkoutResult && (
