@@ -1,6 +1,6 @@
 /* SupportFlow™ — service worker
    Bump CACHE when you deploy, or testers will keep the old build. */
-const CACHE = 'supportflow-v101-payer';
+const CACHE = 'supportflow-v102-drive-backup';
 
 // Everything needed to open the app with no network at all.
 const CORE = [

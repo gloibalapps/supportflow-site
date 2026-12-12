@@ -641,6 +641,7 @@ const APP_UPDATES = [
     "Each shift now has an Activities box, shown next to the client's name.",
     "When adding shifts from a service agreement, you can type activities for each date.",
     "Service agreement details: the NDIS plan dates now come before the agreement dates, hours per week is worked out from the times, and the location box is gone.",
+    "Google Drive backup: signs you back in to Google when needed, finds the backup folder again if it was moved, and says exactly what went wrong if a backup fails.",
     "Self-managed participants: add who pays the invoices (for example a family member). No ABN needed, and invoices go to them.",
     "Participant records now hold just the participant's details. Everything about the service agreement is on the Service agreements screen.",
   ] },
@@ -12826,11 +12827,20 @@ async function waitForGoogleIdentity() {
   for (let i=0;i<40;i++) { if (window.google?.accounts?.oauth2) return; await new Promise(r=>setTimeout(r,100)); }
   throw new Error("google-identity-unavailable");
 }
+let googleDriveInteractive = false;
+// Warm up so a later tap can open Google's sign-in straight away. Browsers
+// block the sign-in popup unless it opens directly from the tap.
+function prefetchGoogleDrive() { googleClientId().catch(() => {}); }
+function googleDriveTokenExpired() { const a = readGoogleDriveAuth(); return !!a && !(Number(a.expiresAt) > Date.now()); }
 async function requestGoogleDriveToken(prompt="consent") {
-  await waitForGoogleIdentity();
-  const clientId = await googleClientId();
+  if (!(googleClientIdCache && window.google?.accounts?.oauth2)) {
+    await waitForGoogleIdentity();
+    await googleClientId();
+  }
+  const clientId = googleClientIdCache;
   return await new Promise((resolve,reject) => {
     googleTokenClient = google.accounts.oauth2.initTokenClient({ client_id: clientId, scope: GOOGLE_DRIVE_SCOPE,
+      error_callback: (err) => reject(new Error(err?.type || "google-auth-failed")),
       callback: (resp) => {
         if (!resp || resp.error || !resp.access_token) return reject(new Error(resp?.error || "google-auth-failed"));
         const expiresAt = Date.now() + Math.max(60, Number(resp.expires_in || 3600) - 60) * 1000;
@@ -12845,13 +12855,17 @@ async function validGoogleDriveToken(interactive=false) {
   const a = readGoogleDriveAuth();
   if (a?.accessToken && Number(a.expiresAt) > Date.now()) return a.accessToken;
   if (!a && !interactive) throw new Error("google-drive-not-connected");
-  return requestGoogleDriveToken(interactive ? "consent" : "");
+  // Automatic backups can't open Google's sign-in, so they stop here and
+  // the next manual Back up now signs in again.
+  if (!interactive && !googleDriveInteractive) throw new Error("google-auth-expired");
+  return requestGoogleDriveToken(a ? "" : "consent");
 }
 async function driveFetch(url, opts={}) {
   let token = await validGoogleDriveToken(false);
   const run = (t) => fetch(url, { ...opts, headers: { ...(opts.headers||{}), Authorization: `Bearer ${t}` } });
   let r = await run(token);
   if (r.status === 401) { const a=readGoogleDriveAuth(); if(a){a.expiresAt=0;localStorage.setItem(GOOGLE_DRIVE_AUTH_KEY,JSON.stringify(a));} token = await validGoogleDriveToken(false); r = await run(token); }
+  if (r.status === 401) throw new Error("google-auth-expired");
   return r;
 }
 async function ensureSupportFlowDriveFolder() {
@@ -12899,8 +12913,17 @@ async function uploadEncryptedBackupToDrive(encrypted) {
   const boundary = "sf_" + crypto.getRandomValues(new Uint32Array(2)).join("");
   const meta = JSON.stringify({ name:`supportflow-backup-${stamp}.json`, parents:[folderId], description:"Encrypted SupportFlow™ backup" });
   const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${encrypted}\r\n--${boundary}--`;
-  const r = await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,createdTime", { method:"POST", headers:{"Content-Type":`multipart/related; boundary=${boundary}`}, body });
-  if (!r.ok) throw new Error("drive-upload-failed");
+  let r = await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,createdTime", { method:"POST", headers:{"Content-Type":`multipart/related; boundary=${boundary}`}, body });
+  if (r.status === 404 || r.status === 403) {
+    // The saved folder was deleted, or belongs to a different Google account.
+    try { localStorage.removeItem(GOOGLE_DRIVE_FOLDER_KEY); } catch (_) {}
+    const fresh = await ensureSupportFlowDriveFolder();
+    const meta2 = JSON.stringify({ name:`supportflow-backup-${stamp}.json`, parents:[fresh], description:"Encrypted SupportFlow™ backup" });
+    const body2 = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta2}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${encrypted}\r\n--${boundary}--`;
+    r = await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,createdTime", { method:"POST", headers:{"Content-Type":`multipart/related; boundary=${boundary}`}, body: body2 });
+    if (r.ok) { await pruneDriveBackups(fresh); return await r.json(); }
+  }
+  if (!r.ok) throw new Error("drive-upload-failed-" + r.status);
   await pruneDriveBackups(folderId); return await r.json();
 }
 async function pruneDriveBackups(folderId) {
@@ -13171,6 +13194,7 @@ function BackupPanel({ data, save, open, onToggle }) {
     } finally { setDriveFetchingId(null); }
   };
   const backupLockRef = useRef(false);
+  useEffect(() => { if (googleDriveConnected()) prefetchGoogleDrive(); }, []);
   const fileRef = useRef(null);
 
   const total = countRecords(data);
@@ -13187,10 +13211,24 @@ function BackupPanel({ data, save, open, onToggle }) {
     if (!hasBackupMasterKey()) { setMode("setpass"); return; }
     backupLockRef.current = true;
     setBusy(true);
+    googleDriveInteractive = true;
     try {
+      // Sign back in to Google first, straight from the tap, if the hour-long
+      // Google access has run out. Otherwise the browser blocks the popup.
+      if (backupProvider() !== "onedrive" && googleDriveTokenExpired()) await requestGoogleDriveToken("");
       await runSingleGoogleDriveBackup(data);
       stampSaved(cloudBackupLabel()); setBackupFailed(false); setMsg("Encrypted backup saved to " + cloudBackupLabel() + ".");
-    } catch (e) { console.error("Google Drive backup failed", e); setBackupFailed(true); setErr("Backup couldn't be completed. Try again."); } finally { backupLockRef.current = false; setBusy(false); }
+    } catch (e) {
+      console.error("Backup failed", e);
+      const m = String(e?.message || "");
+      setBackupFailed(true);
+      setErr(/popup_failed_to_open/.test(m) ? "Your browser blocked Google's sign-in window. Allow pop-ups for supportflow.work, then tap Back up now again."
+        : /popup_closed|access_denied|google-auth/.test(m) ? "Google needs you to sign in again. Tap Back up now and choose your Google account when asked."
+        : /google-drive-not-connected/.test(m) ? "Google Drive isn't connected on this device. Connect it below, then try again."
+        : !navigator.onLine ? "You're offline. Connect to the internet and tap Back up now again."
+        : /drive-upload-failed-403/.test(m) ? "Google Drive refused the backup. Your Drive may be full, or access was removed. Check your Google storage, or use Change account and try again."
+        : "Backup couldn't be completed. Tap Back up now to try again.");
+    } finally { googleDriveInteractive = false; backupLockRef.current = false; setBusy(false); }
   };
 
   const runBackup = async (via) => {
