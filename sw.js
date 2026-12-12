@@ -1,6 +1,6 @@
 /* SupportFlow™ — service worker
    Bump CACHE when you deploy, or testers will keep the old build. */
-const CACHE = 'supportflow-v95-participants-lean';
+const CACHE = 'supportflow-v96-hours-calc';
 
 // Everything needed to open the app with no network at all.
 const CORE = [
