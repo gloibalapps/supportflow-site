@@ -185,8 +185,7 @@ Email addresses and phone numbers are checked as you type. A phone number must b
  a private client this is a free-text description and your own rate instead
 - **Their area**: sets your travel time cap (30 minutes metro and regional
  centres, 60 regional, none remote)
-- **Service agreement**: tick if signed. You can also do this later, and
- generate the document itself, from **People → Service agreements**, see [Service agreements](#15-service-agreements)
+- **Service agreement**: set up separately on **People → Service agreements**, which fills in the participant's details for you, see [Service agreements](#15-service-agreements)
 
 When all five are done you land on Home. Anything still missing is listed in the checklist on **Money → Tax**.
 
@@ -887,9 +886,8 @@ if you haven't set one.
 
 ### Dates and details
 
-**Dates and details** opens the participant's full record, where you set the
-**date signed**, a **review date**, and **where the signed copy is kept**. Those
-same fields also sit at the bottom of any participant's record in **Participants → Participants**.
+Once an agreement is marked signed, a **Signed copy** section appears on its card, where you set the
+**date signed**, a **review date**, and **where the signed copy is kept**. The participant's own record only holds their details; everything about the agreement lives on the Service agreements screen.
 
 A review falling within 30 days shows brass here and appears by name on the
 checklist on Money → Tax.
@@ -1150,8 +1148,7 @@ invoice first. Deliberate: you can't delete work you've billed.
 **Setup keeps nagging.** The checklist on Money → Tax names exactly what's missing, and
 has a button straight to whatever needs doing.
 
-**Can't find service agreements.** They have their own screen, **People → Service agreements**. The same fields also live at the bottom of each participant's
-record.
+**Can't find service agreements.** They have their own screen, **People → Service agreements**. Participant records only hold the participant's details.
 
 **A private client's invoice shows an NDIS code, not their description.**
 Check "Not an NDIS participant, private client" is actually ticked on their

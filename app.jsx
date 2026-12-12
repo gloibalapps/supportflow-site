@@ -544,15 +544,16 @@ async function askModel(prompt, opts) {
 // Verified against the NDIS Pricing Schedule 2026-27 (v1.2, 22 July 2026),
 // Schedule 1 — Disability Support Workers. National column; updated for the 1 December 2026 schedule (four household items).
 // https://www.ndis.gov.au/providers/pricing-arrangements
-const APP_VERSION = "24";
+const APP_VERSION = "25";
 // Shown once to existing users the first time they open a new version.
 // Newest first. Add an entry and bump APP_VERSION for each release worth telling people about.
 const APP_UPDATES = [
-  { v: "24", date: "12 Dec 2026", items: [
+  { v: "25", date: "12 Dec 2026", items: [
     "Shifts: a Coming up view shows the next week or two day by day. Type the activities for each shift ahead of time, such as pool, movies or a cooking class.",
     "Each shift now has an Activities box, shown next to the client's name.",
     "When adding shifts from a service agreement, you can type activities for each date.",
-    "Service agreement details: the NDIS plan dates now come before the agreement dates.",
+    "Service agreement details: the NDIS plan dates now come before the agreement dates, hours per week is worked out from the times, and the location box is gone.",
+    "Participant records now hold just the participant's details. Everything about the service agreement is on the Service agreements screen.",
   ] },
   { v: "23", date: "12 Dec 2026", items: [
     "NDIS numbers no longer need to start with 43. Any 9-digit number is accepted.",
@@ -7510,13 +7511,8 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
                         onChange={(e) => setPf({ ...pf, defaultRate: e.target.value })} />
                     </label>
                   )}
-                  {pf.defaultCode && <AgreementRatesField pt={pf} onPatch={(patch) => setPf({ ...pf, ...patch })} />}
                 </>
               )}
-              <label className="check" style={{ marginBottom: 14 }}>
-                <input type="checkbox" checked={!!pf.agreement} onChange={(e) => setPf({ ...pf, agreement: e.target.checked, agreementSignedSource: e.target.checked ? "explicit" : "" })} />
-                <span>Written service agreement in place</span>
-              </label>
               <div className="two" style={{ marginBottom: 0 }}>
                 <label className="f req" style={{ marginBottom: 0 }}>
                   <span style={{ color: isValidEmail(pf.email) ? undefined : "var(--req)" }}>Their email, required</span>
@@ -8347,6 +8343,7 @@ function Agreements({ data, save, open }) {
       : x)),
   });
 
+  const patchPt = (pt, patch) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) });
   const persistParties = (pt, parties) => save({
     ...data,
     participants: data.participants.map((x) => (x.id === pt.id ? withAgreementParties(x, parties) : x)),
@@ -8421,8 +8418,20 @@ function Agreements({ data, save, open }) {
               </button>
               {!pt.agreement
                 ? <button className="btn ghost tiny" onClick={() => mark(pt, true)}>Mark as signed</button>
-                : <button className="btn ghost tiny" onClick={() => open(pt)}>Dates and details</button>}
+                : <button className="btn ghost tiny" onClick={() => mark(pt, false)}>Mark as not signed</button>}
             </div>
+            {pt.agreement && (
+              <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--line)" }}>
+                <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>Signed copy</div>
+                <div className="two">
+                  <label className="f"><span>Date signed</span><AuDateInput value={pt.agreementDate} onChange={(v) => patchPt(pt, { agreementDate: v })} /></label>
+                  <label className="f"><span>Review by</span><AuDateInput value={pt.agreementReview} onChange={(v) => patchPt(pt, { agreementReview: v })} /></label>
+                </div>
+                <label className="f" style={{ marginBottom: 0 }}><span>Where the signed copy is kept</span>
+                  <input value={pt.agreementWhere || ""} onChange={(e) => patchPt(pt, { agreementWhere: e.target.value })} placeholder="Google Drive, filing cabinet, email from 3 March…" />
+                </label>
+              </div>
+            )}
             {reading.includes(pt.id) && <AgreementPreview pt={pt} profile={data.profile} r={resolve({ participantId: pt.id }, data)} />}
           </div>
         );
@@ -8458,8 +8467,6 @@ function ParticipantHistory({ pt, data }) {
   const invoiced = invoices.reduce((s, i) => s + invTotal(i), 0);
   const outstanding = invoices.filter(isAwaitingPayment).reduce((s, i) => s + ovBalanceDue(i), 0);
 
-  const hasAgreement = !!pt.agreement;
-  const reviewDue = pt.agreementReview && pt.agreementReview < today();
 
   return (
     <div className="panel" style={{ marginBottom: 16 }}>
@@ -8483,13 +8490,6 @@ function ParticipantHistory({ pt, data }) {
 
       <div style={{ fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.8 }}>
         <div>Last shift: {lastShift ? fmtDate(lastShift.date) : "none logged"}</div>
-        <div>
-          Agreement: {hasAgreement
-            ? (reviewDue
-              ? <span style={{ color: "var(--warn)" }}>on file, review overdue</span>
-              : <>on file{pt.agreementReview ? `, review due ${fmtDate(pt.agreementReview)}` : ""}</>)
-            : <span style={{ color: "var(--req)" }}>none on file</span>}
-        </div>
       </div>
     </div>
   );
@@ -8687,7 +8687,6 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
                       <input type="number" step="0.01" value={r.defaultRate || ""} onChange={(e) => set({ defaultRate: e.target.value })} />
                     </label>
                   )}
-                  {r.defaultCode && <AgreementRatesField pt={r} onPatch={(patch) => set(patch)} />}
                 </>
               )}
               <div className="two">
@@ -8720,54 +8719,6 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
                   onBlur={() => set({ emergencyPhone: normalisePhone(r.emergencyPhone) })}
                   placeholder="Mobile or home" />
               </label>
-              <div style={{ background: "var(--bg)", border: "1px solid " + (r.agreement ? "var(--line)" : "var(--warn)"), borderRadius: 10, padding: "15px 16px", marginBottom: 16 }}>
-                <div className="eyebrow" style={{ marginBottom: 8 }}>Service agreement</div>
-                <div style={{ fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.65, marginBottom: 12 }}>
-                  {r.agreement
-                    ? "One of the four conditions that keeps your supports GST-free."
-                    : "Without one your supports may not qualify as GST-free, which can leave you owing 10% you never charged."}
-                </div>
-                <label className="check" style={{ marginBottom: 12 }}>
-                  <input type="checkbox" checked={!!r.agreement} onChange={(e) => set({ agreement: e.target.checked, agreementSignedSource: e.target.checked ? "explicit" : "" })} />
-                  <span>Signed agreement in place</span>
-                </label>
-                {r.agreement && (
-                  <>
-                    <div className="two">
-                      <label className="f"><span>Date signed</span><AuDateInput value={r.agreementDate} onChange={(v) => set({ agreementDate: v })} /></label>
-                      <label className="f"><span>Review by</span><AuDateInput value={r.agreementReview} onChange={(v) => set({ agreementReview: v })} /></label>
-                    </div>
-                    <label className="f" style={{ marginBottom: 12 }}><span>Where the signed copy is kept</span>
-                      <input {...f("agreementWhere")} placeholder="Google Drive, filing cabinet, email from 3 March…" />
-                    </label>
-                  </>
-                )}
-                <button className="btn ghost tiny" onClick={makeAgreement} disabled={agBusy || !r.name}>
-                  {agBusy ? "Downloading…" : r.agreement ? "Download service agreement" : "Download service agreement"}
-                </button>
-                {agErr && <div style={{ fontSize: 12, color: "var(--warn)", marginTop: 9 }}>{agErr}</div>}
-                {agHint && <div style={{ fontSize: 12, color: "var(--good)", marginTop: 9, lineHeight: 1.55 }}>{agHint}</div>}
-                <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, marginTop: 10 }}>
-                  Builds a PDF from the details on this record, a starting point, not legal advice. Read it before you use it.
-                </div>
-                <div style={{ marginTop: 14 }}>
-                  <AgreementSigners
-                    participant={r}
-                    profile={data.profile}
-                    managers={data.managers}
-                    parties={resolveAgreementParties(r, data.profile)}
-                    onChange={(parties) => {
-                      const next = withAgreementParties(r, parties);
-                      agreementPartiesRef.current = { id: r.id || "", parties: next.agreementParties };
-                      set({ agreementParties: next.agreementParties, agreement: next.agreement, agreementDate: next.agreementDate, agreementSignedSource: next.agreementSignedSource });
-                      if (r.id) save({ ...data, participants: data.participants.map((x) => x.id === r.id ? withAgreementParties(x, parties) : x) });
-                    }}
-                    storedNote={r.id
-                      ? "Signatures are stored with this agreement on this device as soon as you sign."
-                      : "Signatures are kept when you save this participant."}
-                  />
-                </div>
-              </div>
               <label className="f" style={{ marginBottom: 0 }}><span>Support notes</span>
                 <textarea style={{ minHeight: 70 }} value={r.notes || ""} onChange={(e) => set({ notes: e.target.value })}
                   onBlur={() => set({ notes: toSentenceCase(r.notes) })}
@@ -8880,11 +8831,6 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
               <div style={{ fontSize: 14, fontWeight: 600 }}>{p.name}</div>
               <div style={{ fontSize: 11, color: "var(--tx-3)", marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {p.nonNdis ? <span style={{ color: "var(--tx-3)" }}>Non-NDIS</span> : p.ndisNumber ? <span className="mono">{p.ndisNumber}</span> : "no NDIS number"} · {p.planType === "plan" ? (mg ? mg.name : "no manager linked") : planLabel(p.planType)}
-                {!p.agreement
-                  ? <span style={{ color: "var(--warn)" }}> · no service agreement</span>
-                  : p.agreementReview && p.agreementReview <= addDays(today(), 30)
-                    ? <span style={{ color: "var(--warn)" }}> · agreement due for review</span>
-                    : null}
               </div>
             </div>
           </div>
@@ -11551,7 +11497,7 @@ const MANUAL = [
       ],
       [
         "Recording and reviewing",
-        "Tick the agreement box, then record the date signed, a review date, and where the signed copy is kept. A participant whose review falls within 30 days shows amber and appears by name on the Summary checklist."
+        "On People → Agreements, press Mark as signed, then fill in the Signed copy section: the date signed, a review date, and where the signed copy is kept. Participant records only hold the participant's details; the agreement lives on its own screen and fills in those details for you. A participant whose review falls within 30 days shows amber and appears by name on the Summary checklist."
       ],
       [
         "Recording an incident",
