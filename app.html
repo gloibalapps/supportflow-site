@@ -8207,10 +8207,10 @@ function AgreementDayTimes({ pt, onPatch }) {
     <div style={{ marginBottom: 8 }}>
       <div style={{ fontSize: 12, marginBottom: 4 }}>Times for each day</div>
       {picked.map((d) => (
-        <div key={d} style={{ display: "grid", gridTemplateColumns: "90px 1fr 1fr", gap: 8, alignItems: "center", marginBottom: 6 }}>
+        <div key={d} style={{ display: "grid", gridTemplateColumns: "84px minmax(0,1fr) minmax(0,1fr)", gap: 8, alignItems: "center", marginBottom: 6 }}>
           <span style={{ fontSize: 12.5, fontWeight: 600 }}>{d}</span>
-          <input type="time" aria-label={d + " start"} value={(times[d] || {}).start || ""} onChange={(e) => set(d, "start", e.target.value)} />
-          <input type="time" aria-label={d + " finish"} value={(times[d] || {}).end || ""} onChange={(e) => set(d, "end", e.target.value)} />
+          <input type="time" style={{ minWidth: 0, width: "100%" }} aria-label={d + " start"} value={(times[d] || {}).start || ""} onChange={(e) => set(d, "start", e.target.value)} />
+          <input type="time" style={{ minWidth: 0, width: "100%" }} aria-label={d + " finish"} value={(times[d] || {}).end || ""} onChange={(e) => set(d, "end", e.target.value)} />
         </div>
       ))}
       {picked.length > 1 && <button className="btn ghost tiny" onClick={copyFirst}>Same times as {picked[0]} for all</button>}
@@ -9298,6 +9298,82 @@ function Incidents({ data, save }) {
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const DOW = ["M","T","W","T","F","S","S"];
 
+// Turns the agreed days and times in each participant's service agreement
+// into scheduled shifts. Nothing is added until the worker ticks the dates
+// they want and presses Add.
+function agreementSchedule(pt) {
+  const times = pt.agreementDayTimes || {};
+  return agreementPickedDays(pt.agreementDays)
+    .map((d) => ({ day: d, start: (times[d] || {}).start, end: (times[d] || {}).end }))
+    .filter((x) => x.start && x.end);
+}
+function AgreementShiftPlanner({ data, save, canCreate, onBlocked, conflict, nameOf }) {
+  const [open, setOpen] = useState(false);
+  const [weeks, setWeeks] = useState(2);
+  const [off, setOff] = useState({});
+  const withSched = data.participants.filter((p) => !p.archived && agreementSchedule(p).length);
+  if (!withSched.length) return null;
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const t0 = today();
+  const list = [];
+  const base = new Date(`${t0}T00:00:00`);
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+    const date = iso(d), dayName = AGREEMENT_DAYS[(d.getDay() + 6) % 7];
+    withSched.forEach((p) => {
+      if (p.agreementStart && date < p.agreementStart) return;
+      if (p.agreementEnd && date > p.agreementEnd) return;
+      agreementSchedule(p).filter((x) => x.day === dayName).forEach((x) => {
+        const key = p.id + "|" + date + "|" + x.start;
+        const exists = data.shifts.some((s) => s.participantId === p.id && s.date === date && s.start === x.start);
+        const cand = { id: "", date, participantId: p.id, start: x.start, end: x.end, publicHoliday: false,
+          family: familyOfCode(p.defaultCode) || "selfcare", notes: "", status: "", cancelledOn: "" };
+        list.push({ key, cand, exists, clash: !exists && conflict(cand) });
+      });
+    });
+  }
+  const addable = list.filter((r) => !r.exists && !r.clash);
+  const chosen = addable.filter((r) => !off[r.key]);
+  const add = () => {
+    if (!canCreate) { onBlocked(); return; }
+    save({ ...data, shifts: [...data.shifts, ...chosen.map((r) => ({ ...r.cand, id: uid() }))] });
+    setOff({}); setOpen(false);
+  };
+  return (
+    <div className="card" style={{ marginBottom: 14 }}>
+      <div className="bandhead" style={{ marginBottom: open ? 10 : 0, alignItems: "center" }}>
+        <div>
+          <div style={{ fontWeight: 600, fontSize: 14 }}>Shifts from service agreements</div>
+          <div style={{ fontSize: 11.5, color: "var(--tx-3)", marginTop: 2 }}>{addable.length ? `${addable.length} agreed shift${addable.length === 1 ? "" : "s"} not yet added` : "All agreed shifts are added"}</div>
+        </div>
+        <button className="btn ghost tiny" onClick={() => setOpen(!open)}>{open ? "Hide" : "Choose shifts"}</button>
+      </div>
+      {open && (
+        <>
+          <div style={{ display: "flex", gap: 6, marginBottom: 10, flexWrap: "wrap" }}>
+            {[1, 2, 4].map((w) => <button key={w} className={"btn tiny" + (weeks === w ? "" : " ghost")} onClick={() => setWeeks(w)}>Next {w} week{w > 1 ? "s" : ""}</button>)}
+          </div>
+          {list.length === 0 && <div style={{ fontSize: 12.5, color: "var(--tx-3)" }}>No agreed days fall in this period.</div>}
+          {list.map((r) => (
+            <label key={r.key} style={{ display: "flex", gap: 10, alignItems: "center", padding: "7px 0", borderTop: "1px solid var(--line)", fontSize: 12.5, opacity: r.exists || r.clash ? 0.55 : 1, cursor: r.exists || r.clash ? "default" : "pointer" }}>
+              <input type="checkbox" style={{ width: "auto", flex: "none", margin: 0 }} disabled={r.exists || !!r.clash} checked={!r.exists && !r.clash && !off[r.key]} onChange={(e) => setOff({ ...off, [r.key]: !e.target.checked })} />
+              <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}><b>{fmtDate(r.cand.date)}</b> · {nameOf(r.cand.participantId)} · {fmtClock(r.cand.start)} to {fmtClock(r.cand.end)}</span>
+              {r.exists && <span style={{ fontSize: 11, color: "var(--good)" }}>Added</span>}
+              {r.clash && <span style={{ fontSize: 11, color: "var(--warn)" }}>Overlaps a shift</span>}
+            </label>
+          ))}
+          {addable.length > 0 && (
+            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+              <button className="btn" disabled={!chosen.length} onClick={add}>Add {chosen.length} shift{chosen.length === 1 ? "" : "s"}</button>
+              <button className="btn ghost" onClick={() => setOpen(false)}>Cancel</button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved, openNewRequest, onOpenNewConsumed }) {
   const [month, setMonth] = useState(() => today().slice(0, 7));   // YYYY-MM
   const [pick, setPick] = useState(null);                          // selected date
@@ -9542,6 +9618,7 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
   /* ---- calendar ---- */
   return (
     <>
+      <AgreementShiftPlanner data={data} save={save} canCreate={canCreate} onBlocked={onBlocked} conflict={shiftConflict} nameOf={nameOf} />
       <div className="hero" style={{ marginBottom: 18 }}>
         <div className="bandhead" style={{ marginBottom: 0, alignItems: "center" }}>
           <div>
