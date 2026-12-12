@@ -637,6 +637,7 @@ const APP_VERSION = "23";
 // Newest first. Add an entry and bump APP_VERSION for each release worth telling people about.
 const APP_UPDATES = [
   { v: "23", date: "12 Dec 2026", items: [
+    "NDIS numbers no longer need to start with 43. Any 9-digit number is accepted.",
     "Service agreements: tick the days you work and set a start and finish time for each day.",
     "Shifts: a new Shifts from service agreements card adds the agreed days as scheduled shifts. Untick any you don't want.",
     "Service agreements now read in full on screen, with more specific clauses and fill-in details.",
@@ -1742,15 +1743,16 @@ function toAddressCase(v) {
 }
 
 /* ---------------- NDIS participant number ---------------- */
-// Canonical form is digits only, always 9 digits, always starting with 43.
+// Canonical form is digits only, always 9 digits. NDIS numbers can start
+// with prefixes other than 43, so only the length is checked.
 // Never text-cased (it's a number), never silently truncated: an invalid
 // number is flagged and left exactly as typed so nothing is lost.
 function ndisDigits(v) { return (v || "").replace(/\D/g, ""); }
 function isValidNdisNumber(v) {
   const d = ndisDigits(v);
-  return d.length === 9 && d.startsWith("43");
+  return d.length === 9;
 }
-const NDIS_NUMBER_ERROR = "Enter a valid 9-digit NDIS number beginning with 43.";
+const NDIS_NUMBER_ERROR = "Enter a valid 9-digit NDIS number.";
 
 const fyLabel = (y) => `${y}\u2013${String(y + 1).slice(2)}`;
 const fyOf = (d) => { const x = new Date(d + "T00:00:00"); return x.getMonth() >= 6 ? x.getFullYear() : x.getFullYear() - 1; };
@@ -7496,7 +7498,7 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
                     onBlur={() => setPf({ ...pf, ndisNumber: ndisDigits(pf.ndisNumber) })}
                     disabled={pf.nonNdis}
                     style={(pf.nonNdis || isValidNdisNumber(pf.ndisNumber)) ? {} : { borderColor: "var(--req)" }}
-                    placeholder="43xxxxxxx" />
+                    placeholder="9 digits" />
                   {!pf.nonNdis && !isValidNdisNumber(pf.ndisNumber) && (
                     <em style={{ fontSize: 11.5, color: "var(--warn)", fontStyle: "normal", marginTop: 5, display: "block" }}>
                       {pf.ndisNumber ? NDIS_NUMBER_ERROR : "A participant needs their NDIS number recorded."}
@@ -8663,7 +8665,7 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
                     onBlur={() => set({ ndisNumber: ndisDigits(r.ndisNumber) })}
                     disabled={r.nonNdis}
                     style={(r.nonNdis || isValidNdisNumber(r.ndisNumber)) ? {} : { borderColor: "var(--req)" }}
-                    placeholder="43xxxxxxx" />
+                    placeholder="9 digits" />
                   {!r.nonNdis && !isValidNdisNumber(r.ndisNumber) && (
                     <em style={{ fontSize: 11.5, color: "var(--warn)", fontStyle: "normal", marginTop: 5, display: "block" }}>
                       {r.ndisNumber ? NDIS_NUMBER_ERROR : "A participant needs their NDIS number recorded."}
