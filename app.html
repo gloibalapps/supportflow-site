@@ -641,10 +641,13 @@ async function askModel(prompt, opts) {
 // Verified against the NDIS Pricing Schedule 2026-27 (v1.2, 22 July 2026),
 // Schedule 1 — Disability Support Workers. National column; updated for the 1 December 2026 schedule (four household items).
 // https://www.ndis.gov.au/providers/pricing-arrangements
-const APP_VERSION = "26";
+const APP_VERSION = "27";
 // Shown once to existing users the first time they open a new version.
 // Newest first. Add an entry and bump APP_VERSION for each release worth telling people about.
 const APP_UPDATES = [
+  { v: "27", date: "12 Dec 2026", items: [
+    "Service agreements now open closed. Tap a participant to open their agreement and fill it in, and tap Close when you're done.",
+  ] },
   { v: "26", date: "12 Dec 2026", items: [
     "Backups to Google Drive work again, including large backups with signatures. If one fails, the message says why.",
     "Self-managed participants: add who pays the invoices, such as a family member. No ABN needed, and invoices go to them.",
@@ -8436,7 +8439,9 @@ function AgreementPreview({ pt, profile, r }) {
 }
 
 function Agreements({ data, save, open }) {
-  const [reading, setReading] = useState(() => (data.participants.length === 1 ? [data.participants[0].id] : []));
+  const [reading, setReading] = useState([]);
+  const [openIds, setOpenIds] = useState([]);   // every agreement starts closed; tap one to open and fill it in
+  const toggleOpen = (id) => setOpenIds((o) => (o.includes(id) ? o.filter((i) => i !== id) : [...o, id]));
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [hint, setHint] = useState("");
@@ -8504,7 +8509,8 @@ function Agreements({ data, save, open }) {
         const reviewSoon = pt.agreement && pt.agreementReview && pt.agreementReview <= addDays(today(), 30);
         return (
           <div className="panel" key={pt.id} style={{ borderColor: pt.agreement ? (reviewSoon ? "var(--brass)" : "var(--line)") : "var(--warn)" }}>
-            <div className="bandhead" style={{ marginBottom: 8 }}>
+            <div className="bandhead" style={{ marginBottom: openIds.includes(pt.id) ? 8 : 0, cursor: "pointer" }} onClick={() => toggleOpen(pt.id)}
+              role="button" tabIndex={0} aria-expanded={openIds.includes(pt.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleOpen(pt.id); } }}>
               <div>
                 <div style={{ fontSize: 15, fontWeight: 600 }}>{pt.name}</div>
                 <div style={{ fontSize: 11.5, marginTop: 3, color: pt.agreement ? "var(--tx-3)" : "var(--warn)" }}>
@@ -8516,8 +8522,10 @@ function Agreements({ data, save, open }) {
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 {savedAt[pt.id] && <span role="status" aria-live="polite" style={{ fontSize: 11.5, color: "var(--good)", fontWeight: 600 }}>{"\u2713"} Saved {new Date(savedAt[pt.id]).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}</span>}
                 <span className="dot" style={{ background: pt.agreement ? (reviewSoon ? "var(--brass)" : "var(--good)") : "var(--warn)" }} />
+                <span className="btn ghost tiny" aria-hidden="true">{openIds.includes(pt.id) ? "Close" : "Open"}</span>
               </div>
             </div>
+            {openIds.includes(pt.id) && (<>
 
             {pt.agreement && pt.agreementWhere && (
               <div style={{ fontSize: 12, color: "var(--tx-3)", marginBottom: 12 }}>Kept: {pt.agreementWhere}</div>
@@ -8561,6 +8569,7 @@ function Agreements({ data, save, open }) {
               {savedAt[pt.id] ? `${"\u2713"} All changes saved on this device at ${new Date(savedAt[pt.id]).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}. Download or Read in full shows them in the agreement.` : "Changes save automatically on this device as you type."}
             </div>
             {reading.includes(pt.id) && <AgreementPreview pt={pt} profile={data.profile} r={resolve({ participantId: pt.id }, data)} />}
+            </>)}
           </div>
         );
       })}
@@ -11642,7 +11651,7 @@ const MANUAL = [
       ],
       [
         "Recording and reviewing",
-        "On People → Agreements, press Mark as signed, then fill in the Signed copy section: the date signed, a review date, and where the signed copy is kept. Participant records only hold the participant's details; the agreement lives on its own screen and fills in those details for you. A participant whose review falls within 30 days shows amber and appears by name on the Summary checklist."
+        "On People → Agreements, tap a participant to open their agreement (each starts closed), press Mark as signed, then fill in the Signed copy section: the date signed, a review date, and where the signed copy is kept. Participant records only hold the participant's details; the agreement lives on its own screen and fills in those details for you. A participant whose review falls within 30 days shows amber and appears by name on the Summary checklist."
       ],
       [
         "Recording an incident",

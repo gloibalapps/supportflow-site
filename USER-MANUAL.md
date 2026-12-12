@@ -1149,7 +1149,7 @@ invoice first. Deliberate: you can't delete work you've billed.
 **Setup keeps nagging.** The checklist on Money → Tax names exactly what's missing, and
 has a button straight to whatever needs doing.
 
-**Can't find service agreements.** They have their own screen, **People → Service agreements**. Participant records only hold the participant's details.
+**Can't find service agreements.** They have their own screen, **People → Service agreements**. Each participant's agreement starts closed: tap the name (or **Open**) to open it and fill it in, and **Close** to fold it away. Participant records only hold the participant's details.
 
 **A private client's invoice shows an NDIS code, not their description.**
 Check "Not an NDIS participant, private client" is actually ticked on their
