@@ -185,6 +185,7 @@ Email addresses and phone numbers are checked as you type. A phone number must b
  a private client this is a free-text description and your own rate instead
 - **Their area**: sets your travel time cap (30 minutes metro and regional
  centres, 60 regional, none remote)
+- **Who pays the invoices** (self-managed only): if a family member or nominee pays for the participant, add their name and email. No ABN is needed, and invoices go to them.
 - **Service agreement**: set up separately on **People → Service agreements**, which fills in the participant's details for you, see [Service agreements](#15-service-agreements)
 
 When all five are done you land on Home. Anything still missing is listed in the checklist on **Money → Tax**.

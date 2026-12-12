@@ -553,6 +553,7 @@ const APP_UPDATES = [
     "Each shift now has an Activities box, shown next to the client's name.",
     "When adding shifts from a service agreement, you can type activities for each date.",
     "Service agreement details: the NDIS plan dates now come before the agreement dates, hours per week is worked out from the times, and the location box is gone.",
+    "Self-managed participants: add who pays the invoices (for example a family member). No ABN needed, and invoices go to them.",
     "Participant records now hold just the participant's details. Everything about the service agreement is on the Service agreements screen.",
   ] },
   { v: "23", date: "12 Dec 2026", items: [
@@ -1850,8 +1851,8 @@ function resolve(inv, data) {
     termsFrom: selfManaged ? (pt?.name || "") : (mgr?.name || ""),
     client: pt?.name || "",
     participantNo: pt?.ndisNumber || "",
-    billToName: selfManaged ? pt?.name || "" : mgr?.name || pt?.name || "",
-    billToEmail: (selfManaged ? pt?.email : mgr?.email || pt?.email) || "",
+    billToName: selfManaged ? ((pt?.payerName || "").trim() ? `${pt.payerName.trim()}, for ${pt?.name || ""}` : pt?.name || "") : mgr?.name || pt?.name || "",
+    billToEmail: (selfManaged ? ((pt?.payerEmail || "").trim() || pt?.email) : mgr?.email || pt?.email) || "",
     billToAddress: (selfManaged ? pt?.address : mgr?.address) || "",
   };
 }
@@ -7444,6 +7445,17 @@ function Onboarding({ data, save, close, help, openPrivacy, startStep }) {
                   {pf.terms ? <em style={{ fontSize: 11.5, color: "var(--good)", fontStyle: "normal", marginTop: 5, display: "block" }}>{termsHint(pf.terms)}</em> : null}
                 </label>
               )}
+              {pf.planType !== "plan" && (
+                <div style={{ background: "var(--bg)", border: "1px solid var(--line)", borderRadius: 10, padding: "12px 14px", marginBottom: 14 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>Who pays the invoices</div>
+                  <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, marginBottom: 8 }}>Leave empty if the participant pays. If someone pays for them, such as a family member or nominee, add them here. No ABN needed.</div>
+                  <div className="two">
+                    <label className="f"><span>Their name</span><input value={pf.payerName || ""} placeholder="e.g. Simone Smith" onChange={(e) => setPf({ ...pf,  payerName: e.target.value })} /></label>
+                    <label className="f"><span>Their email</span><input type="email" value={pf.payerEmail || ""} placeholder="name@example.com" onChange={(e) => setPf({ ...pf,  payerEmail: e.target.value })} /></label>
+                  </div>
+                  <label className="f" style={{ marginBottom: 0 }}><span>Their phone (optional)</span><input value={pf.payerPhone || ""} onChange={(e) => setPf({ ...pf,  payerPhone: e.target.value })} /></label>
+                </div>
+              )}
               {pf.planType === "plan" && (
                 data.managers.length ? (
                   <label className="f"><span>Link their plan manager: this is who gets invoiced</span>
@@ -8650,6 +8662,17 @@ function Directory({ data, save, view, setView, openId, clearOpen, canCreate, on
                   <input type="number" style={r.terms ? {} : { borderColor: "var(--req)" }} {...f("terms")} placeholder="e.g. 7" />
                   {r.terms ? <em style={{ fontSize: 11.5, color: "var(--good)", fontStyle: "normal", marginTop: 5, display: "block" }}>{termsHint(r.terms)}</em> : null}
                 </label>
+              )}
+              {r.planType !== "plan" && (
+                <div style={{ background: "var(--bg)", border: "1px solid var(--line)", borderRadius: 10, padding: "12px 14px", marginBottom: 14 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>Who pays the invoices</div>
+                  <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, marginBottom: 8 }}>Leave empty if the participant pays. If someone pays for them, such as a family member or nominee, add them here. No ABN needed.</div>
+                  <div className="two">
+                    <label className="f"><span>Their name</span><input value={r.payerName || ""} placeholder="e.g. Simone Smith" onChange={(e) => set({ payerName: e.target.value })} /></label>
+                    <label className="f"><span>Their email</span><input type="email" value={r.payerEmail || ""} placeholder="name@example.com" onChange={(e) => set({ payerEmail: e.target.value })} /></label>
+                  </div>
+                  <label className="f" style={{ marginBottom: 0 }}><span>Their phone (optional)</span><input value={r.payerPhone || ""} onChange={(e) => set({ payerPhone: e.target.value })} /></label>
+                </div>
               )}
               {r.planType === "plan" && (
                 <label className="f"><span>Plan manager, invoices go here</span>
