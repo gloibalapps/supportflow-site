@@ -11399,6 +11399,22 @@ const MANUAL = [
         "People → Agreements lists everyone with their agreement status. Each agreement starts with the participant and the sole trader, and you can add other signing parties such as a nominee, plan manager, support coordinator or witness. Each person signs on screen with a finger, mouse or trackpad, or uploads a PNG or JPG of a signature they already have. Download writes the PDF from what you have already entered, including those signatures with the signer's name and the date signed, plus ABN, NDIS number, plan management, rates, travel, payment terms, and clauses on cancellations, responsibilities, ending the agreement, GST and complaints. It is a starting point, not legal advice, so have it looked over before the first one is signed."
       ],
       [
+        "Reading the agreement in full",
+        "On People → Agreements, Read in full shows the whole agreement on screen before you download it: the parties, the supports and rates, and every numbered clause. The clauses cover when the agreement applies, rates and invoicing, travel, changes and cancellations (7 days notice, and a 15 minute wait before a no-show), ending the agreement (14 days notice, a final invoice within 7 days, records kept for 7 years), and concerns and complaints, with the NDIS Commission and NDIA phone numbers."
+      ],
+      [
+        "Filling in the agreement details",
+        "Under Agreement details, enter the agreement and NDIS plan start and end dates, what each visit includes, where supports are delivered, hours per week and how often you invoice. For Days, tick each day you work with this person, Mon to Sun. A start and finish time then appears under each ticked day; Same times as the first day for all copies one day's times to the rest. The agreement lists each day with its times, for example Monday 9am to 1pm. Anything you leave empty stays a blank line to write on."
+      ],
+      [
+        "Rates for other days and times",
+        "Tick Include the Saturday, Sunday, after 8pm and public holiday rates in the agreement, on the Agreements page or when you add or edit a participant. For each time, leave Standard ticked to charge the NDIS price limit, or untick it and type a lower rate. It can never go above the limit, and Tick all as standard puts them all back. If the agreement is already signed, sign a fresh copy after changing a rate."
+      ],
+      [
+        "Turning agreed days into shifts",
+        "Once an agreement has days and times filled in, Work → Shifts shows a Shifts from service agreements card. Choose shifts lists every agreed date for the next 1, 2 or 4 weeks, all ticked. Untick any you do not want and press Add. Dates already added show Added, dates that overlap an existing shift cannot be ticked, and nothing is listed outside the agreement's start and end dates. The shifts are added as Scheduled, the same as adding them one at a time."
+      ],
+      [
         "Recording and reviewing",
         "Tick the agreement box, then record the date signed, a review date, and where the signed copy is kept. A participant whose review falls within 30 days shows amber and appears by name on the Summary checklist."
       ],

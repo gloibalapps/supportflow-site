@@ -239,9 +239,9 @@ Or read these topics:
 
 There is no break field. Enter the start and finish of the support. SupportFlow works out the hours from those two times.
 
-**Work → Shifts.**## 5. Shifts: the calendar
 
-**Work → Shifts.** A month calendar. Use it for work you've done *and* work
+
+**Work → Shifts.** A month calendar. If a service agreement has agreed days and times, the **Shifts from service agreements** card at the top adds them for you, see [Turning agreed days into shifts](#turning-agreed-days-into-shifts). Use it for work you've done *and* work
 coming up.
 
 Tap **Add a shift**: participant, date, start, finish. The app works out which
@@ -840,9 +840,9 @@ Or read these topics:
 
 - [Generate a service agreement PDF](#two-buttons-per-person)
 - [Signed date, where it is kept, and the 30-day review](#dates-and-details)
+- [Agreement details, ticked days and times](#agreement-details)
+- [Turning agreed days into shifts](#turning-agreed-days-into-shifts)
 - [Record an incident, registered-provider prompts and the register PDF](#16-incidents)
-
-A written agreement## 15. Service agreements
 
 A written agreement is one of **four conditions** keeping your supports
 GST-free. Miss one and a support may become taxable, you could owe 10% you
@@ -866,7 +866,21 @@ ABN, NDIS number, plan management, rates, travel, payment terms, plus clauses
 on cancellations, responsibilities, ending the agreement, GST and complaints,
 with signature blocks at the end.
 
-Tick **Include the Saturday, Sunday, after 8pm and public holiday rates in the agreement** when you add or edit a participant (once you have chosen their usual support item), or on the Agreements page. For each time, leave **Standard** ticked to charge the NDIS price limit, or untick it and type a lower rate (it can't go above the limit). The PDF then adds an "Other rates by day and time" table (weekday after 8pm, weekday night, Saturday, Sunday, public holiday, each with its item code) and three clauses covering which rate applies when, how a shift that crosses 8pm is charged, and what happens if the NDIS price limits change. Under the tick box the rates are editable before you print or sign: you can charge less than the NDIS limit for any of them, never more, and **Reset to NDIS rates** puts them back. If the agreement is already marked signed, sign a fresh copy after changing a rate.
+Tick **Include the Saturday, Sunday, after 8pm and public holiday rates in the agreement** when you add or edit a participant (once you have chosen their usual support item), or on the Agreements page. For each time, leave **Standard** ticked to charge the NDIS price limit, or untick it and type a lower rate (it can't go above the limit). The PDF then adds an "Other rates by day and time" table (weekday after 8pm, weekday night, Saturday, Sunday, public holiday, each with its item code) and three clauses covering which rate applies when, how a shift that crosses 8pm is charged, and what happens if the NDIS price limits change. Under the tick box the rates are editable before you print or sign: you can charge less than the NDIS limit for any of them, never more, and **Tick all as standard** puts them back. If the agreement is already marked signed, sign a fresh copy after changing a rate.
+
+### Reading the agreement in full
+
+**Read in full** shows the whole agreement on screen before you download it: the parties, the supports and rates, and every numbered clause. The clauses cover when the agreement applies, rates and invoicing, travel, changes and cancellations (7 days notice, and a 15-minute wait before a no-show), ending the agreement (14 days notice, a final invoice within 7 days, records kept for 7 years), and concerns and complaints, with the NDIS Commission (1800 035 544) and NDIA (1800 800 110) numbers.
+
+### Agreement details
+
+Under **Agreement details**, enter the agreement and NDIS plan start and end dates, what each visit includes, where supports are delivered, hours per week and how often you invoice.
+
+For **Days**, tick each day you work with this person (Mon to Sun). A start and finish time then appears under each ticked day. **Same times as Monday for all** (or whichever day is first) copies one day's times to the rest. The agreement lists each day with its times, for example "Monday 9am to 1pm; Thursday 9am to 1pm". Anything left empty stays a blank line to write on.
+
+### Turning agreed days into shifts
+
+Once an agreement has days and times, **Work → Shifts** shows a **Shifts from service agreements** card. **Choose shifts** lists every agreed date for the next 1, 2 or 4 weeks, all ticked. Untick any you don't want and press **Add**. Dates already added show "Added", dates that overlap an existing shift can't be ticked, and nothing is listed outside the agreement's start and end dates. The shifts are added as Scheduled.
 
 **Mark as signed** records it without leaving the screen, and fills today's date
 if you haven't set one.
