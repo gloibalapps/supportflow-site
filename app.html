@@ -637,7 +637,7 @@ const APP_VERSION = "25";
 // Newest first. Add an entry and bump APP_VERSION for each release worth telling people about.
 const APP_UPDATES = [
   { v: "25", date: "12 Dec 2026", items: [
-    "Shifts: a Coming up view shows the next week or two day by day. Type the activities for each shift ahead of time, such as pool, movies or a cooking class.",
+    "Shifts: the calendar is back at the top. Tap a day to see only that day's shifts and fill in the activities for each.",
     "Each shift now has an Activities box, shown next to the client's name.",
     "When adding shifts from a service agreement, you can type activities for each date.",
     "Service agreement details: the NDIS plan dates now come before the agreement dates, hours per week is worked out from the times, and the location box is gone.",
@@ -9711,8 +9711,6 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
   /* ---- calendar ---- */
   return (
     <>
-      <UpcomingPlanner data={data} save={save} nameOf={nameOf} onOpen={(x) => setF({ ...x })} />
-      <AgreementShiftPlanner data={data} save={save} canCreate={canCreate} onBlocked={onBlocked} conflict={shiftConflict} nameOf={nameOf} />
       <div className="hero" style={{ marginBottom: 18 }}>
         <div className="bandhead" style={{ marginBottom: 0, alignItems: "center" }}>
           <div>
@@ -9762,6 +9760,7 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
           </>
         )}
       </div>
+      <AgreementShiftPlanner data={data} save={save} canCreate={canCreate} onBlocked={onBlocked} conflict={shiftConflict} nameOf={nameOf} />
 
       {/* Today, at a glance. Hidden entirely when nothing's on, rather
           than showing an empty card most days. Sits above the year
@@ -9815,7 +9814,7 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
       {pick && (
         <div className="callout" style={{ marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: 12.5 }}>Showing {fmtDate(pick)} only</span>
-          <button className="btn ghost tiny" onClick={() => setPick(null)}>Show all</button>
+          <button className="btn ghost tiny" onClick={() => setPick(null)}>Close</button>
         </div>
       )}
 
@@ -9831,7 +9830,8 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
             const st = statusOf(x);
             const confirm = needsConfirm(x);
             return (
-              <div className="row" key={x.id}>
+              <React.Fragment key={x.id}>
+              <div className="row" style={{ borderBottom: 0, paddingBottom: 4 }}>
                 <span className="dot" style={{ background: confirm ? "var(--warn)" : statusColour(st) }} />
                 <div style={{ flex: 1, minWidth: 0, cursor: "pointer" }} onClick={() => setF({ ...x })}>
                   <div style={{ fontSize: 13.5, fontWeight: 500 }}>{nameOf(x.participantId)}{x.notes ? <span style={{ fontWeight: 400, color: "var(--tx-2)" }}> · {x.notes}</span> : null}</div>
@@ -9854,6 +9854,13 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
                   </div>
                 )}
               </div>
+              {st !== "cancelled" && (
+                <input key={x.id + "|" + (x.notes || "")} defaultValue={x.notes || ""} placeholder="Activities, e.g. pool, movies, cooking class"
+                  aria-label={"Activities for " + nameOf(x.participantId) + " on " + fmtDate(x.date)} style={{ fontSize: 13, marginBottom: 12 }}
+                  onBlur={(e) => { const v = e.target.value.trim(); if (v !== (x.notes || "")) save({ ...data, shifts: data.shifts.map((y) => (y.id === x.id ? { ...y, notes: v } : y)) }); }}
+                  onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+              )}
+              </React.Fragment>
             );
           });
         })() : (() => {
@@ -11402,7 +11409,7 @@ const MANUAL = [
     "q": [
       [
         "Adding a shift",
-        "Work → Shifts gives you a month calendar. Tap Add a shift and enter the participant, date, start and finish. Add Activities, such as fishing, a cooking class or shopping, and it shows under the shift in your list. The Coming up card at the top of Shifts lists the next week or two day by day, so you can type each shift's activities ahead of time. That is all, the app works out which support item applies and shows you why before you save. Use it for work you have done and for work coming up."
+        "Work → Shifts gives you a month calendar. Tap Add a shift and enter the participant, date, start and finish. Add Activities, such as fishing, a cooking class or shopping, and it shows under the shift in your list. The calendar at the top of Shifts marks each day with shifts with a coloured dot; tap a day to see that day's shifts and fill in the Activities for each. That is all, the app works out which support item applies and shows you why before you save. Use it for work you have done and for work coming up."
       ],
       [
         "Your shifts, at a glance",

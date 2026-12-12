@@ -1,6 +1,6 @@
 /* SupportFlow™ — service worker
    Bump CACHE when you deploy, or testers will keep the old build. */
-const CACHE = 'supportflow-v99-calendar';
+const CACHE = 'supportflow-v100-calendar-days';
 
 // Everything needed to open the app with no network at all.
 const CORE = [
