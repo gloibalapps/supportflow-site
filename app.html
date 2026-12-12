@@ -8414,6 +8414,8 @@ function Agreements({ data, save, open }) {
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [hint, setHint] = useState("");
+  const [savedAt, setSavedAt] = useState({});
+  const saveFor = (id, next) => { save(next); setSavedAt((m) => ({ ...m, [id]: Date.now() })); };
 
   const make = async (pt) => {
     setErr(""); setHint(""); setBusy(pt.id);
@@ -8425,7 +8427,7 @@ function Agreements({ data, save, open }) {
     finally { setBusy(""); }
   };
 
-  const mark = (pt, on) => save({
+  const mark = (pt, on) => saveFor(pt.id, {
     ...data,
     participants: data.participants.map((x) => (x.id === pt.id
       ? {
@@ -8437,8 +8439,8 @@ function Agreements({ data, save, open }) {
       : x)),
   });
 
-  const patchPt = (pt, patch) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) });
-  const persistParties = (pt, parties) => save({
+  const patchPt = (pt, patch) => saveFor(pt.id, { ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) });
+  const persistParties = (pt, parties) => saveFor(pt.id, {
     ...data,
     participants: data.participants.map((x) => (x.id === pt.id ? withAgreementParties(x, parties) : x)),
   });
@@ -8485,7 +8487,10 @@ function Agreements({ data, save, open }) {
                     : pt.agreementDate ? `Signed ${fmtDate(pt.agreementDate)}` : "Signed"}
                 </div>
               </div>
-              <span className="dot" style={{ background: pt.agreement ? (reviewSoon ? "var(--brass)" : "var(--good)") : "var(--warn)" }} />
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                {savedAt[pt.id] && <span role="status" aria-live="polite" style={{ fontSize: 11.5, color: "var(--good)", fontWeight: 600 }}>{"\u2713"} Saved {new Date(savedAt[pt.id]).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}</span>}
+                <span className="dot" style={{ background: pt.agreement ? (reviewSoon ? "var(--brass)" : "var(--good)") : "var(--warn)" }} />
+              </div>
             </div>
 
             {pt.agreement && pt.agreementWhere && (
@@ -8501,8 +8506,8 @@ function Agreements({ data, save, open }) {
               storedNote="Signatures are stored with this agreement on this device, and they are included when you download the PDF."
             />
 
-            <AgreementDetailsEditor pt={pt} onPatch={(patch) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) })} />
-            <div style={{ marginTop: 14 }}><AgreementRatesField pt={pt} onPatch={(patch) => save({ ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) })} /></div>
+            <AgreementDetailsEditor pt={pt} onPatch={(patch) => saveFor(pt.id, { ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) })} />
+            <div style={{ marginTop: 14 }}><AgreementRatesField pt={pt} onPatch={(patch) => saveFor(pt.id, { ...data, participants: data.participants.map((x) => (x.id === pt.id ? { ...x, ...patch } : x)) })} /></div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
               <button className="btn tiny" onClick={() => setReading(reading.includes(pt.id) ? reading.filter((i) => i !== pt.id) : [...reading, pt.id])}>
                 {reading.includes(pt.id) ? "Hide agreement" : "Read in full"}
@@ -8526,6 +8531,9 @@ function Agreements({ data, save, open }) {
                 </label>
               </div>
             )}
+            <div style={{ fontSize: 11.5, color: savedAt[pt.id] ? "var(--good)" : "var(--tx-3)", marginTop: 10 }}>
+              {savedAt[pt.id] ? `${"\u2713"} All changes saved on this device at ${new Date(savedAt[pt.id]).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}. Download or Read in full shows them in the agreement.` : "Changes save automatically on this device as you type."}
+            </div>
             {reading.includes(pt.id) && <AgreementPreview pt={pt} profile={data.profile} r={resolve({ participantId: pt.id }, data)} />}
           </div>
         );
