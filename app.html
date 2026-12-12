@@ -8312,8 +8312,8 @@ function AgreementDetailsEditor({ pt, onPatch }) {
     <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--line)" }}>
       <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>Agreement details</div>
       <div style={{ fontSize: 11.5, color: "var(--tx-3)", lineHeight: 1.6, marginBottom: 8 }}>Fill these in and they appear in the agreement. Anything you leave empty stays a blank line to write on.</div>
-      <div className="two">{f("Agreement starts", "agreementStart", "date")}{f("Agreement ends", "agreementEnd", "date")}</div>
       <div className="two">{f("NDIS plan starts", "planStart", "date")}{f("NDIS plan ends", "planEnd", "date")}</div>
+      <div className="two">{f("Agreement starts", "agreementStart", "date")}{f("Agreement ends", "agreementEnd", "date")}</div>
       {f("What each visit includes", "agreementIncludes", "text", "e.g. personal care, meals, community access")}
       {f("Where supports are delivered", "agreementLocation", "text", "e.g. at the participant's home")}
       <AgreementDaysPicker value={pt.agreementDays || ""} onChange={(v) => onPatch(dayTimesPatch(pt, v, pt.agreementDayTimes || {}))} />
