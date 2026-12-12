@@ -553,10 +553,13 @@ async function askModel(prompt, opts) {
 // Verified against the NDIS Pricing Schedule 2026-27 (v1.2, 22 July 2026),
 // Schedule 1 — Disability Support Workers. National column; updated for the 1 December 2026 schedule (four household items).
 // https://www.ndis.gov.au/providers/pricing-arrangements
-const APP_VERSION = "27";
+const APP_VERSION = "28";
 // Shown once to existing users the first time they open a new version.
 // Newest first. Add an entry and bump APP_VERSION for each release worth telling people about.
 const APP_UPDATES = [
+  { v: "28", date: "13 Dec 2026", items: [
+    "Service agreements: a day can now have more than one time, such as 10:30am to 2:30pm and 4:30pm to 8:30pm. Tap + Add another time under the day. Hours per week adds them all up.",
+  ] },
   { v: "27", date: "12 Dec 2026", items: [
     "Service agreements now open closed. Tap a participant to open their agreement and fill it in, and tap Close when you're done.",
   ] },
@@ -8186,62 +8189,79 @@ function fmtClock(t) {
   const ap = h >= 12 ? "pm" : "am", h12 = h % 12 || 12;
   return h12 + (m ? ":" + String(m).padStart(2, "0") : "") + ap;
 }
-function agreementHoursCalc(pt) {
-  const times = pt.agreementDayTimes || {};
-  const mins = (t) => { const [h, m] = String(t || "").split(":").map(Number); return h * 60 + (m || 0); };
+// A day can have more than one block of time (e.g. 10:30-2:30 and 4:30-8:30).
+// Older records stored one {start, end} per day; they read as a single slot.
+function daySlots(times, d) {
+  const t = (times || {})[d];
+  if (Array.isArray(t)) return t.length ? t : [{}];
+  return [t || {}];
+}
+function slotMins(t) { const [h, m] = String(t || "").split(":").map(Number); return h * 60 + (m || 0); }
+function slotsTotalMins(times, days) {
   let total = 0, any = false;
-  agreementPickedDays(pt.agreementDays).forEach((d) => {
-    const t = times[d] || {};
+  days.forEach((d) => daySlots(times, d).forEach((t) => {
     if (!t.start || !t.end) return;
-    let diff = mins(t.end) - mins(t.start);
+    let diff = slotMins(t.end) - slotMins(t.start);
     if (diff <= 0) diff += 24 * 60;
     total += diff; any = true;
-  });
-  return any ? String(Math.round((total / 60) * 100) / 100) : "";
+  }));
+  return any ? total : null;
+}
+function agreementHoursCalc(pt) {
+  const total = slotsTotalMins(pt.agreementDayTimes || {}, agreementPickedDays(pt.agreementDays));
+  return total == null ? "" : String(Math.round((total / 60) * 100) / 100);
 }
 function dayTimesPatch(pt, days, times) {
   const picked = agreementPickedDays(days);
   const parts = picked.map((d) => {
-    const t = times[d] || {};
-    return t.start || t.end ? d + " " + (fmtClock(t.start) || "____") + " to " + (fmtClock(t.end) || "____") : null;
+    const ss = daySlots(times, d).filter((t) => t.start || t.end)
+      .map((t) => (fmtClock(t.start) || "____") + " to " + (fmtClock(t.end) || "____"));
+    return ss.length ? d + " " + ss.join(" and ") : null;
   }).filter(Boolean);
-  const mins = (t) => { const [h, m] = String(t || "").split(":").map(Number); return h * 60 + (m || 0); };
-  let total = 0, any = false;
-  picked.forEach((d) => {
-    const t = times[d] || {};
-    if (!t.start || !t.end) return;
-    let diff = mins(t.end) - mins(t.start);
-    if (diff <= 0) diff += 24 * 60;
-    total += diff; any = true;
-  });
-  const hrs = any ? String(Math.round((total / 60) * 100) / 100) : "";
+  const total = slotsTotalMins(times, picked);
+  const hrs = total == null ? "" : String(Math.round((total / 60) * 100) / 100);
   return { agreementDays: days, agreementDayTimes: times, agreementTimes: picked.length ? parts.join("; ") : pt.agreementTimes || "",
     ...(picked.length ? { agreementHours: hrs } : {}) };
 }
 function AgreementDayTimes({ pt, onPatch }) {
   const picked = agreementPickedDays(pt.agreementDays);
   const times = pt.agreementDayTimes || {};
-  const set = (d, k, v) => {
-    const next = { ...times, [d]: { ...(times[d] || {}), [k]: v } };
-    onPatch(dayTimesPatch(pt, pt.agreementDays, next));
+  const write = (next) => onPatch(dayTimesPatch(pt, pt.agreementDays, next));
+  const set = (d, i, k, v) => {
+    const slots = daySlots(times, d).map((t, j) => (j === i ? { ...t, [k]: v } : t));
+    write({ ...times, [d]: slots });
   };
-  const source = picked.find((d) => (times[d] || {}).start || (times[d] || {}).end);
+  const addSlot = (d) => write({ ...times, [d]: [...daySlots(times, d), {}] });
+  const removeSlot = (d, i) => write({ ...times, [d]: daySlots(times, d).filter((_, j) => j !== i) });
+  const source = picked.find((d) => daySlots(times, d).some((t) => t.start || t.end));
   const copyFirst = () => {
-    const first = times[source] || {};
+    const first = daySlots(times, source).map((t) => ({ start: t.start || "", end: t.end || "" }));
     const next = { ...times };
-    picked.forEach((d) => { next[d] = { ...first }; });
-    onPatch(dayTimesPatch(pt, pt.agreementDays, next));
+    picked.forEach((d) => { next[d] = first.map((t) => ({ ...t })); });
+    write(next);
   };
+  const ti = { minWidth: 0, width: "100%", fontSize: 13, paddingLeft: 8, paddingRight: 4 };
   return (
     <div style={{ marginBottom: 8 }}>
       <div style={{ fontSize: 12, marginBottom: 4 }}>Times for each day</div>
-      {picked.map((d) => (
-        <div key={d} style={{ display: "grid", gridTemplateColumns: "72px minmax(0,1fr) minmax(0,1fr)", gap: 8, alignItems: "center", marginBottom: 6 }}>
-          <span style={{ fontSize: 12.5, fontWeight: 600 }}>{d}</span>
-          <input type="time" style={{ minWidth: 0, width: "100%", fontSize: 13, paddingLeft: 8, paddingRight: 4 }} aria-label={d + " start"} value={(times[d] || {}).start || ""} onChange={(e) => set(d, "start", e.target.value)} />
-          <input type="time" style={{ minWidth: 0, width: "100%", fontSize: 13, paddingLeft: 8, paddingRight: 4 }} aria-label={d + " finish"} value={(times[d] || {}).end || ""} onChange={(e) => set(d, "end", e.target.value)} />
-        </div>
-      ))}
+      {picked.map((d) => {
+        const slots = daySlots(times, d);
+        return (
+          <div key={d} style={{ marginBottom: 8 }}>
+            {slots.map((t, i) => (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "72px minmax(0,1fr) minmax(0,1fr) 28px", gap: 6, alignItems: "center", marginBottom: 4 }}>
+                <span style={{ fontSize: 12.5, fontWeight: 600 }}>{i === 0 ? d : ""}</span>
+                <input type="time" style={ti} aria-label={d + (i ? ` time ${i + 1}` : "") + " start"} value={t.start || ""} onChange={(e) => set(d, i, "start", e.target.value)} />
+                <input type="time" style={ti} aria-label={d + (i ? ` time ${i + 1}` : "") + " finish"} value={t.end || ""} onChange={(e) => set(d, i, "end", e.target.value)} />
+                {i > 0
+                  ? <button type="button" className="btn ghost tiny" aria-label={"Remove " + d + " time " + (i + 1)} style={{ padding: "4px 0", width: 28 }} onClick={() => removeSlot(d, i)}>{"\u00d7"}</button>
+                  : <span />}
+              </div>
+            ))}
+            <button type="button" className="btn ghost tiny" style={{ marginLeft: 78 }} onClick={() => addSlot(d)}>+ Add another time on {d}</button>
+          </div>
+        );
+      })}
       {picked.length > 1 && source && <button className="btn ghost tiny" onClick={copyFirst}>Use {source}'s times for every day</button>}
     </div>
   );
@@ -9350,7 +9370,7 @@ function UpcomingPlanner({ data, save, nameOf, onOpen }) {
 function agreementSchedule(pt) {
   const times = pt.agreementDayTimes || {};
   return agreementPickedDays(pt.agreementDays)
-    .map((d) => ({ day: d, start: (times[d] || {}).start, end: (times[d] || {}).end }))
+    .flatMap((d) => daySlots(times, d).map((t) => ({ day: d, start: t.start, end: t.end })))
     .filter((x) => x.start && x.end);
 }
 function AgreementShiftPlanner({ data, save, canCreate, onBlocked, conflict, nameOf }) {
@@ -11551,7 +11571,7 @@ const MANUAL = [
       ],
       [
         "Filling in the agreement details",
-        "Under Agreement details, enter the agreement and NDIS plan start and end dates, what each visit includes. For Days, tick each day you work with this person, Mon to Sun. A start and finish time then appears under each ticked day; Once one day has times, Use that day's times for every day copies them to the rest. The agreement lists each day with its times, for example Monday 9am to 1pm, and hours per week is worked out for you. Anything you leave empty stays a blank line to write on."
+        "Under Agreement details, enter the agreement and NDIS plan start and end dates, what each visit includes. For Days, tick each day you work with this person, Mon to Sun. A start and finish time then appears under each ticked day, and + Add another time adds a second block on the same day (for example 10:30am to 2:30pm and 4:30pm to 8:30pm). Once one day has times, Use that day's times for every day copies them to the rest. The agreement lists each day with its times, for example Monday 9am to 1pm, and hours per week is worked out for you. Anything you leave empty stays a blank line to write on."
       ],
       [
         "Rates for other days and times",
