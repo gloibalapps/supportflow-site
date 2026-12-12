@@ -8167,7 +8167,18 @@ function dayTimesPatch(pt, days, times) {
     const t = times[d] || {};
     return t.start || t.end ? d + " " + (fmtClock(t.start) || "____") + " to " + (fmtClock(t.end) || "____") : null;
   }).filter(Boolean);
-  return { agreementDays: days, agreementDayTimes: times, agreementTimes: picked.length ? parts.join("; ") : pt.agreementTimes || "" };
+  const mins = (t) => { const [h, m] = String(t || "").split(":").map(Number); return h * 60 + (m || 0); };
+  let total = 0, any = false;
+  picked.forEach((d) => {
+    const t = times[d] || {};
+    if (!t.start || !t.end) return;
+    let diff = mins(t.end) - mins(t.start);
+    if (diff <= 0) diff += 24 * 60;
+    total += diff; any = true;
+  });
+  const hrs = any ? String(Math.round((total / 60) * 100) / 100) : "";
+  return { agreementDays: days, agreementDayTimes: times, agreementTimes: picked.length ? parts.join("; ") : pt.agreementTimes || "",
+    ...(picked.length ? { agreementHours: hrs } : {}) };
 }
 function AgreementDayTimes({ pt, onPatch }) {
   const picked = agreementPickedDays(pt.agreementDays);
@@ -8187,10 +8198,10 @@ function AgreementDayTimes({ pt, onPatch }) {
     <div style={{ marginBottom: 8 }}>
       <div style={{ fontSize: 12, marginBottom: 4 }}>Times for each day</div>
       {picked.map((d) => (
-        <div key={d} style={{ display: "grid", gridTemplateColumns: "84px minmax(0,1fr) minmax(0,1fr)", gap: 8, alignItems: "center", marginBottom: 6 }}>
+        <div key={d} style={{ display: "grid", gridTemplateColumns: "72px minmax(0,1fr) minmax(0,1fr)", gap: 8, alignItems: "center", marginBottom: 6 }}>
           <span style={{ fontSize: 12.5, fontWeight: 600 }}>{d}</span>
-          <input type="time" style={{ minWidth: 0, width: "100%" }} aria-label={d + " start"} value={(times[d] || {}).start || ""} onChange={(e) => set(d, "start", e.target.value)} />
-          <input type="time" style={{ minWidth: 0, width: "100%" }} aria-label={d + " finish"} value={(times[d] || {}).end || ""} onChange={(e) => set(d, "end", e.target.value)} />
+          <input type="time" style={{ minWidth: 0, width: "100%", fontSize: 13, paddingLeft: 8, paddingRight: 4 }} aria-label={d + " start"} value={(times[d] || {}).start || ""} onChange={(e) => set(d, "start", e.target.value)} />
+          <input type="time" style={{ minWidth: 0, width: "100%", fontSize: 13, paddingLeft: 8, paddingRight: 4 }} aria-label={d + " finish"} value={(times[d] || {}).end || ""} onChange={(e) => set(d, "end", e.target.value)} />
         </div>
       ))}
       {picked.length > 1 && source && <button className="btn ghost tiny" onClick={copyFirst}>Use {source}'s times for every day</button>}
@@ -8233,12 +8244,15 @@ function AgreementDetailsEditor({ pt, onPatch }) {
       <div className="two">{f("NDIS plan starts", "planStart", "date")}{f("NDIS plan ends", "planEnd", "date")}</div>
       <div className="two">{f("Agreement starts", "agreementStart", "date")}{f("Agreement ends", "agreementEnd", "date")}</div>
       {f("What each visit includes", "agreementIncludes", "text", "e.g. personal care, meals, community access")}
-      {f("Where supports are delivered", "agreementLocation", "text", "e.g. at the participant's home")}
       <AgreementDaysPicker value={pt.agreementDays || ""} onChange={(v) => onPatch(dayTimesPatch(pt, v, pt.agreementDayTimes || {}))} />
       {agreementPickedDays(pt.agreementDays).length > 0 ? (
         <>
           <AgreementDayTimes pt={pt} onPatch={onPatch} />
-          {f("Hours per week", "agreementHours", "text", "e.g. 8")}
+          <div className="f" style={{ marginBottom: 8 }}>
+            <span style={{ fontSize: 12 }}>Hours per week</span>
+            <div style={{ fontSize: 14, fontWeight: 600, marginTop: 4 }}>{pt.agreementHours ? `${pt.agreementHours} hours` : "Add times above"}</div>
+            <div style={{ fontSize: 11.5, color: "var(--tx-3)", marginTop: 2 }}>Worked out from the days and times above.</div>
+          </div>
         </>
       ) : (
         <div className="two">{f("Start and finish times", "agreementTimes", "text", "e.g. 9am to 1pm")}{f("Hours per week", "agreementHours", "text", "e.g. 8")}</div>
@@ -8252,7 +8266,7 @@ function AgreementRatesField({ pt, onPatch }) {
   return (
     <>
       <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 4, marginBottom: 10, fontSize: 12.5, color: "var(--tx-2)", lineHeight: 1.55, cursor: "pointer" }}>
-        <input type="checkbox" style={{ marginTop: 3 }} checked={!!pt.agreementLoadings} onChange={(e) => onPatch({ agreementLoadings: e.target.checked })} />
+        <input type="checkbox" style={{ marginTop: 3, width: "auto", flex: "none" }} checked={!!pt.agreementLoadings} onChange={(e) => onPatch({ agreementLoadings: e.target.checked })} />
         <span>Include the Saturday, Sunday, after 8pm and public holiday rates in the agreement</span>
       </label>
       {pt.agreementLoadings && <AgreementRateEditor key={(pt.defaultCode || "") + "|" + (pt.defaultRate || "")} pt={pt} onPatch={onPatch} />}
@@ -10871,7 +10885,7 @@ function agreementClauses(pt, profile, r) {
   const blank = (v, line) => (String(v || "").trim() ? String(v).trim() : line);
   const dt = (v) => (v ? new Date(v + "T00:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" }) : "____ / ____ / ________");
   return [
-    ["The supports", `${who} will provide the supports listed above to ${pt.name}. They are funded under ${pt.name}'s NDIS plan and both parties agree they are reasonable and necessary supports under that plan. The support item, its NDIS support item number and the hourly rate are in the table above. What each visit includes (for example personal care, meal preparation, community access or household tasks) is: ${blank(pt.agreementIncludes, "______________________________________________")}. Supports are delivered at: ${blank(pt.agreementLocation, "______________________________________________")}.`],
+    ["The supports", `${who} will provide the supports listed above to ${pt.name}. They are funded under ${pt.name}'s NDIS plan and both parties agree they are reasonable and necessary supports under that plan. The support item, its NDIS support item number and the hourly rate are in the table above. What each visit includes (for example personal care, meal preparation, community access or household tasks) is: ${blank(pt.agreementIncludes, "______________________________________________")}. Where supports are delivered varies and is agreed with ${pt.name} for each visit.`],
     ["When this agreement applies", `This agreement starts on ${dt(pt.agreementStart)} and runs until ${dt(pt.agreementEnd)}, or until ${pt.name}'s current NDIS plan ends, whichever is first. ${pt.name}'s plan runs from ${dt(pt.planStart)} to ${dt(pt.planEnd)} and is ${pt.planType === "self" ? "self-managed" : pt.planType === "agency" ? "NDIA-managed" : "plan-managed"}. The parties will review this agreement together before it ends, and whenever ${pt.name}'s plan or needs change.`],
     ["Rates and invoicing", `Supports are charged at the rates set out above, which do not exceed the price limits in the NDIS Pricing Arrangements and Price Limits in force on the day the support is delivered. Time is charged for the time actually spent delivering the support, in hours to two decimal places. Invoices are issued ${r.billToName ? `to ${r.billToName}` : "to the payer named above"} after each support, or at least every ${pt.agreementInvoiceEvery ? pt.agreementInvoiceEvery : "____"} weeks, and each invoice shows the date, start and finish time, hours, support item number, rate, any kilometres and the total. Invoices are payable within ${r.terms || "____"} days of the invoice date by bank transfer to the account shown on the invoice. ${who} will not claim a support that was not delivered, and will not claim the same support twice.`],
     ...(pt.agreementLoadings && agreementLoadingRows(pt).length ? [
@@ -11525,7 +11539,7 @@ const MANUAL = [
       ],
       [
         "Filling in the agreement details",
-        "Under Agreement details, enter the agreement and NDIS plan start and end dates, what each visit includes, where supports are delivered, hours per week and how often you invoice. For Days, tick each day you work with this person, Mon to Sun. A start and finish time then appears under each ticked day; Once one day has times, Use that day's times for every day copies them to the rest. The agreement lists each day with its times, for example Monday 9am to 1pm. Anything you leave empty stays a blank line to write on."
+        "Under Agreement details, enter the agreement and NDIS plan start and end dates, what each visit includes and how often you invoice. For Days, tick each day you work with this person, Mon to Sun. A start and finish time then appears under each ticked day; Once one day has times, Use that day's times for every day copies them to the rest. The agreement lists each day with its times, for example Monday 9am to 1pm, and hours per week is worked out for you. Anything you leave empty stays a blank line to write on."
       ],
       [
         "Rates for other days and times",
