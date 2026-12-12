@@ -8081,6 +8081,75 @@ function AgreementRateEditor({ pt, onPatch }) {
   );
 }
 
+const AGREEMENT_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+function joinDays(list) {
+  return list.length < 2 ? (list[0] || "") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+}
+function agreementPickedDays(value) {
+  return AGREEMENT_DAYS.filter((d) => new RegExp("\\b" + d + "\\b", "i").test(value || ""));
+}
+function fmtClock(t) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  const ap = h >= 12 ? "pm" : "am", h12 = h % 12 || 12;
+  return h12 + (m ? ":" + String(m).padStart(2, "0") : "") + ap;
+}
+function dayTimesPatch(pt, days, times) {
+  const picked = agreementPickedDays(days);
+  const parts = picked.map((d) => {
+    const t = times[d] || {};
+    return t.start || t.end ? d + " " + (fmtClock(t.start) || "____") + " to " + (fmtClock(t.end) || "____") : null;
+  }).filter(Boolean);
+  return { agreementDays: days, agreementDayTimes: times, agreementTimes: picked.length ? parts.join("; ") : pt.agreementTimes || "" };
+}
+function AgreementDayTimes({ pt, onPatch }) {
+  const picked = agreementPickedDays(pt.agreementDays);
+  const times = pt.agreementDayTimes || {};
+  const set = (d, k, v) => {
+    const next = { ...times, [d]: { ...(times[d] || {}), [k]: v } };
+    onPatch(dayTimesPatch(pt, pt.agreementDays, next));
+  };
+  const copyFirst = () => {
+    const first = times[picked[0]] || {};
+    const next = { ...times };
+    picked.forEach((d) => { next[d] = { ...first }; });
+    onPatch(dayTimesPatch(pt, pt.agreementDays, next));
+  };
+  return (
+    <div style={{ marginBottom: 8 }}>
+      <div style={{ fontSize: 12, marginBottom: 4 }}>Times for each day</div>
+      {picked.map((d) => (
+        <div key={d} style={{ display: "grid", gridTemplateColumns: "90px 1fr 1fr", gap: 8, alignItems: "center", marginBottom: 6 }}>
+          <span style={{ fontSize: 12.5, fontWeight: 600 }}>{d}</span>
+          <input type="time" aria-label={d + " start"} value={(times[d] || {}).start || ""} onChange={(e) => set(d, "start", e.target.value)} />
+          <input type="time" aria-label={d + " finish"} value={(times[d] || {}).end || ""} onChange={(e) => set(d, "end", e.target.value)} />
+        </div>
+      ))}
+      {picked.length > 1 && <button className="btn ghost tiny" onClick={copyFirst}>Same times as {picked[0]} for all</button>}
+    </div>
+  );
+}
+function AgreementDaysPicker({ value, onChange }) {
+  const picked = agreementPickedDays(value);
+  const toggle = (d) => {
+    const next = picked.includes(d) ? picked.filter((x) => x !== d) : [...picked, d];
+    onChange(joinDays(AGREEMENT_DAYS.filter((x) => next.includes(x))));
+  };
+  return (
+    <div className="f" style={{ marginBottom: 8 }} role="group" aria-label="Days">
+      <span style={{ fontSize: 12 }}>Days</span>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+        {AGREEMENT_DAYS.map((d) => (
+          <label key={d} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px", border: "1px solid var(--line)", borderRadius: 999, fontSize: 12.5, cursor: "pointer", background: picked.includes(d) ? "var(--bg-2, rgba(0,0,0,.04))" : "transparent" }}>
+            <input type="checkbox" checked={picked.includes(d)} onChange={() => toggle(d)} />
+            {d.slice(0, 3)}
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function AgreementDetailsEditor({ pt, onPatch }) {
   const f = (label, key, type, ph) => (
     <label className="f" style={{ marginBottom: 8 }}>
@@ -8097,8 +8166,15 @@ function AgreementDetailsEditor({ pt, onPatch }) {
       <div className="two">{f("NDIS plan starts", "planStart", "date")}{f("NDIS plan ends", "planEnd", "date")}</div>
       {f("What each visit includes", "agreementIncludes", "text", "e.g. personal care, meals, community access")}
       {f("Where supports are delivered", "agreementLocation", "text", "e.g. at the participant's home")}
-      {f("Days", "agreementDays", "text", "e.g. Monday and Thursday")}
-      <div className="two">{f("Start and finish times", "agreementTimes", "text", "e.g. 9am to 1pm")}{f("Hours per week", "agreementHours", "text", "e.g. 8")}</div>
+      <AgreementDaysPicker value={pt.agreementDays || ""} onChange={(v) => onPatch(dayTimesPatch(pt, v, pt.agreementDayTimes || {}))} />
+      {agreementPickedDays(pt.agreementDays).length > 0 ? (
+        <>
+          <AgreementDayTimes pt={pt} onPatch={onPatch} />
+          {f("Hours per week", "agreementHours", "text", "e.g. 8")}
+        </>
+      ) : (
+        <div className="two">{f("Start and finish times", "agreementTimes", "text", "e.g. 9am to 1pm")}{f("Hours per week", "agreementHours", "text", "e.g. 8")}</div>
+      )}
       {f("Invoice every (weeks)", "agreementInvoiceEvery", "number", "e.g. 2")}
     </div>
   );
