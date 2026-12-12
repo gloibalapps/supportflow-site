@@ -9382,7 +9382,7 @@ function AgreementShiftPlanner({ data, save, canCreate, onBlocked, conflict, nam
 function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved, openNewRequest, onOpenNewConsumed }) {
   const [month, setMonth] = useState(() => today().slice(0, 7));   // YYYY-MM
   const [pick, setPick] = useState(null);                          // selected date
-  const [showCal, setShowCal] = useState(false);                   // calendar collapsed by default, the shift list underneath is the primary view
+  const [showCal, setShowCal] = useState(true);                    // month calendar shown by default
   const [f, setF] = useState(null);                                // shift being edited
 
   const blank = (date) => ({ id: "", date: date, participantId: "", start: "09:00", end: "15:00",
@@ -9662,7 +9662,7 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
                   : "var(--good)";
                 return (
                   <button key={iso} className="day" data-on={pick === iso ? 1 : 0} data-today={iso === today() ? 1 : 0}
-                    onClick={() => { setPick(pick === iso ? null : iso); setShowCal(false); }}>
+                    onClick={() => setPick(pick === iso ? null : iso)}>
                     <span>{Number(iso.slice(8))}</span>
                     {list.length > 0 && (
                       <em style={{ background: st }} title={hrs + " hours"} />
@@ -9731,8 +9731,8 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
         </div>
       )}
 
-      <div className="panel">
-        <div className="eyebrow" style={{ marginBottom: 12 }}>{pick ? fmtDate(pick) : "This financial year"}</div>
+      {(pick || data.participants.length === 0 || rows.some(needsConfirm)) && <div className="panel">
+        <div className="eyebrow" style={{ marginBottom: 12 }}>{pick ? fmtDate(pick) : "Did these go ahead?"}</div>
 
         {data.participants.length === 0 ? (
           <div className="empty">Add a participant first. A shift has to belong to someone.</div>
@@ -9772,8 +9772,7 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
           // Flat, most-recent-first list of every shift this financial
           // year, each row showing exactly what's happening with it, same
           // row shape as the single-day view above and as Travel's list.
-          if (rows.length === 0) return <div className="empty">No shifts logged yet.</div>;
-          const list = [...rows].sort((a, b) => (a.date === b.date ? mins(b.start) - mins(a.start) : b.date < a.date ? -1 : 1));
+          const list = rows.filter(needsConfirm).sort((a, b) => (a.date === b.date ? mins(b.start) - mins(a.start) : b.date < a.date ? -1 : 1));
           return list.map((x) => {
             const st = statusOf(x);
             const confirm = needsConfirm(x);
@@ -9816,7 +9815,7 @@ function Shifts({ data, save, fy, newInvoice, canCreate, onBlocked, onShiftSaved
             );
           });
         })()}
-      </div>
+      </div>}
     </>
   );
 }
